@@ -531,10 +531,11 @@ describe('signing in and out', () => {
 });
 
 /**
- * No code flow (PKCE). The emails carry a code to type, and no link, so a
- * verifier kept on the device protects nothing; and with the code flow every
- * code emailed left a row on the auth server (auth.flow_state) that nothing
- * deletes, and verifier entries in the keychain until the next sign-out.
+ * No code flow (PKCE). The app's own emails carry a code to type, and no link,
+ * so a verifier kept on the device protects nothing; and with the code flow
+ * every code emailed left a row on the auth server (auth.flow_state) that
+ * nothing deletes, and verifier entries in the keychain until the next
+ * sign-out.
  */
 describe('the codes from the emails', () => {
   const isSignUp = (request: Sent) => request.url.endsWith('/auth/v1/signup');

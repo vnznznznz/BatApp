@@ -74,7 +74,7 @@ export function validateEmail(value: string): string | null {
   const email = value.trim();
   if (!email) return 'Enter your email address.';
   // Deliberately permissive: the only reliable test of an address is sending to
-  // it, and signup does exactly that.
+  // it, and signup does that once confirmation is on (docs/GO-LIVE.md).
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'That does not look like an email address.';
   // But what the auth server refuses is refused here first, in the words its
   // refusal gets, rather than after a round trip; it looks at the length first.

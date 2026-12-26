@@ -534,9 +534,9 @@ Feedback mit Screenshot geht über TestFlight, oder über „Contact“ in deine
 
 These texts, the review notes and the demo below are for the time when custom SMTP is set up and
 email confirmation is on, which section 7 requires before the first submission. Until then a new
-account is signed in at once, and no code comes by email. After that it is confirmed with the
-8-digit code from an email, typed into the app on the screen that asks for it ("Check your email"),
-and a forgotten password is set anew with a code in the same way. Those emails carry no link.
+account is signed in at once, without a code. After that it is confirmed with the 8-digit code from
+an email, typed into the app on the screen that asks for it ("Check your email"), and a forgotten
+password is set anew with a code in the same way. Those emails carry no link.
 
 ### Beta App Review Information
 
@@ -670,17 +670,18 @@ it again from step 1, because Apple wants a demo account that does not expire.
       `{{OPERATOR_ADDRESS}}`, `{{CONTACT_EMAIL}}` and `{{EFFECTIVE_DATE}}` filled in only in the
       site repository's copy, never in this repository. It is the only public page with the postal
       address. It names where the data is: the database in Zurich, Switzerland, and the server's
-      logs in the EU, with Supabase Pte. Ltd. in Singapore as processor (pages built before 26
-      December 2026 call it a US company), and the USA for Supabase, Inc., Cloudflare, Inc.,
-      Microsoft (the mailbox), GitHub (the web pages), and Apple and Google (for testers).
+      logs in the EU, with Supabase Pte. Ltd. in Singapore as processor, and the USA for Supabase,
+      Inc., Cloudflare, Inc., Microsoft (the mailbox), GitHub (the web pages), and Apple and Google
+      (for testers). Pages built before 26 December 2026 call Supabase a US company, and name
+      neither the EU for the logs nor Cloudflare.
 - [ ] The pages rebuilt with `LAUNCH_STATE=live`, `DPA_SINCE=2026-11-25` and the day's date as
       `EFFECTIVE_DATE`, just before anyone but the operator gets an account, a reviewer included,
       once the list in GO-LIVE, "Where the web pages live", is met; the check there then prints 0
       three times. Until then every rebuild uses `LAUNCH_STATE=before-launch`. The last line under
       YOUR DATA in the description says that the policy tells how long everything is kept: since 26
-      December 2026 it gives the server logs' one day and says that there are no backups (sections
-      3.9, 9 and 11; `gdpr-records.md`, V8 and V9). If the project moves to a paid plan, change both
-      before the description is used, here and in `google-play.md`.
+      December 2026 it gives the server logs' one day (sections 3.9, 9 and 11) and says that there
+      are no backups (section 9; `gdpr-records.md`, V8 and V9). If the project moves to a paid plan,
+      change both before the description is used, here and in `google-play.md`.
 - [x] Supabase DPA in force (`gdpr-records.md`, 5.1): it is part of Supabase's Terms of Service and
       needs no signature, and it has demonstrably applied since 25 November 2026, when the operator
       saw that in the dashboard. Sections 7 and 8 of the privacy policy say the agreement exists; a

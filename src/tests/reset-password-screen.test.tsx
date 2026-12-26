@@ -827,7 +827,8 @@ describe('ResetPasswordScreen', () => {
 
     /**
      * Taken for sent are also an email to an address with an account that
-     * could not go out: whoever owns it needs a way to someone who can help.
+     * could not go out, and a suspended account's code is said not to work:
+     * whoever owns the address needs a way to someone who can help.
      */
     it('offers the contact address, where one is configured, for when no code comes', async () => {
       mockLinks.contact = 'mailto:night-courier@example.com';
@@ -836,7 +837,7 @@ describe('ResetPasswordScreen', () => {
       expect(
         screen.getByText(
           'No email, or no code in it? Look in your spam folder, then ask for the code again. ' +
-            'If none comes, write to the person who runs Night Courier.',
+            'If none comes, or none works, write to the person who runs Night Courier.',
         ),
       ).toBeOnTheScreen();
 

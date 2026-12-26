@@ -580,6 +580,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error && isUnanswered(error)) {
         throw new CodeUnanswered(describeAuthError(error), { cause: error });
       }
+      // The auth server looks for a ban before it looks at the code, as it
+      // does with a password (signIn): this is its answer to any eight digits
+      // typed for the address, and passed on it told whoever typed the address
+      // that it had an account, and what became of it. Said as a wrong code is.
+      if (isAnswer(error, 'user_banned', 'user is banned')) {
+        throw new Error(CODE_DID_NOT_WORK, { cause: error });
+      }
       if (error) throw explained(error);
       return checked.value.data.user;
     }
@@ -690,8 +697,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // leaves on its address for two years. The auth server says so before
         // it has looked at the password, so whoever typed the address would
         // learn that it had an account, and what became of it: said as a
-        // wrong password is. Someone who proves the address theirs, with the
-        // code from "I forgot my password", is told.
+        // wrong password is. No code proves the address theirs, either: the
+        // server refuses that before it has looked at it, too (checkCode). Who
+        // is told is whoever is signed in, on the device they are signed in on.
         if (isAnswer(error, 'user_banned', 'user is banned')) {
           throw new Error(describeAuthError(NO_MATCH), { cause: error });
         }
@@ -746,8 +754,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
 
       async sendPasswordReset(email) {
-        // No address to return to: the email carries a code to type in, and no
-        // link that could bring a session back through the app's URL scheme.
+        // No address to return to: the app's own email carries a code to type
+        // in, and no link. Supabase's own, which the hosted project sends until
+        // it has custom SMTP, has one, and with no address given here it leads
+        // to the help page (site_url in supabase/config.toml), not to an app.
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
         // For an address without an account the auth server answers alike
         // every time, and sends nothing: it answers before it comes to
@@ -1013,8 +1023,8 @@ export const NAMES_NOT_CHOSEN =
   'profile and sign up again.';
 
 /**
- * The one failure of signing up that belongs to a field. The form looks for
- * these words, to show them where the username is typed.
+ * The failure of signing up that belongs to the username. The form looks for
+ * these words, to show them where it is typed.
  */
 export const USERNAME_MAY_BE_TAKEN = 'That username may already be taken. Try another.';
 

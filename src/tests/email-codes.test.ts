@@ -101,7 +101,7 @@ describe('a link in an email of Supabase’s own', () => {
     expect(auth.get('site_url')).toBe('https://vnznznznz.github.io/night-courier/');
   });
 
-  it('may lead nowhere else', () => {
+  it('is given no other address to lead to', () => {
     expect(auth.get('additional_redirect_urls')).toBe('[]');
   });
 });

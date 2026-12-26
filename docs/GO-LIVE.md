@@ -104,7 +104,7 @@ Recorded where the work is, not only here:
   sign-up says so plainly, by design: a new address is signed in at once anyway. While the
   project has sent all the emails it may in the hour, sign-up answers an address with a confirmed
   account differently from one without ("Before a second person can sign up" says how to keep that
-  rare); once confirmation is on, it does the same for an address that can take no email. And
+  rare); once confirmation is on, it does so too if an email fails or the address can take none. And
   sign-up refuses a username that is taken only for an address that has no account yet, so anyone
   who knows a username can try addresses with it. Closing that needs a change in the database:
   sign-up that does not fail on a taken username, or a check of usernames that needs no address. The
@@ -117,7 +117,8 @@ Recorded where the work is, not only here:
   servers); it answers a sign-up for an address with a confirmed account "User already registered"
   while confirmation by email or by phone is off ("Before a second person can sign up", step 4); it
   answers a taken username with an error; and it answers a sign-in to a suspended or removed account
-  with "User is banned", whatever the password.
+  with "User is banned", whatever the password, and the check of a code for one, whatever the code
+  (seen on 26 December 2026; the app says that the password, or the code, was wrong).
 - **A lost answer to a sign-up's code can leave a stranger's names on an account.** If the auth
   server confirms an address with a sign-up's code and its answer never reaches the app, the
   account is not finished: it has no password, and keeps the username and name of the first
@@ -158,8 +159,7 @@ Recorded where the work is, not only here:
   does not show, and Supabase's API leaves as it is when asked to change it (seen on 26 December
   2026). The operator switches it on in the dashboard ("Setting up the hosted project", step 2).
   Until then `auth.audit_log_entries` stays empty: nothing is kept that the privacy policy does not
-  name, but after a threat there are only the sessions to give to the police and, for one day, the
-  sign-ins in Supabase's own logs (the dashboard's "Logs").
+  name, but after a threat there are only the sessions to give to the police.
 - **Correcting an account's email by hand leaves the old address behind,** in the details the auth
   server keeps from sign-up, and so in every access token the account is given
   (`docs/store/gdpr-records.md`, L12).
@@ -376,12 +376,13 @@ removed.
   suspended. To ask why, write to the person who runs Night Courier." - with Sign out and Contact
   in place of Try again. When it next renews its sign-in, within the hour while it is open, the
   auth server refuses: the app signs out, and the welcome screen says the same, once. Signing in
-  again is answered as a wrong password is, with "That email and password do not match an
-  account.", so that nobody who only types the address learns that it has an account, or what
-  became of it. Only "I forgot my password" tells, once a code has proved the mailbox theirs - one
-  from an email or, until there is custom SMTP, one made by hand (the next section). So someone who
-  writes that their password has stopped working may be suspended, or removed: the first query of
-  `docs/store/gdpr-records.md`, 5.4, finds a sign-in by its address, with its `banned_until`.
+  again is answered as a wrong password is, with "That email and password do not match an account.",
+  and a code after "I forgot my password" as a wrong code is, so that nobody who only types the
+  address learns that it has an account, or what became of it: the auth server looks for the ban
+  before it looks at either, and answers any password and any code alike. So someone who writes that
+  their password has stopped working, or that no code works, may be suspended, or removed: the first
+  query of `docs/store/gdpr-records.md`, 5.4, finds a sign-in by its address, with its
+  `banned_until`. The app does not tell them, so you have to.
 
   Nothing changes for their friends. They can still write to the account - refusing their letters
   would tell them of the suspension - and letters it sent that are still in the air land as usual.
@@ -412,8 +413,9 @@ removed.
   ```
 
   The first query finds nothing from before the sign-in log was switched on ("Setting up the hosted
-  project", step 2). Until then there are the sessions and, for one day, the sign-ins in Supabase's
-  own logs (the dashboard's "Logs").
+  project", step 2). Until then there are only the sessions. Supabase's own logs (the dashboard's
+  "Logs") have the last day's sign-ins too, but they are not among what the privacy policy (3.7)
+  says may go to the police.
 
   When the week is up, `select private.remove_account('<reported_id>');` as above. Delete your own
   exported copy once the police have theirs.
@@ -458,7 +460,8 @@ an email.
    know. Otherwise ask for one of the two (`docs/store/gdpr-records.md`, 5.3, step 2). Whoever gets
    the code gets the account.
 2. **Make the code,** with the account's address in place of `<email address>`, in the dashboard's
-   SQL editor, or from a session with `npx supabase@3.2.0 db query --remote --yes --file <file>`:
+   SQL editor. Do it yourself, not through a session: by the privacy policy (sections 4 and 13),
+   only you and Supabase see an address and have access to the database.
 
    ```sql
    with new_code as (
@@ -478,20 +481,24 @@ an email.
    `select u.email from auth.users u join public.profiles p on p.id = u.id where p.username = '<username>'`.
    They then type it in the app as it stands there. A `banned_until` that is still to come means
    that the account is suspended or removed ("Handling a report"): the code lets nobody in, and the
-   app says that the account has been suspended.
+   app says only that it did not work. Tell them that the account has been suspended instead of
+   sending the code.
 
 3. **Give them the code** so that nobody else reads it: on the telephone, or in a new email to the
    account's address - not as an answer to theirs, which a forged one can send elsewhere.
 4. **In the app** they tap "I forgot my password", enter the address, tap "Send the code", and type
-   the code with a new password. No email comes. If one with a link does, they leave the link alone
-   ("Known gaps already logged").
+   the code with a new password. No email comes, not at "Send the code again" either, whatever the
+   app says there: the code you gave them still works. If an email with a link does come, they leave
+   the link alone ("Known gaps already logged").
 
 The code works once, and has to be used within a day. That is what the date a day ahead is for:
 until then the auth server refuses to send an email of its own at "Send the code", which the app
 takes for sent, and the code stays the one you made. After that it sends one, whose code takes the
-place of yours. Running the statement again makes a new code and ends the one before. The database
-keeps no code, only a hash of it. The dashboard's SQL editor may keep the statement, though, with
-the address in it: delete it there afterwards.
+place of yours. An unused code that nothing has replaced would work for a second day, though: by its
+source, the auth server counts a code's day from the date the statement sets. So to end one that
+went astray, do not wait: run the statement again, which makes a new code and ends the one before.
+The database keeps no code, only a hash of it. The dashboard's SQL editor may keep the statement,
+though, with the address in it: delete it there afterwards.
 
 Use neither the dashboard's own button for a password recovery, which sends Supabase's email with a
 link, nor a password you make up for them: whoever knows it could sign in.
@@ -710,9 +717,9 @@ since every build of the app will carry it, but until there is one nobody needs 
    longer than an hour; the day is meant (`supabase/config.toml` says why). Should it ever have to
    change, change these in one change: `otp_expiry` in `supabase/config.toml`; the words "It works
    for a day" in each template under `supabase/templates` (in `confirmation.html` they run over two
-   lines);
-   `src/tests/email-codes.test.ts`, which holds the two to each other; and the code's life of a
-   day wherever the privacy policy (section 3.10, both languages), the help page
+   lines); `src/tests/email-codes.test.ts`, which holds the two to each other; `A_DAY_MS` in
+   `src/features/auth/unfinished.ts`, as long as a reset's code lives, and its test; and the code's
+   life of a day wherever the privacy policy (section 3.10, both languages), the help page
    (`docs/store/support-page.md`, both languages), `docs/store/gdpr-records.md` (V10),
    `README.md`, `docs/ARCHITECTURE.md` and this page give it. Then rebuild the pages with a new
    `EFFECTIVE_DATE` ("Where the web pages live").
@@ -910,8 +917,8 @@ since every build of the app will carry it, but until there is one nobody needs 
    job shows to nobody, and in the Postgres log, as a warning that begins `the tidy-up left out:`.
    So run `select private.tidy_up()` by hand once more, with the command above: it must return the
    empty list again. (**Still to do,** from 27 December 2026 on, for the tidy-up, whose first run of
-   its own is due at 04:43 UTC that day. On 26 December 2026 the delivery job had run 64 times in
-   its first hour and the hourly job once, each of them `succeeded`; and the tidy-up, run by hand
+   its own is due at 04:43 UTC that day. On 26 December 2026 the delivery job had run every minute
+   (64 runs looked at) and the hourly job at its hour, all `succeeded`; and the tidy-up, run by hand
    over rows made old for it, deleted what was due.)
 
 5. **Configure the app:** the project URL, `https://<ref>.supabase.co`, and its publishable (anon)
@@ -948,7 +955,7 @@ since every build of the app will carry it, but until there is one nobody needs 
    their 20 minutes and landed without anyone's help; the report stood in the table with the
    letter's text and the note; the suspended account was refused at its next load, was signed out
    when it next renewed its sign-in, and worked again once the suspension was lifted; deleting the
-   accounts in the app left nothing behind. **Not yet tried on a phone.**
+   accounts in the app left nothing behind but the report. **Not yet tried on a phone.**
 
    Then suspend one of the two, with the statement under "A threat" ("Handling a report") and its
    id in place of `<reported_id>` (the first query of `docs/store/gdpr-records.md`, 5.4, finds it
@@ -1234,10 +1241,11 @@ this order:
 
    From here on the emails carry codes, confirmation or not, and Resend sends them. So take out what
    says that none comes: in section 3.10 of both privacy policies and on the help page, as their
-   notes say. Name Resend in the policies as well, in sections 4, 7, 8 and 9 (the note under section
-   7), and in section 2 and V10 of `docs/store/gdpr-records.md` (its 5.1 has the list). Then rebuild
-   the pages with a new `EFFECTIVE_DATE` ("Where the web pages live"), and correct this page, "Known
-   gaps already logged" and "A forgotten password, while there is no email" above all.
+   notes say. Name Resend in the policies as well, in sections 4, 7, 8, 9 and 11 (the note under
+   section 7), and in section 2 and V10 of `docs/store/gdpr-records.md` (its 5.1 has the list); and
+   its sending log among what is kept, on the help page and in `docs/store/google-play.md`. Then
+   rebuild the pages with a new `EFFECTIVE_DATE` ("Where the web pages live"), and correct this
+   page, "Known gaps already logged" and "A forgotten password, while there is no email" above all.
 
 4. Turn email confirmation on: `enable_confirmations = true` under `[auth.email]` in
    `supabase/config.toml`. In the file, as its own comments say, and not in the dashboard alone:
@@ -1250,8 +1258,9 @@ this order:
    account with "User already registered", and so tells whoever asks that the address has one;
    the app passes that on to nobody (seen on the local auth server that has email confirmation
    on, and phone confirmation off). With both on, the auth server should answer such a sign-up as
-   it answers one for a new address, but for an empty list of `identities` in the answer (so its
-   source says) - **to check**, since no server here has both on.
+   it answers one for a new address, but for three fields (so its source says): `identities` and
+   `role` are empty, and `user_metadata` holds only what the app sent - **to check**, since no
+   server here has both on.
 
    Push the change - the whole file, as in step 2 here, not the copy made before there was custom
    SMTP - and check it, again without `--workdir`:
@@ -1273,7 +1282,7 @@ this order:
 5. Sign up on a device, with an address whose mail you can read: the code arrives, and typed into
    the app it signs the new account in.
 6. Then change both privacy policies as their TO CHECK and PRÜFEN comments say: section 3.10, the
-   sentence in section 4 and the row in section 9 that its comment names. Bring V10 of
+   sentence in section 4 and the row in section 9 that its comment names. Bring V1, V10 and L3 of
    `docs/store/gdpr-records.md` up to date, and rebuild the pages with a new `EFFECTIVE_DATE`
    ("Where the web pages live"). Until then the published policy says that an address is not
    confirmed at sign-up.
@@ -1484,9 +1493,9 @@ transits it, so a content-free push keeps message text out of a US processor.
       comment under the policy's section 3.9 says where;
     - section 3.10 and the help page say that no code comes by email while there is no custom SMTP
       (written there on 26 December 2026);
-    - the server logs' one day and the missing backups stand in sections 3.9, 9 and 11, on the help
-      page and in `docs/store/google-play.md` (written there on 26 December 2026; true while the
-      project is on the free plan);
+    - the server logs' one day stands in sections 3.9, 9 and 11, on the help page and in
+      `docs/store/google-play.md`, and section 9 says that there are no backups (written there on
+      26 December 2026; true while the project is on the free plan);
     - the company that section 7 names, and the standard contractual clauses that section 8 names
       and offers a copy of, have been found in Supabase's contract itself (`gdpr-records.md`, 5.1);
     - the operator has decided on the promise to read letters only when they are reported

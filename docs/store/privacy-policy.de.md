@@ -367,12 +367,12 @@ Ein vorläufig gesperrtes Konto funktioniert sofort nicht mehr: Es kann niemande
 seinen Namen und seine Stadt nicht mehr ändern, keine Briefe lesen und keine Freunde sehen, und es
 lässt sich nicht in der App löschen. Die App sagt, dass das Konto gesperrt ist, und bietet an, sich
 abzumelden oder mir zu schreiben; ist es dein Konto und willst du es löschen lassen, schreib mir.
-Eine Anmeldung bei ihm wird beantwortet, als wäre das Passwort falsch: So verrät die App niemandem,
-der nur die E-Mail-Adresse kennt, was aus dem Konto geworden ist. Dazu braucht es den Code für ein
-neues Passwort (Abschnitt 3.10), den nur bekommt, wem die E-Mail-Adresse gehört; dann sagt die App,
-dass das Konto gesperrt ist. Briefe, die es geschickt hat und die noch unterwegs sind, landen wie
-sonst, und seine Freunde können ihm weiter Briefe schicken: Würden ihre Briefe abgewiesen, erführen
-sie von der Sperre.
+Eine Anmeldung bei ihm wird beantwortet, als wäre das Passwort falsch, und ein Code für ein neues
+Passwort (Abschnitt 3.10), als wäre der Code falsch: So verrät die App niemandem, der nur die
+E-Mail-Adresse kennt, was aus dem Konto geworden ist. Nimmt die App weder dein Passwort noch einen
+neuen Code an, schreib mir. Briefe, die das gesperrte Konto geschickt hat und die noch unterwegs
+sind, landen wie sonst, und seine Freunde können ihm weiter Briefe schicken: Würden ihre Briefe
+abgewiesen, erführen sie von der Sperre.
 
 Damit sich dieselbe Person nicht gleich mit derselben E-Mail-Adresse neu anmeldet, sperre ich beim
 Entfernen die Anmeldung des Kontos; eine Anmeldung mit dieser Adresse wird dann beantwortet wie bei
@@ -408,10 +408,12 @@ Städteliste, bis sein Zugangs-Token abläuft, also innerhalb einer Stunde; dele
 es ab; send_message fragt nicht, ob der Empfänger gesperrt ist (Entscheidung des Betreibers: ein
 Abweisen verriete es den Freunden). Die App zeigt REFUSALS.account_suspended (src/lib/rpc-error.ts)
 mit Sign out und Contact (src/features/profile/account-closed.tsx) und beantwortet "user_banned" bei
-der Anmeldung wie ein falsches Passwort (signIn in src/features/auth/auth-context.tsx); GoTrue
-schickt einem gesperrten Konto trotzdem die E-Mail zum Zurücksetzen (am lokalen Stack gesehen,
-v2.197.0), und die Prüfung des Codes sagt, dass es gesperrt ist (am 26. Dezember 2026 auch am
-gehosteten Projekt, v2.200.0, mit einem von Hand gemachten Code). -->
+der Anmeldung wie ein falsches Passwort und bei einem Code wie einen falschen Code (signIn und
+checkCode in src/features/auth/auth-context.tsx): GoTrue sieht nach der Sperre, bevor es Passwort
+oder Code ansieht, und antwortete am 26. Dezember 2026 am gehosteten Projekt (v2.200.0) auch auf
+einen Code so, den niemand bekommen hatte. Wer sich direkt an den Anmeldeserver wendet, erfährt es
+also (Abschnitt 4). Die E-Mail zum Zurücksetzen schickt GoTrue einem gesperrten Konto trotzdem (am
+lokalen Stack gesehen, v2.197.0). -->
 
 <!-- PRÜFEN (rechtlich): Bittet jemand mit einem vorläufig gesperrten Konto darum, es zu löschen -
 ob das vor dem Entfernen eine Woche später geschehen muss, oder ob die Briefe und Anmeldedaten, die
@@ -492,10 +494,11 @@ oder Betriebssystems (den sogenannten User-Agent).
   (docs/GO-LIVE.md, "Setting up the hosted project", Schritt 2). Bleibt es aus, den Absatz zum
   Anmeldeprotokoll hier, seine Zeile in Abschnitt 9 und die Erwähnungen in 3.7 (was nach einer
   Drohung an die Polizei gehen kann), 3.8 und 11 streichen, in beiden Sprachen, ebenso auf der
-  Hilfeseite (support-page.md, beide Hälften), in google-play.md, Abschnitt 6 (Antworten und
-  Löschtext), und in app-store.md, Abschnitt 3; in scripts/build-store-pages.test.mjs wird dann aus
-  assert.equal(page.length, 6) an beiden Stellen 5. Supabase behält diese Ereignisse dann nur in
-  seinen Server-Protokollen. delete_own_account erkennt die Einträge an payload->>'actor_id', und
+  Hilfeseite (support-page.md, beide Hälften), in google-play.md, Abschnitte 6 (Antworten, "Why
+  nothing is shared", Löschtext und der Absatz danach) und 8, und in app-store.md, Abschnitte 3, 7
+  und 8; in scripts/build-store-pages.test.mjs wird dann aus assert.equal(page.length, 6) an beiden
+  Stellen 5. Supabase behält diese Ereignisse dann nur in seinen Server-Protokollen.
+  delete_own_account erkennt die Einträge an payload->>'actor_id', und
   ebenso private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die
   eine Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das
   Dashboard oder die Admin-API etwas an dem Konto getan hatte (user_signedup, user_modified,
@@ -699,7 +702,9 @@ Contacts) und google-play.md (Location → Approximate location, Contacts). -->
 - **Wer deine E-Mail-Adresse kennt**, kann herausfinden, ob es zu ihr ein Konto bei Night Courier
   gibt. Solange E-Mail-Adressen bei der Registrierung noch nicht bestätigt werden (Abschnitt 3.10),
   sagt das ein Registrierungsversuch mit ihr offen; danach können es noch die Antworten des
-  Anmeldeservers verraten. Mehr über dein Konto erfährt man dadurch nicht.
+  Anmeldeservers verraten. Mehr über dein Konto erfährt man dadurch nicht, außer wenn ich es
+  gesperrt oder entfernt habe (Abschnitt 3.8): Auch das verrät der Anmeldeserver, wenn man ihn an
+  der App vorbei fragt.
 - **Andere Nutzer** sehen nicht, wen du blockiert oder gemeldet hast (auch wenn die Person es sich
   denken kann, Abschnitte 3.6 und 3.7), ob du gerade online bist oder ob du gerade schreibst.
 
@@ -829,7 +834,10 @@ gefragt.
   E-Mail-Adresse sehen. Sein Auftragsverarbeitungsvertrag ist vom Anbieter vorunterzeichnet und
   braucht keine Unterschrift (5.1). Sitzt er in den USA oder verarbeitet er dort, ihn auch in
   Abschnitt 8 mit seiner Absicherung nennen, und die Dauer seines Versandprotokolls in Abschnitt 9
-  eintragen.
+  eintragen. Die Kontolöschung erreicht dieses Protokoll nicht (gdpr-records.md V10); darum gehört
+  es dann auch zu dem, was bleibt: in Abschnitt 11, auf der Hilfeseite und im Löschtext von
+  google-play.md, je in beiden Sprachen. In scripts/build-store-pages.test.mjs wird die Zahl in
+  assert.equal(page.length, …) dann an beiden Stellen um eins größer.
 - Microsoft: ob für ein privates Outlook.com-Postfach Microsofts Verbraucher-Datenschutzerklärung
   die richtige ist.
 - GitHub Pages: wie lange GitHub die IP-Adressen der Besucher aufbewahrt (wenn es eine feste Frist

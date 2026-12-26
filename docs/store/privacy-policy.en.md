@@ -334,12 +334,12 @@ remove it a week later, so that the person who reported it can keep copies first
 A suspended account stops working at once: it can no longer write to anyone, change its name or
 city, read its letters or see its friends, and it cannot be deleted in the app. The app says that
 the account has been suspended, and offers to sign out or to contact me; if it is your account and
-you want it deleted, write to me. Signing in to it is answered as if the password were wrong, so
-that the app does not tell anyone who merely knows the email address what has become of the account:
-that takes the code for a new password (section 3.10), which goes only to the person the email
-address belongs to, and the app then says that the account is suspended. Letters it sent that are
-still in the air land as usual, and its friends can still send it letters: refusing their letters
-would tell them of the suspension.
+you want it deleted, write to me. Signing in to it is answered as if the password were wrong, and a
+code for a new password (section 3.10) as if the code were wrong, so that the app does not tell
+anyone who merely knows the email address what has become of the account. If the app takes neither
+your password nor a new code, write to me. Letters the suspended account sent that are still in the
+air land as usual, and its friends can still send it letters: refusing their letters would tell them
+of the suspension.
 
 So that the same person cannot simply sign up again with the same email address, I ban the
 account's sign-in when I remove it; signing in with that address is then answered as for a
@@ -372,11 +372,12 @@ database refuses it at once (private.caller() and the trigger on profiles, migra
 friendships and the list of cities until its access token runs out, within the hour;
 delete_own_account refuses it; send_message does not look at whether the recipient is suspended
 (operator decision: refusing would tell the friends). The app shows REFUSALS.account_suspended
-(src/lib/rpc-error.ts) with Sign out and Contact (src/features/profile/account-closed.tsx), and its
-sign-in answers "user_banned" as a wrong password (signIn in src/features/auth/auth-context.tsx);
-GoTrue still sends a banned account the reset email (seen on the local stack, v2.197.0), and the
-code's check says it is banned (on 26 December 2026 on the hosted project too, v2.200.0, with a code
-made by hand). -->
+(src/lib/rpc-error.ts) with Sign out and Contact (src/features/profile/account-closed.tsx), and
+answers "user_banned" at sign-in as a wrong password and at a code as a wrong code (signIn and
+checkCode in src/features/auth/auth-context.tsx): GoTrue looks for the ban before it looks at the
+password or the code, and on 26 December 2026 the hosted project (v2.200.0) said so even to a code
+nobody had been sent. So whoever asks the sign-in server directly is told (section 4). GoTrue still
+sends a banned account the reset email (seen on the local stack, v2.197.0). -->
 
 <!-- TO CHECK (legal): a suspended person who asks for their account to be deleted - whether the
 request must be met before the removal a week later, or the letters and sign-in records kept for
@@ -452,8 +453,9 @@ system (the so-called user agent).
   the hosted project", step 2). If it stays off, take the paragraph on the sign-in log out here, its
   row out of section 9 and its mentions out of 3.7 (what may go to the police after a threat), 3.8
   and 11, in both languages, and likewise off the help page (support-page.md, both halves), out of
-  google-play.md, section 6 (the answers and the deletion text), and out of app-store.md, section 3;
-  in scripts/build-store-pages.test.mjs, assert.equal(page.length, 6) then becomes 5 in both places.
+  google-play.md, sections 6 (the answers, "Why nothing is shared", the deletion text and the
+  paragraph after it) and 8, and out of app-store.md, sections 3, 7 and 8; in
+  scripts/build-store-pages.test.mjs, assert.equal(page.length, 6) then becomes 5 in both places.
   Supabase then keeps these events only in its server logs. delete_own_account finds the entries by
   payload->>'actor_id', and so does private.delete_account, the operator's deletion at someone's
   request. Entries that name a person without that id were seen on the local stack only where the
@@ -633,7 +635,8 @@ legitimate interest in finding and fixing crashes.
 - **Anyone who knows your email address** can find out whether it has a Night Courier account.
   While email addresses are not yet confirmed at sign-up (section 3.10), trying to sign up with it
   says so; after that, the answers of the sign-in server can still give it away. They learn nothing
-  else about your account from that.
+  else about your account from that, unless I have suspended or removed it (section 3.8): the
+  sign-in server gives that away too, to anyone who asks it without the app.
 - **Other users** do not see whom you have blocked or reported (although that person may guess,
   sections 3.6 and 3.7), whether you are online, or whether you are writing.
 
@@ -754,7 +757,11 @@ cities comes from – the list is in Night Courier's database, and GeoNames is n
   processor." In section 4 it then stands beside Supabase, too, among those who see the email
   address. Its data processing agreement comes signed by the provider and needs no signature (5.1).
   If it is based or processes in the USA, name it in section 8 too, with its safeguard, and put how
-  long it keeps its sending log into section 9.
+  long it keeps its sending log into section 9. Deleting an account does not reach that log
+  (gdpr-records.md V10), so it then also belongs to what remains: in section 11, on the help page
+  and in google-play.md's deletion text, each in both languages. The number in
+  assert.equal(page.length, …) in scripts/build-store-pages.test.mjs then grows by one in both
+  places.
 - Microsoft: whether Microsoft's consumer privacy statement is the right one for a personal
   Outlook.com mailbox.
 - GitHub Pages: how long GitHub keeps visitors' IP addresses (if it states a fixed period, write it

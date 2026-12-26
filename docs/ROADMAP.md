@@ -357,8 +357,9 @@ review" in [`ARCHITECTURE.md`](ARCHITECTURE.md). Done:
   name saved on the profile shows at once, before the profile is read back.
 - **Accounts that end.** The database refuses a suspended account at once. The screens give an
   account that is gone or suspended the way out, Sign out and Contact; deleting an account says
-  that it happened; signing in to a suspended account is answered as a wrong password. Words that
-  send a courier to a person name one only where the build has a way to them.
+  that it happened; signing in to a suspended account is answered as a wrong password, and since 26
+  December 2026 a code for one as a wrong code. Words that send a courier to a person name one only
+  where the build has a way to them.
 - **Sign-up and reset by emailed code**, which finishes what Phase 2 left incomplete. Every email
   template has an 8-digit code and no link, and the code flow (PKCE) is gone. A code holds the way
   in until the password is saved, across a relaunch too; a stranger's earlier sign-up for the
@@ -504,6 +505,7 @@ Still open:
   passwords of at least 8 characters with no rule on their kinds of characters, the hosted check
   against leaked passwords being an option of the paid plans; reports about couriers who were never
   friends, at most 20 a day; an account made through the auth server's sign-in by code treated as a
-  stranger's sign-up, every email carrying a code; a repeated `client_ref` with other words answered
-  with the first letter; the development time multiplier left unguarded; the phone's clock deciding
-  the countdowns; and the Android navigation bar checked on a phone before anything is changed.
+  stranger's sign-up, every template of the app's carrying a code; a repeated `client_ref` with
+  other words answered with the first letter; the development time multiplier left unguarded; the
+  phone's clock deciding the countdowns; and the Android navigation bar checked on a phone before
+  anything is changed.

@@ -1389,10 +1389,14 @@ under every refusal, which could not help.
   `src/lib/rpc-error.ts`, read as the words are shown). A renewal the auth server refuses with
   `user_banned` signs the device out, and the welcome screen then says the suspension once, with
   Contact where the build has one (`src/lib/farewell.ts`, in memory).
-- **Signing in to a suspended account** is answered as a wrong password. The auth server refuses a
-  banned account before it looks at the password, so whoever typed an address would learn that it
-  had an account, and what became of it. Only the code of "I forgot my password", which proves the
-  address, is answered with the suspension. (Decided on the operator's behalf.)
+- **Signing in to a suspended account** is answered as a wrong password, and a code typed for one -
+  after "I forgot my password", or a sign-up - as a wrong code. The auth server refuses a banned
+  account before it looks at the password or the code, so whoever typed an address would learn that
+  it had an account, and what became of it. (Decided on the operator's behalf. The code was answered
+  with the suspension until 26 December 2026, taken for proof that the address was theirs; that day
+  the hosted project gave the same answer to a code nobody had been sent.) Whoever was signed in
+  when it happened is told on their device, as above; anyone else hears it from the operator. The
+  reset screen says to write to them "if none comes, or none works".
 - **Friends can still write to a suspended account**, and its letters already in the air land:
   refusing either would tell its friends of the suspension. (Decided on the operator's behalf.) The
   account cannot read them.
@@ -1438,7 +1442,7 @@ address can still have a link sent there that opens an app of their choosing. No
 such a link, or pass on the address it leads to. The app's own templates, which have no link, close
 the gap. Until they are there, the operator makes a code by hand for a person who forgot their
 password (GO-LIVE, "A forgotten password, while there is no email"), and the reset screen says to
-write to them when no code comes, in a build with a contact address.
+write to them when no code comes, or none works, in a build with a contact address.
 
 The notices the auth server can send of its own accord - of a changed password or address, among
 others (`[auth.email.notification]`) - have no template of the app's, and `config.toml` turns none
@@ -1643,7 +1647,8 @@ No screen says whether an address has an account, as far as the app can keep it 
   (Met there on 26 December 2026; the local servers do not look at the address.)
 - The screens wait their own minute before a new code can be asked for, because the auth server's
   refusal of a second email within its minute comes only for an address that has an account.
-- Signing in to a suspended or removed account is answered as a wrong password (above).
+- Signing in to a suspended or removed account is answered as a wrong password, and any code typed
+  for one as a wrong code (above).
 
 What still tells:
 
@@ -1654,11 +1659,12 @@ What still tells:
   answer, and needs a database change.
 - While confirmation is off, by design: a new address is signed in at once, and one with an account
   is told so.
-- While the project has used up its emails for the hour: sign-up and "Send the code again" then
-  answer "Too many emails have been sent for now. Try again in an hour." for an address without a
-  confirmed account, and show the code screen for a confirmed one, which the auth server answers
-  before it sends anything. Hiding that would leave a new courier waiting for a code that never
-  comes; an hourly allowance well above the sign-ups expected keeps it rare.
+- While the project has used up its emails for the hour, or cannot send one: sign-up and "Send the
+  code again" then answer "Too many emails have been sent for now. Try again in an hour.", or "The
+  email could not be sent. Try again later.", for an address without a confirmed account, and show
+  the code screen for a confirmed one, which the auth server answers before it sends anything.
+  Hiding that would leave a new courier waiting for a code that never comes; an hourly allowance
+  well above the sign-ups expected keeps the first rare.
 - An address that can take no email, once confirmation is on: the hosted server refuses its sign-up
   as it is about to send the code, and the form says so; for a confirmed account it sends nothing,
   and the code screen shows (read in the auth server's source, not seen).
@@ -1670,11 +1676,11 @@ What still tells:
   registered" for as long as confirmation by email or by phone is off, though nobody can sign up by
   phone (on the local stack both are off, as `supabase/config.toml` leaves them; on the hosted
   project email's is, while phone's is on by itself); a taken username is an error; and a banned
-  account is refused at sign-in whatever the password. With `enable_confirmations` on under
+  account is refused whatever the password or the code. With `enable_confirmations` on under
   `[auth.sms]` as well as under `[auth.email]`, that sign-up should be answered as a new address is,
-  but for one thing: by the auth server's source, its list of `identities` is empty. No server here
-  has had both on, so that is still to be checked (GO-LIVE, "Before a second person can sign up:
-  custom SMTP", step 4).
+  but for three fields, by the auth server's source: `identities` and `role` are empty, and
+  `user_metadata` holds only what the app sent. No server here has had both on, so that is still to
+  be checked (GO-LIVE, "Before a second person can sign up: custom SMTP", step 4).
 
 ### The forms check what the server checks
 

@@ -277,8 +277,8 @@ compatibility testing (its wording: **to check**). With it, Google's test robots
 hosted project and send letters and reports from the demo account.
 
 The code by email in the text is for the time when custom SMTP is set up and email confirmation is
-on (section 8). Until then a new account is signed in at once, without a code: leave the last
-sentence of "Account deletion" out.
+on (section 8). Until then no reviewer is to sign up: leave out everything after the first sentence
+of "Account deletion".
 
 ```text
 Night Courier is a private, non-commercial slow-messaging app for a small circle of friends. Nothing is for sale: no purchases, no ads, no analytics, no push notifications.
@@ -305,8 +305,8 @@ so that one store's reviewer deleting theirs cannot break the other's:
    confirmation is on, type the 8-digit code from the email into the app, which signs the account
    in; until then it is signed in at once. Choose a city near Demo Friend's, so that letters land
    within the hour.
-2. As `demo_friend` (made for Apple), send a friend request to `play_review`, and accept it as Play
-   Review.
+2. As `demo_friend` (made for Apple; if there is none yet, make it first, as step 2 there says),
+   send a friend request to `play_review`, and accept it as Play Review.
 3. At least a day before it is needed, send two harmless letters from Demo Friend to Play Review.
    Demo Friend has three bats, and a bat flies again only once it is home, so stagger these letters
    with the ones for App Review.
@@ -871,3 +871,5 @@ Collected from above, so none is lost:
     country limits for Play internal tests and for TestFlight.
 18. That App interactions is where Google wants whether a letter has gone to or from the account,
     and the count of new friend requests in the current hour (section 6).
+19. That the contract with Supabase has the standard contractual clauses for Singapore and the USA
+    that the privacy policy names in its section 8 (section 8 here; `gdpr-records.md` 5.1).

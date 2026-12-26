@@ -120,14 +120,16 @@ export default function ResetPasswordScreen() {
 const WAIT = 'You can ask for a new code a minute after the last one.';
 /**
  * Without custom SMTP the hosted project's email is Supabase's own, with a link
- * and no code, and it does not go to everyone (docs/GO-LIVE.md, "A forgotten
- * password, while there is no email"): the operator makes the code by hand
- * then. So whom to write to is said too, as REFUSALS.account_suspended says it,
- * and only in a build with a contact address, which shows Contact below.
+ * and no code, and by Supabase's documentation it does not go to everyone
+ * (docs/GO-LIVE.md, "A forgotten password, while there is no email"): the
+ * operator makes the code by hand then. And for a suspended account no code
+ * works, which the app does not say (checkCode). So whom to write to is said
+ * too, as REFUSALS.account_suspended says it, and only in a build with a
+ * contact address, which shows Contact below.
  */
 const noCodeWords = () =>
   'No email, or no code in it? Look in your spam folder, then ask for the code again.' +
-  (CONTACT_URL ? ' If none comes, write to the person who runs Night Courier.' : '');
+  (CONTACT_URL ? ' If none comes, or none works, write to the person who runs Night Courier.' : '');
 const NOT_SAVED =
   'The code was right, and you are signed in, but the new password was not saved. ' +
   'Try again, or sign out.';

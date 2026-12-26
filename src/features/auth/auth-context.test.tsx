@@ -2712,6 +2712,12 @@ describe('what the courier is told when the auth server says no', () => {
         CODE_DID_NOT_WORK,
       ],
       [
+        // To any code, right or wrong: see the reset's, below.
+        'the account is suspended, whatever the code',
+        () => authRefusal(403, 'user_banned', 'User is banned'),
+        CODE_DID_NOT_WORK,
+      ],
+      [
         'there were too many attempts',
         () => authRefusal(429, 'over_request_rate_limit', 'Request rate limit reached'),
         TOO_MANY_ATTEMPTS,
@@ -3038,13 +3044,16 @@ describe('what the courier is told when the auth server says no', () => {
       ],
       ['there is no network', offline, NO_CONNECTION],
       [
-        // The right code, from the address's own mailbox: whoever has it may
-        // know what signing in would not tell them (GoTrue v2.197 sends the
-        // code to a banned account, and answers its check 403 user_banned).
-        'the account is suspended',
+        // The auth server says so before it has looked at the code: the
+        // hosted project (GoTrue v2.200, 26 December 2026) said it to
+        // 00000000, which nobody had been sent, where an account that is not
+        // suspended, or none, was answered as a wrong code is. Passed on, as
+        // it was once, taken for the answer to a right code, it told whoever
+        // typed the address that it had an account, and what became of it.
+        // (Found in review.)
+        'the account is suspended, whatever the code',
         () => authRefusal(403, 'user_banned', 'User is banned'),
-        // In a build without a contact address, as the tests are.
-        'This account has been suspended.',
+        CODE_DID_NOT_WORK,
       ],
     ])('says so plainly, and holds nothing, when %s', async (_, answer, words) => {
       network = answer;
@@ -3178,6 +3187,14 @@ describe('what the courier is told when the auth server says no', () => {
             { 'X-Supabase-Api-Version': '2024-01-01' },
           ),
         'Passwords need at least 10 characters.',
+      ],
+      [
+        // Suspended since the code was right. Told, unlike before the code:
+        // they are signed in, so the account is theirs.
+        'the account has been suspended since',
+        () => authRefusal(403, 'user_banned', 'User is banned'),
+        // In a build without a contact address, as the tests are.
+        'This account has been suspended.',
       ],
       ['there is no network', offline, NO_CONNECTION],
     ])(

@@ -39,21 +39,21 @@ Notes for the operator - remove before publishing, like every comment in this fi
    code reaches anyone by email, the operator included, who makes one by hand (GO-LIVE, "A forgotten
    password, while there is no email"). What says so here goes out once the app's templates are on
    the project (step 3 there), even while confirmation is off: in both languages the second
-   paragraph of "Forgotten password", the beginning of "No email?" (which then starts "Look in your
-   spam folder" again) and the words in brackets under "Your account has been suspended". Keep the
-   ending of "No email?" in any case. "Confirming your email address" applies once email
-   confirmation is switched on (enable_confirmations in supabase/config.toml); until then the app
-   asks for no such code. A code's day is otp_expiry = 86400, and the hosted project took it on 26
-   December 2026: if it ever changes, change it in every place GO-LIVE ("Setting up the hosted
-   project", step 2) lists, this page in both languages among them. Confirming an address by hand
-   does not by itself help someone whose emails do not arrive, so this page does not offer it: it
-   takes the password away when a code to confirm the address had been emailed
-   (supabase/migrations/20261121160000_confirmation_clears_password.sql), and setting a new one
-   needs a code of its own (GO-LIVE, end of "Before a second person can sign up: custom SMTP"). The
-   sentences in "No email?" on a try that may have confirmed the address follow the code screen's
-   words after a check that got no answer (MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx,
-   NAMES_NOT_CHOSEN in src/features/auth/auth-context.tsx): change them together.
-6. "Your account has been suspended" follows signIn and verifyResetCode in
+   paragraph of "Forgotten password" and the beginning of "No email?" (which then starts "Look in
+   your spam folder" again). Keep the ending of "No email?" in any case. "Confirming your email
+   address" applies once email confirmation is switched on (enable_confirmations in
+   supabase/config.toml); until then the app asks for no such code. A code's day is otp_expiry =
+   86400, and the hosted project took it on 26 December 2026: if it ever changes, change it in every
+   place GO-LIVE ("Setting up the hosted project", step 2) lists, this page in both languages among
+   them. Confirming an address by hand does not by itself help someone whose emails do not arrive,
+   so this page does not offer it: it takes the password away when a code to confirm the address had
+   been emailed (supabase/migrations/20261121160000_confirmation_clears_password.sql), and setting a
+   new one needs a code of its own (GO-LIVE, end of "Before a second person can sign up: custom
+   SMTP"). The sentences in "No email?" on a try that may have confirmed the address follow the code
+   screen's words after a check that got no answer (MAY_BE_CONFIRMED in
+   src/features/auth/confirm-email.tsx, NAMES_NOT_CHOSEN in src/features/auth/auth-context.tsx):
+   change them together.
+6. "Your account has been suspended" follows signIn and checkCode in
    src/features/auth/auth-context.tsx and the words of REFUSALS.account_suspended in
    src/lib/rpc-error.ts, which send a suspended courier to "the person who runs Night Courier" in
    a build with a contact address (without one they say only that the account has been
@@ -132,9 +132,9 @@ why.
 If the app says that your account has been suspended, write to {{CONTACT_EMAIL}} from the address of
 your account to ask why. A suspended account cannot be deleted in the app either: if you want it
 deleted, say so in your email. Signing in to a suspended account is answered as if the password were
-wrong. So if the app will not take a password you are sure of, tap _I forgot my password_: once you
-have typed the code from the email (at the moment from me: see "Forgotten password"), the app says
-so if the account has been suspended.
+wrong, and a code for a new password as if the code were wrong. So if the app takes neither a
+password you are sure of nor a new code, write to me from the address of your account: I can see
+whether it has been suspended.
 
 ## Deleting your account
 
@@ -263,9 +263,9 @@ es liegt.
 Sagt die App, dass dein Konto gesperrt ist, schreib an {{CONTACT_EMAIL}}, von der Adresse deines
 Kontos, und frag, warum. Ein gesperrtes Konto lässt sich auch nicht in der App löschen: Willst du es
 löschen lassen, schreib das dazu. Eine Anmeldung bei einem gesperrten Konto wird beantwortet, als
-wäre das Passwort falsch. Nimmt die App ein Passwort nicht an, bei dem du dir sicher bist, tippe
-also auf „I forgot my password“: Hast du den Code aus der E-Mail eingegeben (zurzeit von mir: siehe
-„Passwort vergessen“), sagt die App es, wenn das Konto gesperrt ist.
+wäre das Passwort falsch, und ein Code für ein neues Passwort, als wäre der Code falsch. Nimmt die
+App also weder ein Passwort an, bei dem du dir sicher bist, noch einen neuen Code, schreib mir von
+der Adresse deines Kontos: Ich kann nachsehen, ob es gesperrt ist.
 
 ## Dein Konto löschen
 
