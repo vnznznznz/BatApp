@@ -7,6 +7,11 @@
 #   npx supabase@3.2.0 config diff          # read what would change
 #   npx supabase@3.2.0 config push --yes
 #
+# Not yet the hosted project of this repository: until it has custom SMTP,
+# Supabase refuses the push as a whole because of the emails' texts, and the
+# project gets a copy without them (docs/GO-LIVE.md, "Setting up the hosted
+# project", step 2).
+#
 # `config push` sends the settings this file declares, where the project
 # differs, and nothing else: whatever the file does not mention stays as it is
 # on the project - the SMTP settings made in the dashboard, for one. So a
@@ -27,19 +32,22 @@ project_id = "night-courier"
 [auth]
 enabled = true
 
-# The app is a native one and has no website. These are what a link in an auth
-# email would be allowed to return to - and there is none: the emails carry a
-# code to type into the app (the templates under [auth.email], below). A link
-# came back through the app's URL scheme with a whole session in it, for
-# whichever app on the phone answered to the scheme.
+# Where a link in an auth email returns to, with a whole sign-in after the "#".
+# The app's own emails have no link: they carry a code to type into the app (the
+# templates under [auth.email], below). But the hosted project sends Supabase's
+# own until it has custom SMTP, and those have one.
 #
-# Each entry stands for itself and nothing longer. Review asked the local stack
-# for links back to nightcourier://reset and to an Expo Go address, and both
-# came back as plain nightcourier://. "exp://" is for Expo Go in development and
-# harmless as it stands; with a wildcard it would let a link open any Expo Go
-# project, so it must never be given one on the hosted project.
-site_url = "nightcourier://"
-additional_redirect_urls = ["nightcourier://", "exp://"]
+# So the address is the help page. It runs no script, and what stands after a
+# "#" is not sent to the server a page comes from. Never put an app's scheme
+# here again. With "nightcourier://", as it was until 26 December 2026, whichever
+# app on the phone answered to that scheme got the sign-in, and nothing in this
+# app reads one from a link. The same goes for "exp://", for Expo Go.
+#
+# The list stays empty: the auth server lets a link return to any address on
+# the host above in any case, and to one on the device itself (127.0.0.1), with
+# any scheme (docs/GO-LIVE.md, "Known gaps already logged").
+site_url = "https://vnznznznz.github.io/night-courier/"
+additional_redirect_urls = []
 
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
@@ -61,15 +69,17 @@ enabled = true
 
 # OFF, deliberately and temporarily.
 #
-# Supabase's built-in email service refuses to deliver to any address that is
-# not on the project's team, and caps the project at two messages per hour. With
-# confirmations on and no custom SMTP, a friend's signup fails silently: the
-# account is created and the code never arrives.
+# Until the hosted project has custom SMTP, Supabase's built-in service sends its
+# emails: two an hour, with a link and no code, and by Supabase's documentation
+# only to the members of the project's organization. With confirmations on, a
+# friend's signup would fail silently: the account is created and the code never
+# arrives.
 #
-# Turn this back on at the same time as configuring custom SMTP, and before
-# anyone but the operator has an account. Password reset is only a recovery
-# route if the address is known to be real, and a typo'd address on a project
-# with no support desk is a permanent lockout.
+# Turn this back on together with custom SMTP, which waits for a domain of the
+# operator's own (put off on 26 December 2026), and before anyone outside the
+# circle of friends signs up (docs/GO-LIVE.md, "The shortest path to friends
+# using it", step 4). Password reset is only a recovery route if the address is
+# known to be real; for a mistyped one there is only the operator, by hand.
 enable_confirmations = false
 
 # Changing an email address still has to be confirmed on both the old and the
@@ -119,8 +129,8 @@ content_path = "./supabase/templates/recovery.html"
 # sign-in code by email for any address with an account, a signed-in account
 # can ask to change its address, and the operator can invite. The auth
 # server's own templates for the sign-in, the change of address and the
-# invitation carry a link that signs in whoever follows it, through the app's
-# URL scheme; src/tests/email-codes.test.ts checks every template here.
+# invitation carry a link that signs in whoever follows it;
+# src/tests/email-codes.test.ts checks every template here.
 [auth.email.template.magic_link]
 subject = "Your Night Courier code"
 content_path = "./supabase/templates/magic_link.html"

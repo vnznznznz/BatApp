@@ -15,8 +15,9 @@ import { AUTH_STUB, applyMigrations } from './harness.mjs';
  * command. PGlite and CI's Postgres have no pg_cron, so every other database
  * test goes the way that skips all of that, and nothing went the way the
  * hosted project goes. A look for pg_cron that never finds it, or a command
- * mistyped, would leave the hosted project without its jobs, every night, and
- * the runbook's look at cron.job shows names and times, not commands.
+ * mistyped, would leave the hosted project without its jobs, every night, until
+ * somebody looked at cron.job (docs/GO-LIVE.md, "Setting up the hosted
+ * project", step 4).
  *
  * So PGlite is given a pg_cron of its own here, before the migrations run.
  * Each migration then finds it, creates it and schedules its job as written;

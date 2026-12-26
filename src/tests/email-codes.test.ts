@@ -10,11 +10,14 @@ const { existsSync, readFileSync } = jest.requireActual<{
 const { join } = jest.requireActual<{ join: (...parts: string[]) => string }>('path');
 
 /**
- * The emails the auth server sends carry a code to type into the app, and no
- * link: a link came back through the app's URL scheme, with a whole session
- * that any app answering to the scheme could take. supabase/config.toml says
- * how the codes are made and which templates carry them; the local stack reads
- * it as it starts, and `config push` takes it to the hosted project.
+ * The app's emails carry a code to type into the app, and no link: a link came
+ * back through the app's URL scheme, with a whole session that any app
+ * answering to the scheme could take. supabase/config.toml says how the codes
+ * are made and which templates carry them; the local stack reads it as it
+ * starts, and `config push` takes it to the hosted project once that has custom
+ * SMTP. Until then Supabase refuses the templates, and the project gets the
+ * settings without them (docs/GO-LIVE.md, "Setting up the hosted project",
+ * step 2).
  */
 
 const ROOT = join(__dirname, '..', '..');
@@ -78,11 +81,28 @@ describe('the codes in the emails', () => {
   });
 
   /**
-   * Turned on with custom SMTP, before anyone else joins (docs/GO-LIVE.md),
-   * and not before: the app works either way.
+   * Turned on with custom SMTP, before anyone outside the circle of friends
+   * joins (docs/GO-LIVE.md), and not before: the app works either way.
    */
   it('leave email confirmation as it is', () => {
     expect(email.get('enable_confirmations')).toBe('false');
+  });
+});
+
+/**
+ * Supabase's own emails, which the hosted project sends until it has custom
+ * SMTP, carry a link that signs in whoever opens it. Where the link ends is
+ * where the sign-in goes: to an app, if the address has an app's scheme.
+ */
+describe('a link in an email of Supabase’s own', () => {
+  const auth = config.get('auth') ?? new Map<string, string>();
+
+  it('leads to the help page, and to no app', () => {
+    expect(auth.get('site_url')).toBe('https://vnznznznz.github.io/night-courier/');
+  });
+
+  it('may lead nowhere else', () => {
+    expect(auth.get('additional_redirect_urls')).toBe('[]');
   });
 });
 

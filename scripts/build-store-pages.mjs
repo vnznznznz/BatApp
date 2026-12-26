@@ -14,11 +14,12 @@
  *
  * LAUNCH_STATE says whether Night Courier has started. The policy speaks in
  * the present tense - a database in Zurich, a processing agreement with
- * Supabase - and the pages are public before all of that exists. With
- * before-launch, every page says at its top that the app has not started and
- * that nothing is processed yet; with live, the pages stand as written. There
- * is no default: docs/GO-LIVE.md, "Where the web pages live", says when live
- * becomes true.
+ * Supabase - and the pages have been public since before that existed. They
+ * stay before-launch until just before anyone but the operator gets an
+ * account. With before-launch, every page says at its top that the app has not
+ * started and that nothing is processed yet; with live, the pages stand as
+ * written. There is no default: docs/GO-LIVE.md, "Where the web pages live",
+ * lists what has to be true for live.
  *
  * A live build also needs DPA_SINCE=YYYY-MM-DD, the date from which the
  * processing agreement with Supabase demonstrably applies, as it is written
@@ -34,7 +35,7 @@
  * night-courier/ (index.html is the help page), with a redirect at its root and
  * a .nojekyll, so that GitHub serves the files as they are: no theme, nothing
  * loaded from anywhere else. Then commit and push there. docs/GO-LIVE.md,
- * "The web pages", has the whole procedure.
+ * "Where the web pages live", has the whole procedure.
  *
  * Refuses to build into this repository, which is public, by any path; and
  * when a value is missing, a date does not exist or is still to come, a live
@@ -260,9 +261,11 @@ const NOTICE_STYLE = `.notice { margin: 0 0 1.5rem; padding: .7rem .9rem; border
 
 /**
  * What every page says at its top until Night Courier has started. Each is
- * true on its own: no hosted project, so no accounts and nothing the app could
- * process. Opening the page itself is another matter (GitHub logs the visit),
- * and the policy's section on the web pages covers that already.
+ * true until anyone but the operator gets an account: the hosted project has
+ * been there since 26 December 2026, but with nobody on it there is nothing
+ * the app could process. Opening the page itself is another matter (GitHub
+ * logs the visit), and the policy's section on the web pages covers that
+ * already.
  */
 const NOTICES = {
   policy: {

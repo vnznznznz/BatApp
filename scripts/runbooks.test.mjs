@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -195,6 +196,79 @@ describe('GO-LIVE, "Handling a report", run as written', () => {
     // Recorded, the report leaves the queue.
     await db.query(fill(resolve, { 'report id': report.id }));
     assert.deepEqual((await db.query(queue)).rows, []);
+  });
+});
+
+describe('GO-LIVE, "A forgotten password, while there is no email", run as written', () => {
+  const blocks = sqlBetween(
+    'docs/GO-LIVE.md',
+    '## A forgotten password, while there is no email',
+    '## Setting up the hosted',
+  );
+  const makeCode = theBlockWith(blocks, 'recovery_token');
+
+  const theCodeOf = async (db, id) =>
+    (
+      await db.query(
+        `select recovery_token as token,
+                extract(epoch from recovery_sent_at - now()) / 3600 as hours_ahead
+         from auth.users where id = $1`,
+        [id],
+      )
+    ).rows[0];
+
+  /**
+   * The auth server takes a code when the SHA-224 of the account's address and
+   * the code is the one it finds in recovery_token, for a day after
+   * recovery_sent_at. The code came out right on the hosted project on 26
+   * December 2026; what can go wrong here is the statement.
+   */
+  it('makes a code for one account, whatever the case of the address as it was typed', async () => {
+    const db = await createTestDatabase();
+    const anna = await createUser(db, { email: 'anna@example.test', username: 'anna' });
+    const ben = await createUser(db, { email: 'ben@example.test', username: 'ben' });
+
+    const made = (await db.query(fill(makeCode, { 'email address': 'Anna@Example.TEST' }))).rows;
+
+    assert.equal(made.length, 1);
+    const [{ email, banned_until: bannedUntil, code }] = made;
+    assert.equal(email, 'anna@example.test');
+    assert.equal(bannedUntil, null);
+    assert.match(code, /^\d{8}$/);
+    const { token, hours_ahead: hoursAhead } = await theCodeOf(db, anna);
+    assert.equal(token, createHash('sha224').update(`anna@example.test${code}`).digest('hex'));
+    // A day ahead, so that the auth server sends no email of its own meanwhile.
+    assert.ok(Math.abs(Number(hoursAhead) - 24) < 0.1, `${hoursAhead} hours ahead`);
+    assert.deepEqual(await theCodeOf(db, ben), { token: null, hours_ahead: null });
+  });
+
+  it('says when the account is suspended, and finds none for an address without one', async () => {
+    const db = await createTestDatabase();
+    const sam = await createUser(db, { email: 'sam@example.test', username: 'sam' });
+    await db.query(
+      `update auth.users set banned_until = now() + private.ban_period() where id = $1`,
+      [sam],
+    );
+
+    const suspended = (await db.query(fill(makeCode, { 'email address': 'sam@example.test' })))
+      .rows;
+    const unknown = (await db.query(fill(makeCode, { 'email address': 'who@example.test' }))).rows;
+
+    assert.ok(suspended[0].banned_until > new Date());
+    assert.deepEqual(unknown, []);
+  });
+
+  it('makes a new code each time, eight digits long even where it begins with noughts', async () => {
+    const db = await createTestDatabase();
+    await createUser(db, { email: 'anna@example.test', username: 'anna' });
+    const codes = [];
+    for (let n = 0; n < 50; n += 1) {
+      const { rows } = await db.query(fill(makeCode, { 'email address': 'anna@example.test' }));
+      codes.push(rows[0].code);
+    }
+
+    assert.ok(codes.every((code) => /^\d{8}$/.test(code)));
+    assert.ok(new Set(codes).size > 45, 'the codes repeat');
   });
 });
 

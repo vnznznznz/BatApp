@@ -203,11 +203,12 @@ is still empty.
 
 #### Reversed: the project is in Zurich (`eu-central-2`)
 
-The operator chose Zurich after reading the above. Recording what that actually means, so the
-choice is documented rather than merely made. Since 5 November 2026 it is recorded that the
-operator lives in Switzerland, as a private individual, so the Swiss Federal Act on Data
-Protection (FADP) applies to the operator, and the GDPR applies to the data of people in the EU and
-the EEA, because the app is offered to them (Art. 3(2)(a) GDPR):
+The operator chose Zurich after reading the above, and the project was created there on 26
+December 2026. Recording what that actually means, so the choice is documented rather than merely
+made. Since 5 November 2026 it is recorded that the operator lives in Switzerland, as a private
+individual, so the Swiss Federal Act on Data Protection (FADP) applies to the operator, and the GDPR
+applies to the data of people in the EU and the EEA, because the app is offered to them (Art.
+3(2)(a) GDPR):
 
 - **For the operator, the data stays at home.** Switzerland is the operator's own country, so
   storing the database there is not a disclosure abroad under the FADP.
@@ -230,30 +231,45 @@ the EEA, because the app is offered to them (Art. 3(2)(a) GDPR):
   contractual safeguards such as the SCCs in Supabase's DPA. That DPA is part of Supabase's Terms
   of Service and needs no signature; it has demonstrably applied since 25 November 2026. Whether
   each company is certified, and whether the DPA holds the SCCs, is **to check**
-  (`docs/store/gdpr-records.md`, 5.1).
+  (`docs/store/gdpr-records.md`, 5.1). _Corrected on 26 December 2026:_ not the USA alone. The
+  contract is with Supabase Pte. Ltd. in Singapore; Supabase, Inc. in the USA helps to run the
+  service; and every request to the project goes through Cloudflare, Inc. (USA) first (seen in the
+  answers' headers). The DPA does have the SCCs, for both countries, with an addendum for
+  Switzerland, and the server's logs are kept in the EU. All but Cloudflare's part is known from
+  search excerpts only: the contract itself is still to be read (same place).
 - **Latency is a non-issue here.** A few hundred kilometres of extra distance is single-digit
   milliseconds, and this is an application whose entire premise is that messages take hours.
 
 **One concrete consequence:** the privacy policy must name the countries: Switzerland, where the
-database is, and the USA (Supabase Inc., Microsoft for the mailbox, GitHub for the web pages; Apple
+database is; the EU, where Supabase says it keeps the server's logs; Singapore (Supabase Pte. Ltd.);
+and the USA (Supabase, Inc., Cloudflare, Microsoft for the mailbox, GitHub for the web pages; Apple
 and Google for testers). Art. 19 FADP asks for the countries and safeguards of any disclosure
 abroad, GDPR Art. 13 for where data goes, and "in the EU" would be wrong.
 
-### Email confirmation: off during development, on before anyone else joins
+### Email confirmation: off until custom SMTP, on before anyone outside the circle signs up
 
-Supabase's built-in email service **refuses to deliver to any address that is not on the
-project's team**, and is capped at two messages per hour across the whole project. With email
-confirmation enabled and no custom SMTP, a friend's signup therefore fails silently — the account
-is created and the confirmation code never arrives. (A link, when this was written; the app's own
+Supabase's built-in email service delivers, by Supabase's documentation, only to the members of the
+project's organization, and is capped at two messages per hour across the whole project. With email
+confirmation enabled and no custom SMTP, a friend's signup therefore fails silently — the account is
+created and the confirmation code never arrives. (A link, when this was written; the app's own
 emails carry a code since November 2026, see "Codes, not links" below. A new project on the free
 plan sends them only once it has custom SMTP: until then Supabase does not let it change what the
-built-in service sends, which is a link.)
+built-in service sends, which is a link. So no code comes, whoever that service delivers to. And
+whom it delivers to is not certain: on 26 December 2026 the hosted project answered a reset for an
+address outside the organization as sent, and its log has the email as sent; whether it arrived was
+not seen.)
 
-So the order is: confirmation **off** while the only account is the operator's; configure custom
-SMTP (Resend, the provider chosen: docs/GO-LIVE.md, "Before a second person can sign up: custom
-SMTP") before inviting anyone; then turn confirmation **on**. It stays worth turning on, because
-password reset is only a recovery route if the address is real, and a typo'd address on a project
-with no support desk is a permanent lockout.
+So the order is: confirmation **off** until the project has custom SMTP (Resend, the provider
+chosen: docs/GO-LIVE.md, "Before a second person can sign up: custom SMTP"), then **on**, before
+anyone outside the circle of friends signs up, a reviewer of Apple's or Google's included. It stays
+worth turning on, because password reset is only a recovery route if the address is real; behind a
+typo'd one there is only the operator, by hand (GO-LIVE, "A forgotten password, while there is no
+email").
+
+_Changed on 26 December 2026:_ confirmation was to be on before anyone but the operator had an
+account. That day the operator put off the domain that custom SMTP needs. So friends may sign up
+without it, once they have been told what that means for them (GO-LIVE, "The shortest path to
+friends using it", step 4).
 
 Because that setting is the project's rather than the app's - `supabase/config.toml` declares it
 (`enable_confirmations`), and the dashboard can change it - `signUp` **reports** which case
@@ -1035,12 +1051,14 @@ holds, read from the database rather than from these notes. That turned up data 
 or for longer than any reason lasts, and `20261104120000_privacy_housekeeping.sql` deals with it:
 
 - **Sign-in records.** GoTrue writes an entry to `auth.audit_log_entries` for every sign-up,
-  sign-in, sign-out and token refresh, with the email and IP address, and never removes one - not
-  even with the account, since the entries name the user only inside a JSON payload, with no
-  foreign key. Now they are kept 30 days (`private.sign_in_record_retention()`), long enough to
-  look into a break-in, and deleting an account takes its own at once. On the hosted project GoTrue
-  writes them only once the operator has switched the log on in the dashboard: new projects have it
-  off (GO-LIVE, "Setting up the hosted project", step 2).
+  sign-in, sign-out and token refresh, with the email address and a column for the IP address, and
+  never removes one - not even with the account, since the entries name the user only inside a JSON
+  payload, with no foreign key. Now they are kept 30 days (`private.sign_in_record_retention()`),
+  long enough to look into a break-in, and deleting an account takes its own at once. On the hosted
+  project GoTrue writes them only once the operator has switched the log on in the dashboard: new
+  projects have it off (GO-LIVE, "Setting up the hosted project", step 2), and this one still did on
+  26 December 2026. Whether the IP address is filled in there is still to check: the local stack
+  leaves it empty, and by its source GoTrue passes none for anything this app does.
 - **Sign-up details.** The username and display name typed at sign-up stay in
   `auth.users.raw_user_meta_data`, and travel in every access token, long after the profile has
   changed; GoTrue keeps another copy in the email identity. The profile is the record of who
@@ -1104,12 +1122,13 @@ Supabase owns stands alone: where the platform withholds the privilege, that ste
 the others still run, so one missing grant cannot stop the rest, and deleting an account cannot
 fail for it either. Skipping silently would leave the privacy policy wrong without anyone knowing,
 so the job returns what it skipped, with the reason; the hosted setup runs it once by hand and
-expects an empty list. (A first version left the steps on `auth.users` unshielded, so one missing
-grant there rolled the whole run back - found in review, and tested now with a role that lacks
-it.) Any other error is a fault and fails the run. Verified against the local
-stack's real GoTrue: the records it writes, the copy in the identity, a banned account refused at
-sign-in, at token refresh and at sign-up, its sign-in deleted with its identities once the ban has
-run out, and a session left unused for 91 days ended while one in use renews as before.
+expects an empty list, and got one on 26 December 2026. (A first version left the steps on
+`auth.users` unshielded, so one missing grant there rolled the whole run back - found in review, and
+tested now with a role that lacks it.) Any other error is a fault and fails the run. Verified
+against the local stack's real GoTrue: the records it writes, the copy in the identity, a banned
+account refused at sign-in, at token refresh and at sign-up, its sign-in deleted with its identities
+once the ban has run out, and a session left unused for 91 days ended while one in use renews as
+before.
 
 _Changed in November 2026:_ the job deletes first - sign-ups never confirmed, all together after
 taking their rows in the one order everything that ends an account takes them, then expired bans -
@@ -1122,11 +1141,12 @@ sign-up they had asked to be friends and reported, ended with one of the two sto
 of 150. A step that Postgres still stops because it and a request were each waiting for the other
 is undone alone, listed in what the run returns (`<step>: deadlock detected`) and done the next
 night; and since what a nightly run returns is seen by nobody, whatever it left out is also written
-to the server's log as a warning. Any other error still fails the run. The database's own refusal
-of a suspended account (see "Accounts the operator has stopped") was seen against the local stack
-in the merged tree. Last, `20261121180000_tidy_up_ages.sql` counts an unconfirmed sign-up's week
-from the last code sent to it, and forgets pg_cron's runs that never ended (both above); the
-steps, their order, the rows they take first and the errors they pass over are as before.
+to the server's log as a warning. Any other error still fails the run. The database's own refusal of
+a suspended account (see "Accounts the operator has stopped") was seen against the local stack in
+the merged tree, and on the hosted project on 26 December 2026. Last,
+`20261121180000_tidy_up_ages.sql` counts an unconfirmed sign-up's week from the last code sent to
+it, and forgets pg_cron's runs that never ended (both above); the steps, their order, the rows they
+take first and the errors they pass over are as before.
 
 The iOS build also no longer asks for Face ID: expo-secure-store declares that permission by
 default, and the app never uses biometrics, so the store's privacy questions would have had to
@@ -1138,7 +1158,9 @@ What it cannot do from SQL, and the privacy policy therefore says plainly:
 
 - Letters are kept until one of the two people deletes their account; there is no per-letter
   deletion.
-- Supabase's own request logs and backups, which follow the plan's retention, not ours.
+- Supabase's own request logs, which follow the plan's retention, not ours: one day on the free
+  plan. That plan makes no backups by itself. (Both by Supabase's documentation, looked up on 26
+  December 2026.)
 
 ## The whole-project review, November 2026
 
@@ -1394,15 +1416,29 @@ cannot delete itself (see "Accounts the operator has stopped").
 The auth server's emails carried a link. It came back through the app's URL scheme,
 `nightcourier://`, with a whole session in it - for whichever app on the phone answered to the
 scheme - and the app had no screen to finish a reset with (the roadmap's "Incomplete, and not by
-design"). Every email the auth server sends to confirm an address, reset a password, sign in,
-change an address, invite or reauthenticate now carries an 8-digit code to type into the app, and
-no link: the six templates in `supabase/templates`, which `supabase/config.toml` names, with the
-subject "Your Night Courier code". The app asks for two of them. The others carry a code too,
+design"). Every email the auth server sends to confirm an address, reset a password, sign in, change
+an address, invite or reauthenticate now has a template of the app's, with an 8-digit code to type
+into the app and no link: the six in `supabase/templates`, which `supabase/config.toml` names, with
+the subject "Your Night Courier code". The app asks for two of them. The others carry a code too,
 because anyone can ask the auth server for a sign-in code for an address with an account, a
-signed-in account can ask to change its address, and the operator can invite, and the auth
-server's own templates for those carry a link that signs in whoever follows it.
-`src/tests/email-codes.test.ts` checks every template: the code, and no link nor any field a link
-is made of.
+signed-in account can ask to change its address, and the operator can invite, and the auth server's
+own templates for those carry a link that signs in whoever follows it.
+`src/tests/email-codes.test.ts` checks every template: the code, and no link nor any field a link is
+made of.
+
+_On the hosted project, 26 December 2026:_ the templates are not there yet. A new project on the
+free plan takes them only once it has custom SMTP (GO-LIVE, "Setting up the hosted project", step
+2), so its emails are still Supabase's own, with a link and no code. Until that day such a link came
+back to the app's scheme, sign-in and all. Now it ends at the help page, which is `site_url` in
+`supabase/config.toml`, and the list of further addresses is empty: the page runs no script, and
+what stands after the `#` is not sent to its server. What is left: the sign-in stands in the
+browser's address line and history; and the auth server always lets a link return to an address on
+the device itself, with any scheme (`other://127.0.0.1/`, seen there), so whoever knows a person's
+address can still have a link sent there that opens an app of their choosing. Nobody should open
+such a link, or pass on the address it leads to. The app's own templates, which have no link, close
+the gap. Until they are there, the operator makes a code by hand for a person who forgot their
+password (GO-LIVE, "A forgotten password, while there is no email"), and the reset screen says to
+write to them when no code comes, in a build with a contact address.
 
 The notices the auth server can send of its own accord - of a changed password or address, among
 others (`[auth.email.notification]`) - have no template of the app's, and `config.toml` turns none
@@ -1438,10 +1474,11 @@ of them on; the hosted project had them all off when it was set up (26 December 
   no verifier kept.
 
 **Known gaps.** There is no way to change a password while signed in: a courier who wants a new one
-signs out and uses "I forgot my password", which needs an email of its own. And nothing stops
-anyone from using up the project's emails for the hour on purpose, by asking again and again for
-codes for addresses they know; until the hour is over, new couriers get no code to confirm their
-address or set a password with. A CAPTCHA in front of the auth server's endpoints would stop it.
+signs out and uses "I forgot my password", which needs a code: from an email or, until there is
+custom SMTP, from the operator (above). And nothing stops anyone from using up the project's emails
+for the hour on purpose, by asking again and again for codes for addresses they know; until the hour
+is over, new couriers get no code to confirm their address or set a password with. A CAPTCHA in
+front of the auth server's endpoints would stop it.
 
 ### A code holds the way in
 
@@ -1509,13 +1546,13 @@ A different name is changed to the one typed.
 (`/auth/v1/otp`), which the app never uses, makes an account for an address that has none: with the
 username and name the caller sends, or else `courier_` and twelve characters of its id, and
 "Courier". With confirmation on, that is a stranger's sign-up like any other, and is treated as
-one (decided on the operator's behalf): the account waits for its code, and the email carries a
-code and no link, as every email does (seen on the local auth server that has email confirmation
-on); the owner's own sign-up sends a new code and takes the account over as above, removing it when
-its username is not the one they typed; and the tidy-up deletes it a week after its last code.
-With confirmation off it is made confirmed, with a password nobody knows; as after a stranger's
-sign-up then, its owner is told the address has an account, and writes to the operator, who
-deletes it (privacy policy 3.10).
+one (decided on the operator's behalf): the account waits for its code, and the email carries a code
+and no link, as every template of the app's does (seen on the local auth server that has email
+confirmation on); the owner's own sign-up sends a new code and takes the account over as above,
+removing it when its username is not the one they typed; and the tidy-up deletes it a week after its
+last code. With confirmation off it is made confirmed, with a password nobody knows; as after a
+stranger's sign-up then, its owner is told the address has an account, and writes to the operator,
+who deletes it (privacy policy 3.10).
 
 **A reset's code that confirms an account.** The auth server confirms an address with a reset's
 code too, so an account a sign-up left waiting for its code - perhaps someone else's, with their
@@ -1599,9 +1636,11 @@ No screen says whether an address has an account, as far as the app can keep it 
 - Sign-up answers an address that has one as it answers a new address, and the code screen says
   what is true of both: "If … is new here, a code is on its way to it … If you already have an
   account, sign in instead." A code sent to it a moment ago counts as on its way too.
-- The reset takes for sent the three answers that come only for an address with an account: a code
-  sent less than a minute ago, an email that could not be sent, and the project's emails for the
-  hour used up.
+- The reset takes for sent the four answers that come only for an address with an account: a code
+  sent less than a minute ago, an email that could not be sent, an address the auth server will not
+  send to, and the project's emails for the hour used up. The third is the hosted server's: as it is
+  about to send, it refuses an address that can take no email - `example.com`, a mistyped domain.
+  (Met there on 26 December 2026; the local servers do not look at the address.)
 - The screens wait their own minute before a new code can be asked for, because the auth server's
   refusal of a second email within its minute comes only for an address that has an account.
 - Signing in to a suspended or removed account is answered as a wrong password (above).
@@ -1620,13 +1659,20 @@ What still tells:
   confirmed account, and show the code screen for a confirmed one, which the auth server answers
   before it sends anything. Hiding that would leave a new courier waiting for a code that never
   comes; an hourly allowance well above the sign-ups expected keeps it rare.
-- The auth server's API, whatever the app does (seen in review): inside its minute it refuses a
-  second email for a known address and answers an unknown one as sent; a known address takes
-  measurably longer to answer; a sign-up for a confirmed address is answered "User already
-  registered" for as long as confirmation by phone is off, as `supabase/config.toml` leaves it,
-  phone sign-up being off altogether; a taken username is an error; and a banned account is refused
-  at sign-in whatever the password. Turning `enable_confirmations` on under `[auth.sms]` as well as
-  under `[auth.email]` should make it answer that sign-up as for a new address, but no server here
+- An address that can take no email, once confirmation is on: the hosted server refuses its sign-up
+  as it is about to send the code, and the form says so; for a confirmed account it sends nothing,
+  and the code screen shows (read in the auth server's source, not seen).
+- The auth server's API, whatever the app does (seen in review): inside its minute - and for a day
+  after a code the operator made by hand - it refuses a second email for a known address and answers
+  an unknown one as sent; the hosted one refuses a reset for an address that can take no email only
+  if the address has an account (`email_address_invalid`, seen on 26 December 2026); a known address
+  takes measurably longer to answer; a sign-up for a confirmed address is answered "User already
+  registered" for as long as confirmation by email or by phone is off, though nobody can sign up by
+  phone (on the local stack both are off, as `supabase/config.toml` leaves them; on the hosted
+  project email's is, while phone's is on by itself); a taken username is an error; and a banned
+  account is refused at sign-in whatever the password. With `enable_confirmations` on under
+  `[auth.sms]` as well as under `[auth.email]`, that sign-up should be answered as a new address is,
+  but for one thing: by the auth server's source, its list of `identities` is empty. No server here
   has had both on, so that is still to be checked (GO-LIVE, "Before a second person can sign up:
   custom SMTP", step 4).
 
@@ -1635,13 +1681,16 @@ What still tells:
 A mistake the auth server or the database would refuse is caught on the form, at its field, and in
 the words the server's refusal gets (`src/features/auth/validation.ts`):
 
-- Passwords are counted in bytes, as the auth server counts them: between eight and 72, the most
-  bcrypt reads, a letter such as ä counting two and an emoji four. Counted in characters, the form
-  had refused four umlauts, which the server takes. Nothing more is asked of a password - no kinds
-  of characters (`minimum_password_length = 8` and no `password_requirements` in
-  `supabase/config.toml`): length counts for most, so "12345678" is taken, and only the auth
-  server's limit per network address slows guessing. The hosted project's check against leaked
-  passwords is an option of the paid plans. (Decided on the operator's behalf.)
+- Passwords are counted as the auth server counts them: the shortest, eight, in characters, an emoji
+  as one; the longest, 72, in bytes, the most bcrypt reads, a letter such as ä counting two and an
+  emoji four. Up to v2.197, which the local stack runs, the auth server counted the shortest in
+  bytes too, so that four umlauts were long enough, and in November 2026 the form had come to do the
+  same. The hosted project (v2.200) counts characters: on 26 December 2026 it refused four umlauts,
+  after a reset had used its code up, and since then the form counts as it does. Nothing more is
+  asked of a password - no kinds of characters (`minimum_password_length = 8` and no
+  `password_requirements` in `supabase/config.toml`): length counts for most, so "12345678" is
+  taken, and only the auth server's limit per network address slows guessing. The hosted project's
+  check against leaked passwords is an option of the paid plans. (Decided on the operator's behalf.)
 - An empty field is asked for in its form's own words: "Enter your password." at sign-in, and on
   Friends, whose field is "Their username", "Enter their username." The sign-up form, a reset's new
   password and the code screen keep "Choose a password." and "Choose a username."
@@ -1649,8 +1698,11 @@ the words the server's refusal gets (`src/features/auth/validation.ts`):
   Friends had the sign-up words too. (Found in review.)
 - An address in a shape the auth server refuses - a letter such as ä anywhere, a quote or a
   bracket - is refused with "That email address was not accepted. Check it for mistakes - letters
-  such as ä or é, and signs such as quotes or brackets, cannot be used." The `xn--` spelling of
-  such a domain is taken.
+  such as ä or é, and signs such as quotes or brackets, cannot be used." The `xn--` spelling of such
+  a domain is taken.
+- Whether an address can take email at all, the form cannot know: only the hosted auth server looks,
+  as it is about to send. What it refuses at sign-up, once confirmation is on, is said at the
+  address: "No email can be sent to that address. Check it for mistakes."
 - A display name is held to the database's rules (see "Names and letters with something to see")
   and to its 40 characters, counted as the database counts them: the auth server reports a name the
   database refuses at sign-up as the same error as a taken username.

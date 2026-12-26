@@ -4,16 +4,17 @@ Researched August 2026. Facts about store policy change; re-check anything marke
 before acting on it.
 
 The headline: **go-live is not the last phase.** Three things on this page have lead times or
-one-way doors, and two of them block earlier phases. They should be started now, in parallel
-with Phases 2–14, not when the code is finished.
+one-way doors. One is done: the Supabase project in Zurich, set up on 26 December 2026. The other
+two, Apple enrolment and the Play Console account, should be started now, not when the code is
+finished.
 
 ---
 
 ## Readiness checklist
 
-Where this actually stands, as of Phase 13a of 18 (2 November 2026). The four groups below are independent and
-have different owners, so they can proceed in parallel — and two of them have lead times that
-make starting late expensive.
+Where this actually stands, as of 26 December 2026 (Phase 13a of 18). The four groups below are
+independent and have different owners, so they can proceed in parallel — and two of them have lead
+times that make starting late expensive.
 
 ### A. The application — the product works; what remains is polish and checking
 
@@ -37,14 +38,14 @@ runs in Expo Go.
 
 ### B. Accounts and services — yours, and two have lead times
 
-| Item                                    | Cost                                              | Status                          | Blocks                                                                |
-| --------------------------------------- | ------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------- |
-| Supabase project in Zurich              | free tier (pauses when idle: "Traps to diarise")  | **Set up** on 26 December 2026  | nothing any more — see "Setting up the hosted project"                |
-| Custom SMTP (Resend)                    | free tier                                         | waits for a domain, put off     | every email with a code: the reset, yours too, and email confirmation |
-| Apple Developer Program                 | 99 USD/year (CHF 99 in Switzerland, **to check**) | not started                     | Phases 15–17: any install beyond Expo Go                              |
-| Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                          |
-| Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                        |
-| GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs - see "Where the web pages live"  |
+| Item                                    | Cost                                              | Status                          | Blocks                                                                                |
+| --------------------------------------- | ------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| Supabase project in Zurich              | free tier (pauses when idle: "Traps to diarise")  | **Set up** on 26 December 2026  | friends: a few points are still open, "The shortest path to friends using it", step 1 |
+| Custom SMTP (Resend)                    | free tier                                         | waits for a domain, put off     | every email with a code: the reset, yours too, and email confirmation                 |
+| Apple Developer Program                 | 99 USD/year (CHF 99 in Switzerland, **to check**) | not started                     | Phases 15–17: any install beyond Expo Go                                              |
+| Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                                          |
+| Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                                        |
+| GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs - see "Where the web pages live"                  |
 
 **Apple enrolment is the longest pole.** Individual identity verification takes days to weeks, and
 it gates every build that is not Expo Go — TestFlight included. It is also the only unavoidable
@@ -52,15 +53,15 @@ cost on the iOS side; nothing in the app itself costs money.
 
 ### C. Compliance artifacts — the web pages are live; the store answers are drafted in `docs/store/`
 
-| Item                              | Required by                                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy at a public URL    | Apple 5.1.1(i), Art. 19 FADP, GDPR Art. 13 | **Live** since 10 November 2026: `https://vnznznznz.github.io/night-courier/privacy-policy.de.html` (binding), English at `privacy-policy.en.html` beside it. Built from `docs/store/privacy-policy.*.md` with `npm run build:pages`, as `LAUNCH_STATE=before-launch` until just before anyone but the operator gets an account; the project in Zurich and the DPA, which `live` asks for, are both there. The site has carried that notice since the pages of 21 November 2026 |
-| Support URL                       | Apple 1.2                                  | **Live** since 10 November 2026: `https://vnznznznz.github.io/night-courier/`, built from `docs/store/support-page.md`. It names the operator and the contact address and points to the privacy policy for the postal address. In the app via `EXPO_PUBLIC_CONTACT_URL`. Fallback: the privacy policy URL, if Apple wants the address on the Support URL itself                                                                                                                 |
-| Contact postal address            | Apple 1.2, Art. 19 FADP, GDPR Art. 13      | Decided. Published only in the hosted privacy policy, section 1 (the support page points there), whose filled-in copy exists only in the site repository `vnznznznz.github.io`; in App Store Connect where a form asks; never in this repository                                                                                                                                                                                                                                |
-| EULA with a zero-tolerance clause | Apple 1.2 enforcement practice             | **Done** in the app: the house rules (`src/app/rules.tsx`), agreed to at sign-up                                                                                                                                                                                                                                                                                                                                                                                                |
-| App Privacy "nutrition label"     | App Store Connect                          | **Answers drafted** in `docs/store/app-store.md` (Google's Data safety form: `docs/store/google-play.md`)                                                                                                                                                                                                                                                                                                                                                                       |
-| Age rating questionnaire          | App Store Connect                          | **Answers drafted** in `docs/store/app-store.md`; mandatory since 31 Jan 2026                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Trader status declaration         | EU DSA                                     | **Not applicable** on a TestFlight-only path. Any App Store distribution in the EU needs it, wherever the operator lives. A private, non-commercial operator would normally declare non-trader (**to check**); as a trader, Apple would show the postal address, phone number and email on the store page. See `docs/store/app-store.md`, section 7                                                                                                                             |
+| Item                              | Required by                                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Privacy policy at a public URL    | Apple 5.1.1(i), Art. 19 FADP, GDPR Art. 13 | **Live** since 10 November 2026: `https://vnznznznz.github.io/night-courier/privacy-policy.de.html` (binding), English at `privacy-policy.en.html` beside it. Built from `docs/store/privacy-policy.*.md` with `npm run build:pages`, as `LAUNCH_STATE=before-launch` until just before anyone but the operator gets an account; the project in Zurich and the DPA, which `live` asks for, are both there, and "Where the web pages live" lists what else has to be true by then. The site has carried that notice since the pages of 21 November 2026 |
+| Support URL                       | Apple 1.2                                  | **Live** since 10 November 2026: `https://vnznznznz.github.io/night-courier/`, built from `docs/store/support-page.md`. It names the operator and the contact address and points to the privacy policy for the postal address. In the app via `EXPO_PUBLIC_CONTACT_URL`. Fallback: the privacy policy URL, if Apple wants the address on the Support URL itself                                                                                                                                                                                        |
+| Contact postal address            | Apple 1.2, Art. 19 FADP, GDPR Art. 13      | Decided. Published only in the hosted privacy policy, section 1 (the support page points there), whose filled-in copy exists only in the site repository `vnznznznz.github.io`; in App Store Connect where a form asks; never in this repository                                                                                                                                                                                                                                                                                                       |
+| EULA with a zero-tolerance clause | Apple 1.2 enforcement practice             | **Done** in the app: the house rules (`src/app/rules.tsx`), agreed to at sign-up                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| App Privacy "nutrition label"     | App Store Connect                          | **Answers drafted** in `docs/store/app-store.md` (Google's Data safety form: `docs/store/google-play.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Age rating questionnaire          | App Store Connect                          | **Answers drafted** in `docs/store/app-store.md`; mandatory since 31 Jan 2026                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Trader status declaration         | EU DSA                                     | **Not applicable** on a TestFlight-only path. Any App Store distribution in the EU needs it, wherever the operator lives. A private, non-commercial operator would normally declare non-trader (**to check**); as a trader, Apple would show the postal address, phone number and email on the store page. See `docs/store/app-store.md`, section 7                                                                                                                                                                                                    |
 
 Account deletion is already built and tested, which is the one item on Apple's list that is code
 rather than paperwork.
@@ -79,32 +80,44 @@ Recorded where the work is, not only here:
 
 - ~~**Password reset cannot be completed in-app.**~~ Solved: the email carries an 8-digit code,
   which is typed into the app together with the new password (`src/app/reset-password.tsx`). It
-  reaches people once custom SMTP exists ("Before a second person can sign up").
-- ~~**The link in an auth email hands a whole sign-in to the URL scheme.**~~ Solved: there is no
-  link. Each of the six emails the auth server sends with a code - the confirmation of a new
-  account, the reset, and four the app never asks for (a sign-in code, a change of address, an
-  invitation, a reauthentication) - has a template of the app's, with the code to type into the
-  app and no link (`supabase/templates`, named in `supabase/config.toml`). The app names its
-  sign-in flow itself, `flowType: 'implicit'` in `src/lib/supabase.ts`, and not the code flow
-  (PKCE): with no link in any of them, a verifier kept on the phone would protect nothing. The
-  hosted project takes the templates only once it has custom SMTP ("Setting up the hosted
-  project", step 2). Until then Supabase's own service writes the emails, in its own words and
-  with a link, and sends them only to the members of the Supabase organization: the operator.
+  reaches people once custom SMTP exists ("Before a second person can sign up"). Until then the
+  operator makes the code by hand ("A forgotten password, while there is no email").
+- **The link in an auth email hands a whole sign-in to whoever opens it.** Solved in the app's own
+  emails, and still open on the hosted project, which does not send them yet. Each of the six emails
+  the auth server sends with a code - the confirmation of a new account, the reset, and four the app
+  never asks for (a sign-in code, a change of address, an invitation, a reauthentication) - has a
+  template of the app's, with the code to type into the app and no link (`supabase/templates`, named
+  in `supabase/config.toml`). The app names its sign-in flow itself, `flowType: 'implicit'` in
+  `src/lib/supabase.ts`, and not the code flow (PKCE): with no link in any of them, a verifier kept
+  on the phone would protect nothing. The hosted project takes the templates only once it has custom
+  SMTP ("Setting up the hosted project", step 2). Until then its emails are Supabase's own, with a
+  link: the one after "I forgot my password", and the sign-in link that anyone can ask the auth
+  server for, for any address with an account. Since 26 December 2026 such a link leads to the help
+  page, which runs no script, and no longer to whichever app on the phone answers to
+  `nightcourier://` (`site_url` in `supabase/config.toml`). Two things are left. The sign-in stands
+  in the browser's address line and history. And the auth server always lets a link return to an
+  address on the device itself, with any scheme (`other://127.0.0.1/`, seen that day), so whoever
+  knows an address can have a link sent there that opens an app of their choosing. Nobody should
+  open such a link, or pass on the address it leads to.
 - **Whether an address has an account can still be found out.** The app answers an address that
   has one as it answers any other, with three exceptions. While email confirmation is off,
   sign-up says so plainly, by design: a new address is signed in at once anyway. While the
   project has sent all the emails it may in the hour, sign-up answers an address with a confirmed
-  account differently from one without ("Before a second person can sign up" says how to keep
-  that rare). And sign-up refuses a username that is taken only for an address that has no
-  account yet, so anyone who knows a username can try addresses with it. Closing that needs a
-  change in the database: sign-up that does not fail on a taken username, or a check of usernames
-  that needs no address. The auth server tells by itself, whatever the app shows: within a minute
-  of an email it refuses another only to an address with an account, it answers such an address
-  measurably slower (seen on the local servers), it answers a sign-up for an address with a
-  confirmed account "User already registered" while confirmation by email or by phone is off
-  ("Before a second person can sign up", step 4), it answers a taken username with an error, and
-  it answers a sign-in to a suspended or removed account with "User is banned", whatever the
-  password.
+  account differently from one without ("Before a second person can sign up" says how to keep that
+  rare); once confirmation is on, it does the same for an address that can take no email. And
+  sign-up refuses a username that is taken only for an address that has no account yet, so anyone
+  who knows a username can try addresses with it. Closing that needs a change in the database:
+  sign-up that does not fail on a taken username, or a check of usernames that needs no address. The
+  auth server tells by itself, whatever the app shows: within a minute of an email it refuses
+  another only to an address with an account, and for a day after a code made by hand ("A forgotten
+  password, while there is no email"); the hosted one refuses a reset for an address that can take
+  no email - `example.com`, a mistyped domain - only if it has an account, and answers any other as
+  sent (seen on 26 December 2026; the app takes the refusal for sent, and the local servers do not
+  look at the address); it answers an address with an account measurably slower (seen on the local
+  servers); it answers a sign-up for an address with a confirmed account "User already registered"
+  while confirmation by email or by phone is off ("Before a second person can sign up", step 4); it
+  answers a taken username with an error; and it answers a sign-in to a suspended or removed account
+  with "User is banned", whatever the password.
 - **A lost answer to a sign-up's code can leave a stranger's names on an account.** If the auth
   server confirms an address with a sign-up's code and its answer never reaches the app, the
   account is not finished: it has no password, and keeps the username and name of the first
@@ -134,7 +147,8 @@ Recorded where the work is, not only here:
   addresses they know. New couriers then get no code to confirm or reset with until the hour is
   over. A CAPTCHA in front of the auth server would stop it.
 - **No password can be changed while signed in.** The way is to sign out and use "I forgot my
-  password", which needs an email.
+  password", which needs an email or, until there is one, a code made by hand ("A forgotten
+  password, while there is no email").
 - ~~**Two checks of the hosted project are still to be added.**~~ Solved: step 4 of "Setting up the
   hosted project" has them. On 26 December 2026 pg_graphql was not installed - enabled, it would
   offer the same tables and functions, under the same grants, by another way - and the publication
@@ -144,7 +158,8 @@ Recorded where the work is, not only here:
   does not show, and Supabase's API leaves as it is when asked to change it (seen on 26 December
   2026). The operator switches it on in the dashboard ("Setting up the hosted project", step 2).
   Until then `auth.audit_log_entries` stays empty: nothing is kept that the privacy policy does not
-  name, but after a threat there are only the sessions to give to the police.
+  name, but after a threat there are only the sessions to give to the police and, for one day, the
+  sign-ins in Supabase's own logs (the dashboard's "Logs").
 - **Correcting an account's email by hand leaves the old address behind,** in the details the auth
   server keeps from sign-up, and so in every access token the account is given
   (`docs/store/gdpr-records.md`, L12).
@@ -164,10 +179,14 @@ Recorded where the work is, not only here:
 ### The shortest path to friends using it
 
 1. ~~Create the Supabase project in Zurich, link it, push config and migrations.~~ Done on 26
-   December 2026, but for the emails' texts, which wait for custom SMTP.
+   December 2026, but for the emails' texts, which wait for custom SMTP, and tried there with test
+   accounts the same day. **Still open in "Setting up the hosted project", and due before the first
+   friend has an account:** the operator's decision about pausing (step 1), the switch for the
+   sign-in log (step 2), the last look at the scheduled jobs (step 4), and the app's settings in the
+   build that friends get (step 5).
 2. Start Apple enrolment. _(long lead time, gates TestFlight)_
-3. ~~Phases 3–9 — the product itself, ending with messages that actually arrive.~~ Done, with
-   Phase 11, and on the hosted project.
+3. ~~Phases 3–9 — the product itself, ending with messages that actually arrive.~~ Done, with Phase
+   11, and tried on the hosted project ("Setting up the hosted project", step 6).
 4. Custom SMTP, then email confirmation on ("Before a second person can sign up: custom SMTP").
    The provider is Resend, where the operator has an account; it still needs a domain of the
    operator's own. Password reset and confirmation are built: both work by a code from the email,
@@ -175,21 +194,26 @@ Recorded where the work is, not only here:
    once it has custom SMTP. **Put off by the operator on 26 December 2026:** no domain for now, and
    the free github.io address cannot stand in for one, since nobody but GitHub can set its DNS
    records. Until there is a domain, email confirmation stays off, as `supabase/config.toml` has it,
-   and Supabase's own email service reaches only the addresses of the Supabase organization's
-   members, two an hour, with a link where the app asks for a code. So friends can sign up, but one
-   who forgets their password, or typed their address wrong, cannot get a new password by email: "I
-   forgot my password" sends them nothing, and the operator an email the app has no use for. Tell
-   them so before they sign up, and turn confirmation on before anyone outside that circle does.
+   and no email of the project's holds a code: they are Supabase's own, two an hour, with a link. By
+   Supabase's documentation they reach only the members of the Supabase organization; do not count
+   on that ("Before a second person can sign up"). So friends can sign up meanwhile, but "I forgot
+   my password" promises them a code that does not come. Tell them three things before they sign up:
+   to type their address with care, since nobody checks it; to write to the operator if they forget
+   their password, who can make them a code ("A forgotten password, while there is no email"); and
+   to open no link, should an email with one come. Custom SMTP and confirmation come before anyone
+   outside that circle signs up. The first of those is Apple's reviewer, who may make an account
+   (step 8).
 5. ~~Phase 10 push.~~ Dropped.
 6. ~~Phase 13a, which App Review will check.~~ Done, and so is Phase 12. Phases 13 and 14 remain.
-7. ~~Privacy policy and support page on the GitHub Pages site.~~ Live since 10 November 2026, to
-   be built with `LAUNCH_STATE=before-launch` for now. Once the project exists in Zurich (step 1),
-   and before anyone but the operator has an account, rebuild them with `LAUNCH_STATE=live`,
-   `DPA_SINCE=2026-11-25` and a new `EFFECTIVE_DATE` (see "Where the web pages live"). The DPA
+7. Privacy policy and support page on the GitHub Pages site. Live since 10 November 2026, built with
+   `LAUNCH_STATE=before-launch` until just before anyone but the operator gets an account. **Still
+   to do** then, and not before: rebuild them with `LAUNCH_STATE=live`, `DPA_SINCE=2026-11-25` and a
+   new `EFFECTIVE_DATE` ("Where the web pages live" lists what has to be true by then). The DPA
    needs no step of its own: it is part of Supabase's Terms of Service, and 25 November 2026 is
    the day it was seen in force, as `docs/store/gdpr-records.md`, 5.1, records. The rest of group
    C (the store answers in `docs/store/`) goes in when the accounts exist.
-8. `eas.json`, first build, TestFlight, invite the circle.
+8. `eas.json`, first build, TestFlight, invite the circle. The first build for testers outside the
+   operator's own App Store Connect team goes through Beta App Review, so step 4 comes before it.
 
 ---
 
@@ -267,7 +291,8 @@ them as long as you do, beyond the 180 days the privacy policy promises.
 
 The SQL in this section is run as it stands here, in this order, on the test database by
 `scripts/runbooks.test.mjs` with every `npm run verify` - all but the export of sign-in records,
-which needs Supabase's real tables. Whoever changes a statement here changes what that test runs.
+which needs Supabase's real tables. Whoever changes a statement here changes what that test runs. On
+26 December 2026 the whole of it was gone through on the hosted project as well, with test accounts.
 
 **Where:** Supabase dashboard → Table Editor → schema `public` → `reports`. The open ones, oldest
 first, in the SQL editor:
@@ -353,10 +378,10 @@ removed.
   auth server refuses: the app signs out, and the welcome screen says the same, once. Signing in
   again is answered as a wrong password is, with "That email and password do not match an
   account.", so that nobody who only types the address learns that it has an account, or what
-  became of it. Only "I forgot my password" tells, once the code from the email has proved the
-  mailbox theirs. So someone who writes that their password has stopped working may be suspended,
-  or removed: the first query of `docs/store/gdpr-records.md`, 5.4, finds a sign-in by its
-  address, with its `banned_until`.
+  became of it. Only "I forgot my password" tells, once a code has proved the mailbox theirs - one
+  from an email or, until there is custom SMTP, one made by hand (the next section). So someone who
+  writes that their password has stopped working may be suspended, or removed: the first query of
+  `docs/store/gdpr-records.md`, 5.4, finds a sign-in by its address, with its `banned_until`.
 
   Nothing changes for their friends. They can still write to the account - refusing their letters
   would tell them of the suspension - and letters it sent that are still in the air land as usual.
@@ -386,6 +411,10 @@ removed.
   select created_at, refreshed_at, ip, user_agent from auth.sessions where user_id = '<reported_id>';
   ```
 
+  The first query finds nothing from before the sign-in log was switched on ("Setting up the hosted
+  project", step 2). Until then there are the sessions and, for one day, the sign-ins in Supabase's
+  own logs (the dashboard's "Logs").
+
   When the week is up, `select private.remove_account('<reported_id>');` as above. Delete your own
   exported copy once the police have theirs.
 
@@ -414,6 +443,65 @@ where id = '<report id>';
 Reports delete themselves 180 days after they were made (an hourly pg_cron job). If one is needed
 for longer — handed to the police, say — export it, hand it over, and delete your own copy; the
 privacy policy has to name the police as a possible recipient.
+
+---
+
+## A forgotten password, while there is no email
+
+Until the hosted project has custom SMTP, "I forgot my password" says that a code is on its way, and
+none comes ("Before a second person can sign up: custom SMTP"). The screen then says to write to the
+person who runs Night Courier, in a build with a contact address. The account and its letters are
+not lost for that: the operator can make a code by hand, and the app takes it as it takes one from
+an email.
+
+1. **Make sure who is asking:** an email from the account's own address, or a call from someone you
+   know. Otherwise ask for one of the two (`docs/store/gdpr-records.md`, 5.3, step 2). Whoever gets
+   the code gets the account.
+2. **Make the code,** with the account's address in place of `<email address>`, in the dashboard's
+   SQL editor, or from a session with `npx supabase@3.2.0 db query --remote --yes --file <file>`:
+
+   ```sql
+   with new_code as (
+     select lpad((('x' || right(gen_random_uuid()::text, 12))::bit(48)::bigint % 100000000)::text, 8, '0')
+              as code
+   )
+   update auth.users u
+   set recovery_token = encode(sha224(convert_to(u.email || new_code.code, 'UTF8')), 'hex'),
+       recovery_sent_at = now() + interval '1 day'
+   from new_code
+   where lower(u.email) = lower('<email address>')
+   returning u.email, u.banned_until, new_code.code;
+   ```
+
+   It returns one row, with the code. No row means that no account has this address; perhaps it was
+   typed differently at sign-up, which their username shows:
+   `select u.email from auth.users u join public.profiles p on p.id = u.id where p.username = '<username>'`.
+   They then type it in the app as it stands there. A `banned_until` that is still to come means
+   that the account is suspended or removed ("Handling a report"): the code lets nobody in, and the
+   app says that the account has been suspended.
+
+3. **Give them the code** so that nobody else reads it: on the telephone, or in a new email to the
+   account's address - not as an answer to theirs, which a forged one can send elsewhere.
+4. **In the app** they tap "I forgot my password", enter the address, tap "Send the code", and type
+   the code with a new password. No email comes. If one with a link does, they leave the link alone
+   ("Known gaps already logged").
+
+The code works once, and has to be used within a day. That is what the date a day ahead is for:
+until then the auth server refuses to send an email of its own at "Send the code", which the app
+takes for sent, and the code stays the one you made. After that it sends one, whose code takes the
+place of yours. Running the statement again makes a new code and ends the one before. The database
+keeps no code, only a hash of it. The dashboard's SQL editor may keep the statement, though, with
+the address in it: delete it there afterwards.
+
+Use neither the dashboard's own button for a password recovery, which sends Supabase's email with a
+link, nor a password you make up for them: whoever knows it could sign in.
+
+Tried on the project on 26 December 2026, with the app, also for a suspended account and with a code
+that was too old. The statement writes what the auth server (v2.200.0 there) compares a code with:
+the SHA-224 of address and code, in `auth.users.recovery_token`. Its source has a switch, off by
+itself, for reading `auth.one_time_tokens` instead: should the app ever refuse such a code, look
+there first and correct this section. Once custom SMTP is set up the codes come by email, and this
+is left for people whose emails do not arrive.
 
 ---
 
@@ -452,8 +540,14 @@ short story). Three things about this version that the steps rely on:
 
 And one thing about the session that runs them: it gives each command a shell of its own, so
 nothing that one command sets - a variable, an `export` - is there for the next. No step below
-relies on it. What a later step needs from an earlier one is written down where it arises: the
-project's `<ref>` in the output of step 1's check, the database password in a file.
+relies on it. What a later step needs from an earlier one is kept in three places: the project's
+`<ref>` in the output of step 1's check, the database password in a file, and the link to the
+project in `supabase/.temp`, which step 2's `link` writes and git ignores. So a session in a new
+checkout, whichever step it comes for, first runs
+`npx supabase@3.2.0 projects list --output-format json` for the `<ref>` and then
+`npx supabase@3.2.0 link --project-ref <ref>`. Without the link, `projects api-keys` and every
+`config` and `--remote` command on this page stop with `Cannot find project ref`. The copy in
+`/tmp/night-courier-push` is gone then, too: the second command of step 2 makes it.
 
 The commands were tried on 17 November 2026 - those that keep the database password in a file,
 and step 2's with the emails' codes and templates, on 21 November - with exactly this version:
@@ -472,8 +566,13 @@ since every build of the app will carry it, but until there is one nobody needs 
 
    **Done on 26 December 2026,** by the operator in the dashboard, because the token the session
    had then could not create a project (`Forbidden`). `projects list` showed the name, the region
-   and `ACTIVE_HEALTHY`. No session has seen the database password, and none has needed it. What
-   follows is for the day a project has to be made afresh.
+   and `ACTIVE_HEALTHY`. No session has seen the database password, and none has needed it.
+
+   **Still to decide, by the operator:** what to do about Supabase pausing a free project that
+   nobody uses. "Traps to diarise" has what its documentation says, what a pause would do to this
+   app, and the three options. It is not for a session to settle.
+
+   What follows is for the day a project has to be made afresh.
 
    From a session, the password goes into a file in the home directory that only this user can
    read:
@@ -508,12 +607,10 @@ since every build of the app will carry it, but until there is one nobody needs 
    changed afterwards: if it is not `eu-central-2`, stop here and say so. And
    `wc -c < ~/.night-courier-db-password` says 49: the password's 48 characters and a line end.
 
-   **The same day,** read what the free plan says about pausing a project nobody uses, and decide
-   what to do about it: "Traps to diarise" has what Supabase's documentation says, what a pause
-   would do to this app, and the three options. This is for the operator to decide, not for a
-   session to settle, and it is still open.
-
 2. **Link and push the auth settings:**
+
+   **Done on 26 December 2026,** but for the emails' texts, which wait for custom SMTP, and the
+   switch for the sign-in log (both below).
 
    ```bash
    npx supabase@3.2.0 link --project-ref <ref>
@@ -525,8 +622,8 @@ since every build of the app will carry it, but until there is one nobody needs 
    npx supabase@3.2.0 config push --yes --workdir /tmp/night-courier-push
    ```
 
-   `link` must answer with `"project_ref":"<ref>"`; from then on every command names this project
-   as its target.
+   `link` must answer with `"project_ref":"<ref>"`; from then on every command run in this checkout
+   names this project as its target.
 
    **Why a copy.** The second command copies the settings without the subjects and texts of the six
    emails, and the copy is what goes to the project. Since 3 June 2026 Supabase does not let a new
@@ -536,15 +633,24 @@ since every build of the app will carry it, but until there is one nobody needs 
    with status 400, `Email template modification is not available for free tier projects`, and not
    one setting arrived. The texts follow as soon as the project has custom SMTP: "Before a second
    person can sign up", step 2. Until then its emails carry Supabase's own words and a link, and
-   reach nobody but the members of the Supabase organization.
+   whom they reach is not certain (the same section).
 
    `config diff` changes nothing; read it. For the copy it listed six settings as `update`: the
-   site URL and the redirect addresses, the minimum password length, a recent sign-in before a
-   password is changed, **email confirmation off** - until custom SMTP exists, Supabase's own mailer
-   reaches nobody but the operator, so with confirmation on a friend's sign-up would never complete
-   (see "Before a second person can sign up" below) - and how long a code is good for: a day
-   (`otp_expiry`, 86400 seconds where the project's own is an hour). Its eight digits
-   (`otp_length`) the project had by itself.
+   address a link in an email returns to and the list of further ones (`site_url` and
+   `additional_redirect_urls`; the next paragraph), the minimum password length, a recent sign-in
+   before a password is changed, **email confirmation off** - until custom SMTP exists, no email of
+   the project's holds a code, so with confirmation on a friend's sign-up would never complete (see
+   "Before a second person can sign up" below) - and how long a code is good for: a day
+   (`otp_expiry`, 86400 seconds where the project's own is an hour). Its eight digits (`otp_length`)
+   the project had by itself.
+
+   **Where a link leads.** The link in Supabase's own emails signs in whoever opens it, and ends at
+   `site_url`, with the sign-in after the `#`. That address is the help page,
+   `https://vnznznznz.github.io/night-courier/`: it runs no script, and what stands after a `#` is
+   not sent to its server. The list of further addresses is empty. No app's scheme belongs in
+   either: with `nightcourier://`, which both held until the evening of 26 December 2026, the
+   sign-in went to whichever app on the phone answered to it. "Known gaps already logged" says what
+   is left until the app's own emails, which have no link, are on the project.
 
    Settings it lists as `remote_only` are ones the file does not declare; the push leaves them
    alone. Two of the seven matter here. `max_frequency` is the minute the project waits between two
@@ -571,6 +677,8 @@ since every build of the app will carry it, but until there is one nobody needs 
      also counts the `remote_only` settings, which are meant to stay.) It did on 26 December 2026.
    - The same push once more must find nothing: `"service":"auth","status":"up_to_date"`, and the
      `"message"` `Nothing to push: the project already matches the declared properties.` It did.
+     (Once the project has custom SMTP, this check and the one above go without `--workdir`: from
+     then on it is the whole file that is pushed.)
    - The switch for the sign-in log: after any sign-in,
      `npx supabase@3.2.0 db query --remote --read-only "select count(*) from auth.audit_log_entries"`
      is more than 0.
@@ -580,11 +688,22 @@ since every build of the app will carry it, but until there is one nobody needs 
      curl -s "https://<ref>.supabase.co/auth/v1/settings" -H "apikey: <publishable key>"
      ```
 
-     must contain `"mailer_autoconfirm":true` and `"disable_signup":false`. On a project the push
-     did not reach, `mailer_autoconfirm` is `false`. The key is in
-     `npx supabase@3.2.0 projects api-keys --output-format json`: the entry whose `"type"` is
+     must contain `"mailer_autoconfirm":true` and `"disable_signup":false`, and did on 26
+     December 2026. On a project the push did not reach, `mailer_autoconfirm` is `false`. The key is
+     in `npx supabase@3.2.0 projects api-keys --output-format json`: the entry whose `"type"` is
      `"publishable"` (it starts `sb_publishable_`), or else the legacy one named `anon`. Never use
      `--reveal`, and never the `secret` or `service_role` entries.
+
+   - And where a link leads, asked with one that is not real:
+
+     ```bash
+     curl -s -o /dev/null -w '%{redirect_url}\n' \
+       "https://<ref>.supabase.co/auth/v1/verify?token=none&type=recovery&redirect_to=nightcourier://"
+     ```
+
+     must print an address that begins with `https://vnznznznz.github.io/night-courier/#error`,
+     although the question asks for the app. It did on 26 December 2026, a quarter of a minute after
+     the push; right after it the old address was still there.
 
    The project took the day a code is good for: its settings, read back through the API, say
    `"mailer_otp_exp":86400`. Supabase's security advisor (dashboard → Advisors) warns that it is
@@ -659,7 +778,9 @@ since every build of the app will carry it, but until there is one nobody needs 
    line. `"kind":"local"` means the check looked at the wrong database.
 
    **Later, or on another machine** - a later session, with a new migration to push - the file is
-   not there, and the password that was in it cannot be had back. There are three ways, and the
+   not there, and the password that was in it cannot be had back. There are three ways. From a
+   session that only HTTPS gets out of, as on 26 December 2026, take the second: all 27 files went
+   in that way. The first and the third need a connection to port 5432; where one gets out, the
    first is the one to prefer:
    - The operator sets a new database password in the dashboard (Project Settings → Database;
      **to check** where exactly) and stores it for the session as the environment variable
@@ -768,7 +889,8 @@ since every build of the app will carry it, but until there is one nobody needs 
    reason of `deadlock detected` is no missing right: that step met a request at that very moment,
    was undone on its own, and is done by the next run - run the command again.
 
-   A day later, look at whether the jobs really ran:
+   A day later (a new session links the project first, as in step 2), look at whether the jobs
+   really ran:
 
    ```bash
    npx supabase@3.2.0 db query --remote --read-only "
@@ -787,8 +909,10 @@ since every build of the app will carry it, but until there is one nobody needs 
    For the tidy-up that says only that it ran: a step it left out is in what it returns, which the
    job shows to nobody, and in the Postgres log, as a warning that begins `the tidy-up left out:`.
    So run `select private.tidy_up()` by hand once more, with the command above: it must return the
-   empty list again. (**Still to do,** from 27 December 2026 on. On the day itself the delivery job
-   had already run and succeeded, minutes after the migrations.)
+   empty list again. (**Still to do,** from 27 December 2026 on, for the tidy-up, whose first run of
+   its own is due at 04:43 UTC that day. On 26 December 2026 the delivery job had run 64 times in
+   its first hour and the hourly job once, each of them `succeeded`; and the tidy-up, run by hand
+   over rows made old for it, deleted what was due.)
 
 5. **Configure the app:** the project URL, `https://<ref>.supabase.co`, and its publishable (anon)
    key - the one from the check in step 2 - go into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and
@@ -810,12 +934,21 @@ since every build of the app will carry it, but until there is one nobody needs 
    without the Supabase URL and key, or with the placeholders of `.env.example`, stops with "Night
    Courier cannot be bundled with these values" (`metro.config.js`) instead of producing an app
    that fails on its first screen. **Not yet tried on EAS**, where it should show in the build log;
-   tried with `npx expo export` for iOS, Android and the web.
+   tried with `npx expo export` for iOS, Android and the web, and on 26 December 2026 for the web
+   with this project's address and key, for step 6.
 
-6. **Try it:** sign up two accounts, choose cities, become friends, send a letter, watch it land;
-   report it and check the row in `public.reports`. That the sign-ups go through shows that the
-   triggers the migrations put on `auth.users` work for the auth server, whose role is not the
-   one the migrations ran as.
+6. **Try it:** sign up two accounts, choose cities (the same one for both: a letter then flies 20
+   minutes, the shortest there is; leave `private.flight_settings` alone, which is for a development
+   project), become friends, send a letter, watch it land; report it and check the row in
+   `public.reports`. That the sign-ups go through shows that the triggers the migrations put on
+   `auth.users` work for the auth server, whose role is not the one the migrations ran as.
+
+   **Done on 26 December 2026,** in a browser build of the app and through the API, with test
+   accounts that are deleted again: everything in this step worked as it says. The letters flew
+   their 20 minutes and landed without anyone's help; the report stood in the table with the
+   letter's text and the note; the suspended account was refused at its next load, was signed out
+   when it next renewed its sign-in, and worked again once the suspension was lifted; deleting the
+   accounts in the app left nothing behind. **Not yet tried on a phone.**
 
    Then suspend one of the two, with the statement under "A threat" ("Handling a report") and its
    id in place of `<reported_id>` (the first query of `docs/store/gdpr-records.md`, 5.4, finds it
@@ -826,7 +959,9 @@ since every build of the app will carry it, but until there is one nobody needs 
    the role the migrations ran as, which gets past that table's row security on the local stack;
    on a project where it did not, a suspension would go unseen, and nothing would say so.
 
-   Then delete both test accounts, with Delete my account in each.
+   Then delete both test accounts, with Delete my account in each, and mark the test report as
+   resolved with the last statement of "Handling a report" (`resolution = 'test'`): it outlives both
+   accounts, and would stand among the open ones for 180 days.
 
 ---
 
@@ -925,10 +1060,10 @@ Two of them take years to spring, the third a quiet week.
   2. **Keep it awake from outside**, with a small request on a schedule - a GitHub Actions
      workflow, say, that calls the project's API once a day with the publishable key (the URL and
      that key are public by design). Cheap, but a workaround. The database lets nothing be read
-     without a sign-in, so such a request is answered with a refusal: whether Supabase counts
-     it, and puts up with it, is part of the check above. And GitHub is said to switch off the
-     scheduled workflows of a public repository that has seen no activity for 60 days (**to
-     check**), which would only move the trap.
+     without a sign-in, so such a request is answered with a refusal: whether Supabase counts it,
+     and puts up with it, is **to check**; what was found on 26 December 2026 does not say. And
+     GitHub is said to switch off the scheduled workflows of a public repository that has seen no
+     activity for 60 days (**to check**), which would only move the trap.
   3. **Pay.** A paid plan is not paused (Pro, 25 USD a month - **to check**). It would also change
      what the paperwork assumes about backups, how long logs are kept and how long a session may
      last (`docs/store/gdpr-records.md`, V8, V9 and L1), so the privacy policy would need another
@@ -1000,33 +1135,51 @@ USD a year) is the cleaner foundation.
 2. **Create the Google Play Console account** (25 USD, once).
 3. ~~**Create the Supabase project in `eu-central-2` (Zurich)**~~ — done on 26 December 2026, in
    the region the operator chose; see `ARCHITECTURE.md`. It was a **one-way door**: the region is
-   immutable after creation. Encryption at rest (AES-256) and in transit is on by default. Note that
-   Supabase Inc. is a US corporation, so region choice gives data _residency_, not sovereignty —
-   access from the US rests, under the FADP, on the Swiss-US Data Privacy Framework if Supabase is
-   certified (**to check**), otherwise on the SCCs in their DPA, and for people in the EU on those
-   SCCs. That is appropriate for a hobby project but worth knowing. The DPA needs no request and no
+   immutable after creation. Encryption at rest (AES-256) and in transit is on by default (a direct
+   connection to the database may also go without it, but the app never makes one). The region gives
+   data _residency_, not sovereignty: the contract is with Supabase Pte. Ltd. in Singapore,
+   Supabase, Inc. in the USA helps to run it, and every request passes through Cloudflare, Inc.
+   (USA) first. By excerpts of Supabase's own pages, found through a web search on 26 December 2026,
+   access from there rests on the EU standard contractual clauses in its DPA, with an addendum for
+   Switzerland; that is still **to check** in the contract itself (`docs/store/gdpr-records.md`,
+   5.1). It is appropriate for a hobby project but worth knowing. The DPA needs no request and no
    signature: the dashboard says, under the organization's "Legal Documents", that it is part of
    Supabase's Terms of Service, which the operator accepted with the account. The operator saw that
-   on 25 November 2026, the date from which it demonstrably applies (`docs/store/gdpr-records.md`,
-   5.1); whether it holds the SCCs, which modules, and the adjustments for Switzerland is still **to
-   check** there. Sections 7 and 8 of the privacy policy say the agreement exists; until Night
-   Courier starts, the pages carry the notice that it has not (see "Where the web pages live").
+   on 25 November 2026, the date from which it demonstrably applies. Sections 7 and 8 of the privacy
+   policy say the agreement exists; until Night Courier starts, the pages carry the notice that it
+   has not (see "Where the web pages live").
 
 ### Before a second person can sign up: custom SMTP
 
-This one blocks earlier than it looks. Supabase's built-in email service **will not deliver to
-anyone who is not on the project's team**, and caps the whole project at two messages per hour.
-And a project as new as this one cannot give that service the app's emails, on the free plan
-("Setting up the hosted project", step 2): what it sends has a link, and no code. Until a custom
-SMTP provider is configured:
+**Put off by the operator on 26 December 2026,** for want of a domain ("The shortest path to friends
+using it", step 4): friends may sign up before this, with confirmation off, once they have been told
+what that means for them. It has to be done before anyone outside that circle signs up. The first of
+those is Apple's reviewer, who may make an account (`docs/store/app-store.md`, section 7): so it
+comes before the first build goes to Beta App Review, and with that before friends can install the
+app on an iPhone through TestFlight.
 
-- a friend's signup fails silently if email confirmation is on — the account is created and the
-  code never arrives;
-- password reset does not work for anyone, whatever the confirmation setting is. The operator gets
-  an email, with a link the app has no use for, and no code to type in.
+What Supabase's built-in email service sends has a link and **no code**, and a project as new as
+this one cannot give it the app's emails on the free plan ("Setting up the hosted project", step 2).
+It sends two an hour for the whole project. And by Supabase's documentation it sends them **only to
+the members of the Supabase organization**
+([guide](https://supabase.com/docs/guides/auth/auth-smtp)). Do not count on that last part: on 26
+December 2026 the project answered a reset for an address outside the organization as sent, and its
+auth log has the email as sent. Whether it arrived was not seen. Until a custom SMTP provider is
+configured:
 
-From the day a provider is configured, the emails reach everyone who signs up or asks for a
-reset. In this order:
+- a friend's sign-up cannot be completed if email confirmation is on — the account is created, and
+  no code comes;
+- password reset brings nobody a code, whatever the confirmation setting is. The app says that one
+  is on its way; whoever gets an email at all finds a link in it, which the app has no use for
+  ("Known gaps already logged" says what it gives away). The operator can make a code by hand ("A
+  forgotten password, while there is no email");
+- with confirmation off, as it is now, everything else works: people sign up, become friends and
+  write to each other. But nobody has checked that an address is the person's own.
+
+From the day a provider is configured, the emails reach everyone who signs up or asks for a reset,
+but for an address that can take none: the hosted auth server looks at the address before it sends,
+and refuses `example.com`, say, or a mistyped domain. At sign-up the app says so at the address. In
+this order:
 
 1. The codes' settings are on the project already: they went with its config ("Setting up the
    hosted project", step 2). The emails' texts are not; they follow in the next step.
@@ -1044,21 +1197,22 @@ reset. In this order:
    account, with the EU standard contractual clauses, and Resend is certified under the EU-U.S.
    Data Privacy Framework. Keep the signed copy, downloaded in Resend under Settings → Documents,
    with its date. Nothing reaches Resend before the settings are saved, so the privacy policy
-   names it only then (section 7, and 8 and 9 as their notes say; `docs/store/gdpr-records.md`,
-   5.1, has the list).
+   names it only then, with the rebuild at the end of step 3.
 
    **Then, at once, send the emails' texts.** From the moment the settings are saved the project's
    emails reach everyone, and until this push they carry Supabase's own words and a link:
 
    ```bash
+   rm -rf /tmp/night-courier-push
    npx supabase@3.2.0 link --project-ref <ref>
    npx supabase@3.2.0 config diff
    npx supabase@3.2.0 config push --yes
    npx supabase@3.2.0 config push --yes
    ```
 
-   This is the whole of `supabase/config.toml`, the six emails included, and from now on it always
-   is. `config diff` must list only the six subjects as `update`; the texts it leaves out, since
+   The first line does away with the copy that had no emails, so that nothing pushes it again: this
+   is the whole of `supabase/config.toml`, the six emails included, and from now on it always is.
+   `config diff` must list only the six subjects as `update`; the texts it leaves out, since
    this version of the CLI does not compare them there. The push does compare them, and sends them.
    The second push sends only what still differs from the files, and must find nothing:
    `"service":"auth","status":"up_to_date"`. A text that had not arrived is named under
@@ -1077,6 +1231,14 @@ reset. In this order:
    "I forgot my password", for that address. The email must come with the subject
    "Your Night Courier code", eight digits and no link. Type the code into the app with a new
    password: the app opens, and from then on that password signs in.
+
+   From here on the emails carry codes, confirmation or not, and Resend sends them. So take out what
+   says that none comes: in section 3.10 of both privacy policies and on the help page, as their
+   notes say. Name Resend in the policies as well, in sections 4, 7, 8 and 9 (the note under section
+   7), and in section 2 and V10 of `docs/store/gdpr-records.md` (its 5.1 has the list). Then rebuild
+   the pages with a new `EFFECTIVE_DATE` ("Where the web pages live"), and correct this page, "Known
+   gaps already logged" and "A forgotten password, while there is no email" above all.
+
 4. Turn email confirmation on: `enable_confirmations = true` under `[auth.email]` in
    `supabase/config.toml`. In the file, as its own comments say, and not in the dashboard alone:
    otherwise the next `npx supabase@3.2.0 config push --yes` switches confirmation off again, and
@@ -1088,27 +1250,42 @@ reset. In this order:
    account with "User already registered", and so tells whoever asks that the address has one;
    the app passes that on to nobody (seen on the local auth server that has email confirmation
    on, and phone confirmation off). With both on, the auth server should answer such a sign-up as
-   it answers one for a new address - **to check**, since no server here has both on.
+   it answers one for a new address, but for an empty list of `identities` in the answer (so its
+   source says) - **to check**, since no server here has both on.
 
    Push the change - the whole file, as in step 2 here, not the copy made before there was custom
-   SMTP - and check it as in "Setting up the hosted project", step 2, with one difference: the
-   project's settings (the `curl` in that step's check) must now contain
-   `"mailer_autoconfirm":false` and `"phone_autoconfirm":false`; `true` in either means the push
-   did not reach the project. Then commit the changed `supabase/config.toml`, so that a config
-   push from any checkout keeps confirmation on.
+   SMTP - and check it, again without `--workdir`:
+   `npx supabase@3.2.0 config diff --output-format json` must have `"update":0` and
+   `"local_only":0`, and `npx supabase@3.2.0 config push --yes` once more must find nothing
+   (`"service":"auth","status":"up_to_date"`). Not the first two checks of "Setting up the hosted
+   project", step 2, as they stand there: they name the copy in `/tmp/night-courier-push`, which has
+   confirmation off, and pushing that once more would switch it off again. The project's settings
+   (the `curl` in that step's check) must now contain `"mailer_autoconfirm":false` and
+   `"phone_autoconfirm":false`; `true` in either means the push did not reach the project.
+
+   Then commit the changed `supabase/config.toml`, so that a config push from any checkout keeps
+   confirmation on. In the same commit change what says that it is off: the test
+   `leave email confirmation as it is` in `src/tests/email-codes.test.ts`, which expects `false` and
+   has to expect `true` (`npm run verify` and CI fail until it does; do not turn them green by
+   putting the file back), the comment above the setting in `supabase/config.toml`, and "Email
+   codes" in `README.md`.
 
 5. Sign up on a device, with an address whose mail you can read: the code arrives, and typed into
    the app it signs the new account in.
-6. Then change section 3.10 of both privacy policies as their TO CHECK and PRÜFEN comments say,
-   and rebuild the pages with a new `EFFECTIVE_DATE` ("Where the web pages live"). Until then the
-   published policy says that an address is not confirmed at sign-up.
+6. Then change both privacy policies as their TO CHECK and PRÜFEN comments say: section 3.10, the
+   sentence in section 4 and the row in section 9 that its comment names. Bring V10 of
+   `docs/store/gdpr-records.md` up to date, and rebuild the pages with a new `EFFECTIVE_DATE`
+   ("Where the web pages live"). Until then the published policy says that an address is not
+   confirmed at sign-up.
 
 Once confirmation is on, an account confirmed by hand - with
 `update auth.users set email_confirmed_at = now() where id = '<id>'`, or any other way, since
 the trigger sits on the table - loses its password as well, when a code to confirm it had been
 emailed ("Setting up the hosted project", step 3). Its owner then sets one with "I forgot my
-password", which needs an email of its own. So it does not help someone whose emails do not
-arrive: find out why they do not. (A password set with the admin API stays - in the same call,
+password", which needs an email of its own. So by itself it does not help someone whose emails do
+not arrive: find out why they do not, and until then make them a code by hand as well ("A forgotten
+password, while there is no email"), the account confirmed first, because the app removes an account
+that a reset's code confirms. (A password set with the admin API stays - in the same call,
 `"email_confirm": true` with a `"password"`, or in one before it: the auth server saves it first,
 and that clears the time the code was sent. It would be a password you chose for someone and sent
 them, and the app has no way to change it but "I forgot my password" - so not that either.) A
@@ -1197,11 +1374,15 @@ transits it, so a content-free push keeps message text out of a US processor.
   (`eu-central-2`), in the operator's own country, so storing the data there is not a disclosure
   abroad under the FADP. For people in the EU, Switzerland is outside the EU but covered by the
   Commission's adequacy decision for Switzerland (Decision 2000/518/EC, kept in force by Art. 45(9)
-  GDPR; the Commission's January 2024 review found the protection still adequate). Data does go to
-  the USA: Supabase Inc. (support and sub-processors), Microsoft for the mailbox, GitHub for the web
-  pages, and Apple and Google for testers. Under the FADP that rests on the Swiss-US Data Privacy
-  Framework (recognised as adequate by the Federal Council, in effect since 15 September 2024) for
-  certified companies, and otherwise on contractual safeguards; whether each company is certified is
+  GDPR; the Commission's January 2024 review found the protection still adequate). Data does go
+  abroad: to the EU, where Supabase says it keeps the server's logs; to Singapore, where Supabase
+  Pte. Ltd. sits, the other party to the contract; and to the USA: Supabase, Inc. (operation and
+  support), Cloudflare (every request passes through it first), Microsoft for the mailbox, GitHub
+  for the web pages, and Apple and Google for testers. Under the FADP that rests, for Supabase and
+  those it employs, on the EU standard contractual clauses with an addendum for Switzerland, which
+  its DPA has by excerpts found on 26 December 2026; for certified US companies on the Swiss-US Data
+  Privacy Framework (recognised as adequate by the Federal Council, in effect since 15 September
+  2024). The clauses are to be read in the contract itself, and whether each company is certified is
   **to check** (`docs/store/gdpr-records.md`, 5.1). Art. 19 FADP asks for the countries and
   safeguards of any disclosure abroad, and GDPR Art. 13 for where data goes — "hosted in the EU"
   would be untrue.
@@ -1289,20 +1470,37 @@ transits it, so a content-free push keeps message text out of a US processor.
     data. Every rebuild uses this, whatever its reason, until Night Courier starts. (The pages of
     10 November 2026 had no such notice; those of 21 November do.)
   - `LAUNCH_STATE=live` builds the pages without the notice. Use it, together with a new
-    `EFFECTIVE_DATE`, only once both of these are true: the hosted project exists in
-    `eu-central-2` (Zurich), the region the policy names ("Setting up the hosted project", step 1
-    and its check); and the processing agreement with Supabase, its DPA, applies, and the date
-    from which it demonstrably does is written into `docs/store/gdpr-records.md`, section 5.1,
-    first item. **Both are met.** The project has been in Zurich since 26 December 2026. The DPA is
-    part of Supabase's Terms of Service and needs no signature, and it has demonstrably applied
-    since 25 November 2026, when the operator saw the dashboard say so. Whether it holds the
-    standard contractual clauses the policy names is still **to check** (5.1). The policy's PRÜFEN
-    notes (TO CHECK in the English version) list what else it says that has to be checked against
-    the real project by then. And do it before anyone but the operator gets an account: from that
-    day "there are no accounts" is the sentence that is not true.
+    `EFFECTIVE_DATE`, just before anyone but the operator gets an account - a friend, or a reviewer
+    of Apple's or Google's - and not earlier: from that day "there are no accounts" is the sentence
+    that is not true. The two things it was held back for are there: the project in `eu-central-2`
+    (Zurich), the region the policy names, since 26 December 2026; and the processing agreement with
+    Supabase, its DPA. That is part of Supabase's Terms of Service and needs no signature, and it
+    has demonstrably applied since 25 November 2026, when the operator saw the dashboard say so
+    (`docs/store/gdpr-records.md`, section 5.1, first item).
 
-    A live build asks for that date: add `DPA_SINCE=YYYY-MM-DD` to the command, copied from
-    `gdpr-records.md`, 5.1 - for this project `DPA_SINCE=2026-11-25`. Without it the build stops,
+    **By that day each of these is true as well, or the sentences that rest on it have been changed
+    in both languages first:**
+    - the sign-in log is switched on ("Setting up the hosted project", step 2), or struck: the
+      comment under the policy's section 3.9 says where;
+    - section 3.10 and the help page say that no code comes by email while there is no custom SMTP
+      (written there on 26 December 2026);
+    - the server logs' one day and the missing backups stand in sections 3.9, 9 and 11, on the help
+      page and in `docs/store/google-play.md` (written there on 26 December 2026; true while the
+      project is on the free plan);
+    - the company that section 7 names, and the standard contractual clauses that section 8 names
+      and offers a copy of, have been found in Supabase's contract itself (`gdpr-records.md`, 5.1);
+    - the operator has decided on the promise to read letters only when they are reported
+      (`gdpr-records.md`, L6);
+    - the tidy-up has been seen to run by itself ("Setting up the hosted project", step 4), and the
+      operator has decided what to do about pausing ("Traps to diarise"): the deletion periods rest
+      on both.
+
+    Other PRÜFEN and TO CHECK notes may still be open then. Which of them have to be settled first,
+    the legal ones above all, is for the operator to decide; the decision is written down here.
+
+    A live build asks for the date from which the agreement demonstrably applies: add
+    `DPA_SINCE=YYYY-MM-DD` to the command, copied from `gdpr-records.md`, 5.1 - for this project
+    `DPA_SINCE=2026-11-25`. Without it the build stops,
     and so it does when the date is later than `EFFECTIVE_DATE` or still to come: a live build's
     `EFFECTIVE_DATE` is 25 November 2026 or later. The pages do not show it; the build's last line
     does ("live: no notice (processing agreement demonstrably in force since …)"). It is there so

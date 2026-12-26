@@ -2,9 +2,9 @@
 
 Each phase ends with `npm run verify` green and a commit. Nothing is built ahead of its phase.
 
-Three go-live tasks do **not** wait for Phase 15 — Apple enrolment, the Play Console account and
-the Supabase project all have lead times or one-way doors, and two of them block earlier phases.
-See [`GO-LIVE.md`](GO-LIVE.md).
+Two go-live tasks do **not** wait for Phase 15, because they have lead times: Apple enrolment and
+the Play Console account. A third, the Supabase project, is done: it was set up in Zurich on 26
+December 2026. See [`GO-LIVE.md`](GO-LIVE.md).
 
 | #   | Phase                           | Status   |
 | --- | ------------------------------- | -------- |
@@ -88,11 +88,13 @@ the built-in email service cannot reach anyone outside the project team anyway, 
 untestable end to end until custom SMTP exists. Both get finished together, before anyone else
 has an account. Tracked here so it is not discovered by a locked-out user.
 
-**Finished in November 2026, without a deep link:** every email the auth server sends carries an
-8-digit code to type into the app, and the reset screen takes the code and the new password
-together; confirming a new account's address works the same way (see "Codes, not links" in
-[`ARCHITECTURE.md`](ARCHITECTURE.md)). What is left is custom SMTP, before anyone else has an
-account (GO-LIVE).
+**Finished in November 2026, without a deep link:** the app's emails carry an 8-digit code to type
+into the app, and the reset screen takes the code and the new password together; confirming a new
+account's address works the same way (see "Codes, not links" in
+[`ARCHITECTURE.md`](ARCHITECTURE.md)). What is left is custom SMTP, which waits for a domain and
+comes before anyone outside the circle of friends signs up. Until then the hosted project sends
+Supabase's own emails, with a link and no code, and the operator makes the code for a forgotten
+password by hand (GO-LIVE, "A forgotten password, while there is no email").
 
 ## Phase 3 - Profiles and city selection (done)
 
@@ -326,11 +328,11 @@ the hosted copy, which lives in the GitHub Pages site repository (`vnznznznz.git
 needs a decision or a look at the hosted project.
 
 The inventory found data kept for no reason, or for ever, and that is fixed in the database: sign-in
-records (with email and IP address) kept 30 days and deleted with the account, the sign-up form's
-names removed from Supabase Auth once the profile exists, a removed account banned for two years
-and then deleted, a session unused for 90 days ended, the old city forgotten once a move has
-settled - one daily job - and the iOS session kept on the device only. Decisions under "Keeping less, for less long" in
-[`ARCHITECTURE.md`](ARCHITECTURE.md).
+records (with the email address, and the IP address where the auth server fills it in) kept 30 days
+and deleted with the account, the sign-up form's names removed from Supabase Auth once the profile
+exists, a removed account banned for two years and then deleted, a session unused for 90 days ended,
+the old city forgotten once a move has settled - one daily job - and the iOS session kept on the
+device only. Decisions under "Keeping less, for less long" in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## The whole-project review (done; what it left open is below)
 
@@ -358,14 +360,14 @@ review" in [`ARCHITECTURE.md`](ARCHITECTURE.md). Done:
   that it happened; signing in to a suspended account is answered as a wrong password. Words that
   send a courier to a person name one only where the build has a way to them.
 - **Sign-up and reset by emailed code**, which finishes what Phase 2 left incomplete. Every email
-  carries an 8-digit code and no link, and the code flow (PKCE) is gone. A code holds the way in
-  until the password is saved, across a relaunch too; a stranger's earlier sign-up for the address
-  makes way for the courier's; and confirming an address takes its password away until the
+  template has an 8-digit code and no link, and the code flow (PKCE) is gone. A code holds the way
+  in until the password is saved, across a relaunch too; a stranger's earlier sign-up for the
+  address makes way for the courier's; and confirming an address takes its password away until the
   courier's own is set (migration `20261121160000`). A code whose check got no answer, refused
   later, says that the address may be confirmed and how to go on; the forms say what Start over and
   Sign out did; and on the web a code's sign-in in one tab holds the way in in the others too. "I
-  forgot my password" starts the reset with the address typed to sign in, or the one the code
-  went to.
+  forgot my password" starts the reset with the address typed to sign in, or the one the code went
+  to.
 - **Database.** One lock order for everything that ends an account, the nightly tidy-up included,
   and a gate for each courier; twenty new friend requests an hour per account, friends listed
   before requests, and a Withdraw that cannot end a friendship; bounds on what a sign-in carries,
@@ -424,14 +426,19 @@ Still open:
   navigation bar of a phone in light theme with button navigation, which may stay bright under the
   dark app, is read from React Native's source only: it is to be looked at on such a phone
   (ARCHITECTURE, "Dark theme only").
-- **The hosted project.** Set up on 26 December 2026, with everything above but the emails' texts:
-  Supabase takes them only from a project with custom SMTP, which waits for a domain. It took a code
-  life of a day (`otp_expiry = 86400`). Email confirmation goes on with custom SMTP, before anyone
-  outside the circle of friends signs up (GO-LIVE).
+- **The hosted project.** Set up on 26 December 2026 with everything above but the emails' texts,
+  and tried that day from sign-up to deletion, in a browser build and through the API. Supabase
+  takes the texts only from a project with custom SMTP, which waits for a domain. Until then its
+  emails have a link and no code (ARCHITECTURE, "Codes, not links"), and the operator makes the code
+  for a forgotten password by hand (GO-LIVE, "A forgotten password, while there is no email").
+  Custom SMTP and email confirmation come before anyone outside the circle of friends signs up, a
+  reviewer of Apple's or Google's included (GO-LIVE, "The shortest path to friends using it", step
+  4). What has to be true before anyone but the operator has an account is listed in GO-LIVE, "Where
+  the web pages live".
 - **Who can tell whether an address has an account.** A taken username at sign-up, the project's
-  emails for the hour used up, and the auth server's own answers still tell (ARCHITECTURE, "Who can
-  tell whether an address has an account"). Closing the first needs a database change; the rest is
-  the operator's to weigh.
+  emails for the hour used up, an address that can take no email once confirmation is on, and the
+  auth server's own answers still tell (ARCHITECTURE, "Who can tell whether an address has an
+  account"). Closing the first needs a database change; the rest is the operator's to weigh.
 - **"Almost there" can only try the same password again while the app stays open.** If the auth
   server refuses the password typed at sign-up or at sign-in - under a stricter rule, say - the way
   on is Start over, or Sign out and "I forgot my password", or closing the app and opening it
@@ -470,7 +477,8 @@ Still open:
   three times by itself, each attempt with its own 20 seconds. `db: { retry: false }` in
   `createClient` would make it fail as the rest do.
 - **No password can be changed while signed in.** The way to a new one is to sign out and use "I
-  forgot my password", which needs an email.
+  forgot my password", which needs a code: from an email or, until there is custom SMTP, from the
+  operator.
 - **The hour's emails can be used up on purpose**, by asking for codes again and again; new
   couriers then get no code until the hour is over. A CAPTCHA would stop it.
 - **Usernames are first come, and no name is kept back.** Anyone with a build can take the
@@ -483,8 +491,6 @@ Still open:
 - **What a sign-in carries.** Other details a sign-up sent past the app, up to 4,096 bytes, stay
   for the account's life, and an address the operator corrects leaves the old one there: both go
   out in every access token.
-- **Two checks to add to the hosted setup:** that pg_graphql serves nothing, and that the Realtime
-  publication stays empty. Until then neither would be noticed.
 - **A city deleted by hand** takes its couriers' city from them; only a letter that ever flew from
   or to it stops the delete.
 - **A planned count** (`Prefer: count=planned`) and `xmin` tell a signed-in client roughly how busy

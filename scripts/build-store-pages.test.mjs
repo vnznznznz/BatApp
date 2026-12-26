@@ -448,8 +448,9 @@ describe('what is kept after an account is deleted', () => {
     );
   });
 
-  // The policy names no period for these yet. A pointer to it for "how long"
-  // sends the reader to a page that does not say (found in review).
+  // Until 26 December 2026 the policy said "a short time" for the server logs.
+  // While it says that, a pointer to it for "how long" sends the reader to a
+  // page that does not say (found in review).
   it('does not send the reader to the privacy policy for a period the policy does not give', () => {
     const policies = ['privacy-policy.en.md', 'privacy-policy.de.md'].map((file) =>
       readFileSync(join(SOURCES, file), 'utf8'),
@@ -465,7 +466,7 @@ describe('what is kept after an account is deleted', () => {
 
   // The same in the page's last section, which sends the reader to the policy
   // for everything: "what, why, and for how long" was said flatly there, a few
-  // lines below the admission that two periods are not known (found in review).
+  // lines below the admission that two periods were not known (found in review).
   it('does not say flatly that the policy gives every period while it does not', () => {
     const page = readFileSync(join(SOURCES, 'support-page.md'), 'utf8');
     /** The first paragraph under a heading, as one line. */
@@ -560,7 +561,8 @@ describe('what the pages promise of the database', () => {
 /**
  * The pages went up before anyone could use the app, and the policy speaks in
  * the present tense: a project in Zurich, a processing agreement with Supabase.
- * Until those exist, each page has to say that Night Courier has not started.
+ * Until just before anyone but the operator gets an account, each page has to
+ * say that Night Courier has not started.
  */
 describe('the launch notice', () => {
   const GERMAN = /Night Courier ist noch nicht gestartet\./;

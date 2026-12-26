@@ -33,10 +33,10 @@ the build.
 
 The product works end to end. You can sign up, choose your city, ask friends by username, write
 to a friend, watch your bat fly the real distance, and read what lands in your inbox - with the
-delivery time decided by the database, three bats that are really three, and no read receipts.
-A new account's address is confirmed, and a forgotten password replaced, with a code from an
-email, typed into the app (see "Email codes" below). Phases 1–9, 11 and 12 are done; see
-[`docs/ROADMAP.md`](docs/ROADMAP.md) for what lands when, and
+delivery time decided by the database, three bats that are really three, and no read receipts. A new
+account's address is confirmed, and a forgotten password replaced, with a code from an email, typed
+into the app; on the hosted project both wait for custom SMTP (see "Email codes" below). Phases 1–9,
+11 and 12 are done; see [`docs/ROADMAP.md`](docs/ROADMAP.md) for what lands when, and
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the decisions and why. A review of the whole
 project in November 2026 found defects across it - in the database, signing in, the screens, the
 tests and the documents - and what it found is fixed, but for what the roadmap lists as still open.
@@ -45,9 +45,9 @@ Reporting and blocking are built (13a, which App Review checks), with house rule
 account agrees to; operators, see "Handling a report" in [`docs/GO-LIVE.md`](docs/GO-LIVE.md). There
 are no push notifications, by decision. The flight animation (12) is built: wing beat, drift and a
 drawn flight. Under Reduce Motion the wings and the drift stop; where each bat is on its way still
-updates. The hosted Supabase project is set up since 26 December 2026 (see "Setting up the hosted
-project" in GO-LIVE). Not done yet: the custom SMTP its emails need, which waits for a domain, and
-testing on real devices.
+updates. The hosted Supabase project is set up since 26 December 2026, and the app was tried on it
+that day in a browser (see "Setting up the hosted project" in GO-LIVE). Not done yet: the custom
+SMTP its emails need, which waits for a domain, and testing on real devices.
 
 ## Requirements
 
@@ -91,7 +91,7 @@ password in `SUPABASE_DB_PASSWORD`:
 ```bash
 npx supabase@3.2.0 link --project-ref <your-project-ref>
 npx supabase@3.2.0 config diff                  # read what the next command will change
-npx supabase@3.2.0 config push --yes
+npx supabase@3.2.0 config push --yes            # a new free project refuses it: see below
 [ -n "$SUPABASE_DB_PASSWORD" ] && npx supabase@3.2.0 db push --remote --dry-run   # which migrations, and into which database
 [ -n "$SUPABASE_DB_PASSWORD" ] && npx supabase@3.2.0 db push --remote --yes
 ```
@@ -117,10 +117,11 @@ migration is added. It does not run `supabase/seed.sql`. `config push` sends the
 `supabase/config.toml` declares, the email templates in `supabase/templates` among them, and leaves
 everything else on the project as it is - read the note at the top of that file first. A new project
 on the free plan refuses that push, all of it, until it has custom SMTP: Supabase does not let it
-change its emails before. GO-LIVE has the push without them.
+change its emails before.
 
 For the real project, follow "Setting up the hosted project" in
-[`docs/GO-LIVE.md`](docs/GO-LIVE.md): the same commands, with a check after each one that shows it
+[`docs/GO-LIVE.md`](docs/GO-LIVE.md). It pushes the settings without the emails, has a way round for
+the migrations where no Postgres connection gets out, and a check after each step that shows it
 arrived.
 
 ### Running everything locally
@@ -158,18 +159,22 @@ should ever have.
 
 ### Email codes
 
-Every email the auth server sends carries an 8-digit code to type into the app, and no link that
-could carry a session back through the app's URL scheme. The app asks for two of them: the code
-that confirms a new account's address, and the one that sets a new password after "I forgot my
-password". A code works for a day, and only the newest one counts (`otp_length` and `otp_expiry`
-in `supabase/config.toml`; the templates are in `supabase/templates`).
+The app has a template of its own for each of the six emails the auth server sends with a code
+(`supabase/templates`): 8 digits to type into the app, and no link that could hand a sign-in to
+another app. The app asks for two of them: the code that confirms a new account's address, and the
+one that sets a new password after "I forgot my password". A code works for a day, and only the
+newest one counts (`otp_length` and `otp_expiry` in `supabase/config.toml`).
 
-Email confirmation is off in `supabase/config.toml` (`enable_confirmations = false`), on the local
-stack as on a project the file is pushed to, until the project sends its email through custom SMTP:
-Supabase's built-in email service delivers only to the project's own team, and on a new project on
-the free plan in its own words, with a link and no code. While confirmation is off, a new account is
-signed in at once and nobody is asked for a code. Switching it on is a step of its own
-in [`docs/GO-LIVE.md`](docs/GO-LIVE.md), "Before a second person can sign up: custom SMTP".
+The local stack sends these emails. A new project on the free plan takes them only once it has
+custom SMTP. Until then its emails are Supabase's own, with a link and no code, and nobody should
+open such a link ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), "Codes, not links", says why); for
+a forgotten password the operator makes a code by hand ([`docs/GO-LIVE.md`](docs/GO-LIVE.md), "A
+forgotten password, while there is no email").
+
+That is why email confirmation is off in `supabase/config.toml` (`enable_confirmations = false`), on
+the local stack as on a project the file is pushed to: a new account is signed in at once and nobody
+is asked for a code. Switching it on, once there is custom SMTP, is a step of its own in GO-LIVE,
+"Before a second person can sign up: custom SMTP".
 
 ## Scripts
 
@@ -217,9 +222,10 @@ DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres npm run test:d
 ```
 
 `npm run test:scripts` takes the SQL of the operator's runbooks - GO-LIVE's "Handling a report" and
-the deletion of an account on request in `docs/store/gdpr-records.md` - out of the documents and
-runs it, as written, on a test database. A step that names a database function no migration creates
-is skipped, saying so; with `RUNBOOKS_MUST_RUN=1`, as CI sets it, it fails instead.
+"A forgotten password, while there is no email", and the deletion of an account on request in
+`docs/store/gdpr-records.md` - out of the documents and runs it, as written, on a test database. A
+step that names a database function no migration creates is skipped, saying so; with
+`RUNBOOKS_MUST_RUN=1`, as CI sets it, it fails instead.
 
 `npm run build:pages` needs the operator's details and the launch state in its environment, which
 keeps them out of this public repository; the command to run is at the top of

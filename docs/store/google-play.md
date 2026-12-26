@@ -9,11 +9,13 @@ Written on 4 November 2026, and brought up to date on 5 November 2026 with the o
 of that day: a minimum age of 13, an operator who lives in Switzerland as a private individual, and
 web pages on GitHub Pages. Brought up to date again on 21 November 2026 against the reviewed code
 (commit 187439c): codes instead of links in emails, moves before the first letter, the limit on
-friend requests, what stays on the device, and deleting a suspended account. Google's help pages
-could not be opened from the session this was first written in, only search summaries of them, so
-the names of fields and some of the rules below come from those summaries and from earlier
-knowledge of Play Console. Google renames fields and changes forms often. Anything marked
-**to check** has to be confirmed on screen, or in Google's current help, before it is relied on.
+friend requests, what stays on the device, and deleting a suspended account; and on 26 December 2026
+with what the hosted project showed: what its logs hold and for how long, and that its emails carry
+no code yet. Google's help pages could not be opened from the session this was first written in,
+only search summaries of them, so the names of fields and some of the rules below come from those
+summaries and from earlier knowledge of Play Console. Google renames fields and changes forms often.
+Anything marked **to check** has to be confirmed on screen, or in Google's current help, before it
+is relied on.
 
 **Personal data stays out of this file.** This repository is public. Where a field needs the
 operator's details, this file names a placeholder, and the real value is typed straight into Play
@@ -274,6 +276,10 @@ Leave **unticked** the option that lets Android use these credentials for perfor
 compatibility testing (its wording: **to check**). With it, Google's test robots sign in to the
 hosted project and send letters and reports from the demo account.
 
+The code by email in the text is for the time when custom SMTP is set up and email confirmation is
+on (section 8). Until then a new account is signed in at once, without a code: leave the last
+sentence of "Account deletion" out.
+
 ```text
 Night Courier is a private, non-commercial slow-messaging app for a small circle of friends. Nothing is for sale: no purchases, no ads, no analytics, no push notifications.
 
@@ -295,9 +301,10 @@ so that one store's reviewer deleting theirs cannot break the other's:
 
 1. Through the app's sign-up on the hosted project: display name `Play Review`, username
    `play_review`, an email address the operator controls and has made for this, and a generated
-   password of at least 8 characters, kept in the operator's password manager. Type the 8-digit
-   code from the email into the app, which signs the account in, and choose a city near Demo
-   Friend's, so that letters land within the hour.
+   password of at least 8 characters, kept in the operator's password manager. Once email
+   confirmation is on, type the 8-digit code from the email into the app, which signs the account
+   in; until then it is signed in at once. Choose a city near Demo Friend's, so that letters land
+   within the hour.
 2. As `demo_friend` (made for Apple), send a friend request to `play_review`, and accept it as Play
    Review.
 3. At least a day before it is needed, send two harmless letters from Demo Friend to Play Review.
@@ -496,6 +503,9 @@ The rules these answers follow, from Google's help as summarised (**to check** t
 
 - **Collected** means sent off the device. Data that is only processed on the device is not
   collected.
+- An IP address also counts by what is worked out from it: a place is location data, an identifier
+  is an ID (Google's developer guide, read on 26 December 2026:
+  <https://developer.android.com/privacy-and-security/declare-data-use>).
 - Data **processed ephemerally** (held only in memory, for no longer than it takes to answer the
   request in real time) is still declared, and marked as ephemeral. Whether Google then leaves it
   out of the public section, or shows it with that note, is **to check**.
@@ -525,7 +535,7 @@ is shared" below, which has to be settled before any other track.
 
 | Category                 | Data type                                                              | Collected | Ephemeral | Required or optional | Purposes                                                                                 | What it is, from the data inventory                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------ | ---------------------------------------------------------------------- | --------- | --------- | -------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Location                 | Approximate location                                                   | **Yes**   | No        | Required             | App functionality                                                                        | The city chosen from a list; during a move, which takes a day once a letter has gone to or from the account, the previous city and the time of the move; each letter's origin and destination city. Google's definition (an area of at least 3 km², "such as the city a user is in") fits a chosen city.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Location                 | Approximate location                                                   | **Yes**   | No        | Required             | App functionality                                                                        | The city chosen from a list; during a move, which takes a day once a letter has gone to or from the account, the previous city and the time of the move; each letter's origin and destination city. Google's definition (an area of at least 3 km², "such as the city a user is in") fits a chosen city. Supabase's logs also hold, for a day, the rough area (town, region, country) worked out from the IP address. That changes no answer: by the rule above it would be this type, which is declared already; the app does not send it, and nobody uses it.                                                                                                                                    |
 | Location                 | Precise location                                                       | No        |           |                      |                                                                                          | No GPS, no location permission.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Personal info            | Name                                                                   | **Yes**   | No        | Required             | App functionality; Account management; Fraud prevention, security, and compliance        | The display name, which friends, correspondents and anyone the user sends a request to see. The copy typed at sign-up is removed from the auth record within a day. A report keeps it as it was. The username is declared under User IDs only, as in Apple's label (`app-store.md`).                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Personal info            | Email address                                                          | **Yes**   | No        | Required             | Account management; Developer communications; Fraud prevention, security, and compliance | Sign-in; the codes, sent by email, that confirm the address and set a new password; the operator's email about a report (a warning, or to the reporter after a threat), notice of an important change to the privacy policy (its section 15), and keeping a removed account from signing up again (two years from the removal). Never shown to other users.                                                                                                                                                                                                                                                                                                                                        |
@@ -549,9 +559,9 @@ is shared" below, which has to be settled before any other track.
 | App activity             | Other actions                                                          | No        |           |                      |                                                                                          | Blocks and reports are declared above.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Web browsing             | Web browsing history                                                   | No        |           |                      |                                                                                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | App info and performance | Crash logs                                                             | No        |           |                      |                                                                                          | No crash reporting in the app. Android vitals are Google's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| App info and performance | Diagnostics                                                            | **Yes**   | No        | Required             | App functionality; Fraud prevention, security, and compliance                            | The IP address and user agent stored with every sign-in session, and Supabase's request, auth and database logs: IP, user agent, the path (with the account id on profile requests, and when a city is saved the id of the city the bats leave from), the email on auth events, error messages.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| App info and performance | Diagnostics                                                            | **Yes**   | No        | Required             | App functionality; Fraud prevention, security, and compliance                            | The IP address and user agent stored with every sign-in session, and Supabase's logs, kept for one day: per request the time, IP address, the rough area and network operator worked out from it, technical details of the connection, user agent, account and session id, and the address called (with the account id and, when a city is saved, the id of the city the bats leave from, or that no letter has gone yet); the email on auth events; and the database's error messages (one holds the username, if it was taken at sign-up).                                                                                                                                                       |
 | App info and performance | Other app performance data                                             | No        |           |                      |                                                                                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Device or other IDs      | Device or other IDs                                                    | No        |           |                      |                                                                                          | No advertising ID, no Android ID, no push token, no installation id. **To check** whether Google counts the IP address as an identifier here; it is declared under Diagnostics.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Device or other IDs      | Device or other IDs                                                    | No        |           |                      |                                                                                          | No advertising ID, no Android ID, no push token, no installation id. **To check** whether Google counts the IP address as an identifier here, or the TLS fingerprint in Supabase's logs, which tells one kind of app and system from another, not one phone from another; both are declared under Diagnostics.                                                                                                                                                                                                                                                                                                                                                                                     |
 
 The purposes never include Analytics, Advertising or marketing, or Personalisation. Developer
 communications appears only for the email address: the operator writes to users from their own
@@ -566,8 +576,9 @@ of "Also block", are held in memory only, until the app is closed or the person 
 
 ### Why nothing is shared
 
-- **Supabase** (database, sign-in, server, logs) and, once chosen, the **email provider** process
-  data on the operator's behalf: service providers.
+- **Supabase** (database, sign-in, server, logs), with the companies it uses for that, such as
+  Cloudflare, and, once custom SMTP is set up, the **email provider** (Resend) process data on the
+  operator's behalf: service providers.
 - **Other users** see letters, names and a city because the user befriended them and wrote to them:
   an action the user started and expects.
 - **The police** may receive an exported report, and after a threat the reported account's
@@ -640,7 +651,7 @@ Your account and sign-in, your profile (username, display name and city), your b
 What is kept, and for how long
 • Reports. A report about you keeps your names as they were and any letter of yours it is about; a report you made keeps what you wrote in it. Each report is deleted 180 days after it was made. If I passed a report to the police, they keep their copy under their own rules.
 • The sign-in log at Supabase, the app's hosting provider (sign-up and sign-in events, with your email address). A daily job deletes every entry once it is 30 days old; when you delete your account in the app, or I delete it at your request, yours go at once.
-• Server logs and any backups at Supabase, until Supabase deletes or overwrites them automatically. I cannot name the periods yet: they depend on Supabase's plan, and the privacy policy will state them once they are known.
+• Server logs at Supabase, for one day; then Supabase deletes them automatically.
 • Emails between you and me, as long as I need them for what you asked.
 • If I removed an account for breaking the house rules, its sign-in, email address included, stays banned for two years from the removal so that it cannot simply sign up again, and is then deleted automatically.
 • If you test the Android version: your Google account's email address on my tester list in Google Play Console, until you tell me you have stopped testing. Asking me to delete your account counts. What Google itself keeps follows Google's own terms.
@@ -673,7 +684,7 @@ Dein Konto und deine Anmeldung, dein Profil (Benutzername, Anzeigename und Stadt
 Was bleibt, und wie lange
 • Meldungen. Eine Meldung über dich behält deine Namen, so wie sie damals waren, und einen Brief von dir, um den es geht; eine Meldung von dir behält, was du hineingeschrieben hast. Jede Meldung wird 180 Tage, nachdem sie gemacht wurde, gelöscht. Habe ich eine Meldung an die Polizei gegeben, bewahrt die Polizei ihre Kopie nach ihren eigenen Regeln auf.
 • Das Anmeldeprotokoll bei Supabase, dem Hosting-Anbieter der App (Registrierung und Anmeldungen, mit deiner E-Mail-Adresse). Ein täglicher Auftrag löscht jeden Eintrag, sobald er 30 Tage alt ist; löschst du dein Konto in der App oder lösche ich es auf deine Bitte, sind deine sofort weg.
-• Server-Protokolle und etwaige Sicherungskopien bei Supabase, bis Supabase sie automatisch löscht oder überschreibt. Die Fristen kann ich noch nicht nennen: Sie hängen von Supabases Tarif ab und stehen in der Datenschutzerklärung, sobald sie feststehen.
+• Server-Protokolle bei Supabase, einen Tag lang; dann löscht Supabase sie automatisch.
 • E-Mails zwischen dir und mir, solange ich sie für dein Anliegen brauche.
 • Habe ich ein Konto wegen Verstößen gegen die Hausregeln entfernt, bleibt seine Anmeldung samt E-Mail-Adresse zwei Jahre ab dem Entfernen gesperrt, damit es sich nicht einfach neu anmeldet, und wird dann automatisch gelöscht.
 • Wenn du die Android-Version testest: die E-Mail-Adresse deines Google-Kontos auf meiner Testerliste in der Google Play Console, bis du mir schreibst, dass du nicht mehr testest. Die Bitte, dein Konto zu löschen, zählt dazu. Was Google selbst speichert, regeln Googles eigene Bestimmungen.
@@ -697,11 +708,9 @@ both go with the profile, as the account goes (`gdpr-records.md` V2 and V3). The
 sentence follows privacy policy 3.4: there is no per-letter deletion, by the user or on request.
 "In the app" holds for every account but a suspended one, whose deletion the database refuses
 (`gdpr-records.md` V7): its owner writes, as under "Without the app", and the operator decides.
-The line on server logs and backups names no period, because none is known before the hosted
-project exists: the privacy policy says only "a short time" and "until the backup is overwritten"
-(its sections 3.9 and 9, and their TO CHECK notes). It used to say "The privacy policy says how
-long", which the policy did not. Once the plan's periods are written into the policy, put that
-sentence back, here and on the help page.
+The line on server logs names the free plan's one day, by Supabase's documentation (looked up on 26
+December 2026). That plan makes no automatic backups, so none are named; a paid plan would change
+both, and a copy the operator makes by hand is a backup too.
 When any of that changes, change this list, `support-page.md`, the privacy policy (sections 3.4,
 3.7, 3.8, 3.9, 9 and 11) and `gdpr-records.md` together.
 
@@ -746,27 +755,40 @@ A short note, not legal advice.
 - [ ] Play Console developer account (personal, 25 USD once) created and identity-verified.
       Verify its contact email and phone, and sign in at least every 180 days (GO-LIVE, "Traps to
       diarise").
-- [x] Hosted Supabase project set up (GO-LIVE, "Setting up the hosted project"): on 26 December 2026.
-- [ ] The sign-in log switched on there, in the dashboard (the same section, step 2): sections 5 and
-      6 describe it.
-- [ ] Custom SMTP and email confirmation on before the second person signs up (GO-LIVE, "Before a
-      second person can sign up"), and a sign-up and "I forgot my password" tried with the code
-      emails on a device, as `app-store.md`, section 7, describes. Then change section 3.10 of both
-      privacy policies as their TO CHECK and PRÜFEN comments say, and rebuild the pages with a new
-      `EFFECTIVE_DATE` (GO-LIVE, "Where the web pages live").
+- [x] Hosted Supabase project set up on 26 December 2026 (GO-LIVE, "Setting up the hosted project")
+      and tried there the same day with test accounts, report and suspension included, in a browser
+      build and not yet on a phone. What is still open there stands in GO-LIVE, "The shortest path
+      to friends using it", step 1.
+- [ ] The daily tidy-up seen to run by itself: its first run is due on 27 December 2026, at 04:43
+      UTC (GO-LIVE, "Setting up the hosted project", step 4, last check). The periods in section 6
+      rest on it.
+- [ ] The sign-in log switched on in the dashboard (the same section, step 2). Section 6 describes
+      it, in the Data safety answers and in the deletion page's text, and so does the privacy policy
+      (3.7 to 3.9, 9 and 11); until it is on, they describe a log that is not there. If it stays
+      off, strike it in all of them: the comment under the policy's section 3.9 says where.
+- [ ] Custom SMTP and email confirmation on before anyone outside the circle of friends signs up, a
+      reviewer of Google's included. Put off by the operator on 26 December 2026, for want of a
+      domain; an internal test among friends need not wait for it, once they have been told what
+      GO-LIVE, "The shortest path to friends using it", step 4, says. With both on, try a sign-up
+      and "I forgot my password" with the code emails on a device, as `app-store.md`, section 7,
+      describes. Then change the privacy policies and the help page and rebuild the pages, as
+      GO-LIVE, "Before a second person can sign up: custom SMTP", steps 3 and 6, says.
 - [x] Supabase DPA in force: it is part of Supabase's Terms of Service, needs no signature, and has
       demonstrably applied since 25 November 2026 (`gdpr-records.md` 5.1); a build with
       `LAUNCH_STATE=live` asks for that date as `DPA_SINCE` (GO-LIVE, "Where the web pages live").
-      Whether it holds the safeguard for the USA that the privacy policy's section 8 names, the
-      standard contractual clauses, is still **to check** (5.1). Until Night Courier starts, every
+      That it holds the safeguard for Singapore and the USA that the privacy policy's section 8
+      names, the standard contractual clauses, is known only from search excerpts of 26 December
+      2026 and still **to check** in the contract itself (5.1). Until Night Courier starts, every
       page carries the notice that it has not.
 - [x] Privacy policy published on GitHub Pages at `{{PRIVACY_POLICY_URL}}`
       (`https://vnznznznz.github.io/night-courier/privacy-policy.de.html`, the English version
       alongside) since 10 November 2026, with the placeholders filled in only in the site
       repository `vnznznznz.github.io`, never in this one, and the database's location named as
-      Switzerland. It is the only page with the postal address. Until Night Courier starts, and the
-      policy's TO CHECK and PRÜFEN notes are worked through (`app-store.md`, section 7, has the
-      item), every rebuild uses `LAUNCH_STATE=before-launch`.
+      Switzerland. It is the only page with the postal address.
+- [ ] The pages rebuilt with `LAUNCH_STATE=live`, `DPA_SINCE=2026-11-25` and the day's date as
+      `EFFECTIVE_DATE`, just before anyone but the operator gets an account, a reviewer included,
+      once the list in GO-LIVE, "Where the web pages live", is met; the check there then prints 0
+      three times. Until then every rebuild uses `LAUNCH_STATE=before-launch`.
 - [x] Support page live at `{{SUPPORT_URL}}` (`https://vnznznznz.github.io/night-courier/`, from
       `support-page.md`) since 10 November 2026, with the account deletion text (section 6), and
       without the postal address: it points to the privacy policy for that. Rebuild it whenever
@@ -837,10 +859,10 @@ Collected from above, so none is lost:
 14. Google's minimum age for an unsupervised account in Switzerland and in Germany, and whether
     Family Link-supervised accounts can join internal tests.
 15. The Data safety definitions: ephemeral processing and whether it shows in the public section,
-    the sharing exceptions, how free text, passwords and IP addresses are treated, Android vitals,
-    whether a voluntary referral to the police (with the account's sign-in records) counts as
-    sharing, whether the operator's mail through a Microsoft consumer mailbox does, and that GitHub
-    Pages' visitor logs are outside the form. The police
+    the sharing exceptions, how free text, passwords, IP addresses and TLS fingerprints are
+    treated, Android vitals, whether a voluntary referral to the police (with the account's sign-in
+    records) counts as sharing, whether the operator's mail through a Microsoft consumer mailbox
+    does, and that GitHub Pages' visitor logs are outside the form. The police
     question has to be decided before any track beyond internal testing (section 6, "Why nothing
     is shared"): either the exception is confirmed, or the six types are declared Shared for Fraud
     prevention, security, and compliance. Decision: not taken yet.

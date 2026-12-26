@@ -14,38 +14,45 @@ Notes for the operator - remove before publishing, like every comment in this fi
    appears only in the hosted privacy policy, section 1, and this page points there. The site
    repository is public too, and git keeps every earlier version of a page, so nothing goes onto
    this page that should not stay published.
-3. Build it as a plain page: no cookies, and nothing loaded from other sites (no web fonts,
-   scripts, analytics or embeds), so that the sentence under "Privacy" stays true. GitHub, Inc.
-   (USA) logs visitors' IP addresses for security and operation; how long it keeps them, and
-   whether GitHub is certified under the Data Privacy Framework, is TO CHECK, and the privacy
-   policy covers both.
+3. Build it as a plain page: no cookies, and nothing loaded from other sites (no web fonts, scripts,
+   analytics or embeds), so that the sentence under "Privacy" stays true. No script of its own
+   either: since 26 December 2026 the links in Supabase's own emails lead here, with a sign-in after
+   the "#" (site_url in supabase/config.toml; GO-LIVE, "Known gaps already logged"). GitHub, Inc.
+   (USA) logs visitors' IP addresses for security and operation; how long it keeps them, and whether
+   GitHub is certified under the Data Privacy Framework, is TO CHECK, and the privacy policy covers
+   both.
 4. "Deleting your account" must say the same as the deletion text in google-play.md, "The account
-   deletion page" (Google checks this page against it). "What is kept, and for how long" follows
-   the privacy policy, sections 3.4, 3.7 to 3.9, 9 and 11, and the migration
+   deletion page" (Google checks this page against it). "What is kept, and for how long" follows the
+   privacy policy, sections 3.4, 3.7 to 3.9, 9 and 11, and the migration
    supabase/migrations/20261104120000_privacy_housekeeping.sql. Change them together. The line on
-   server logs and backups names no period, because the policy has none yet (its TO CHECK notes
-   in sections 3.9 and 9): once the hosted plan's periods are written into the policy, replace
-   the line's second sentence with "The privacy policy says how long." ("Wie lange, steht in der
-   Datenschutzerklärung."), here and in google-play.md. For the same reason "Privacy" says that
-   the policy gives the periods "as far as it is known today" ("soweit es heute feststeht"): take
-   those words out, dashes included, in the same change.
-5. Codes: the app sets a new password, and confirms an address, with an 8-digit code from an
-   email; every email carries a code and no link (supabase/templates; otp_length and otp_expiry in
-   supabase/config.toml). No email leaves the hosted project before a custom SMTP provider is set
-   up (GO-LIVE, "Before a second person can sign up: custom SMTP"): until then no code reaches
-   anyone but the operator, and what helps is writing to the contact address, as "No email?" ends.
-   Keep that ending in any case. "Confirming your email address" applies once email confirmation
-   is switched on (enable_confirmations in supabase/config.toml); until then the app asks for no
-   such code. A code's day is otp_expiry = 86400: if the hosted project allows less, change it in
-   every place GO-LIVE ("Setting up the hosted project", step 2) lists, this page in both languages
-   among them. Confirming an address by hand does not help someone whose emails do not arrive, so
-   this page does not offer it: it takes the password away when a code to confirm the address had
-   been emailed (supabase/migrations/20261121160000_confirmation_clears_password.sql), and setting a
-   new one needs an email of its own (GO-LIVE, end of "Before a second person can sign up: custom
-   SMTP"). The sentences in "No email?" on a try that may have confirmed the address follow the
-   code screen's words after a check that got no answer (MAY_BE_CONFIRMED in
-   src/features/auth/confirm-email.tsx, NAMES_NOT_CHOSEN in src/features/auth/auth-context.tsx):
-   change them together.
+   server logs names the free plan's one day (looked up on 26 December 2026). That plan makes no
+   automatic backups, so none are mentioned. If the project moves to a paid plan, or the operator
+   makes a copy by hand, name the backups and how long they stay here, in google-play.md and in the
+   privacy policy (sections 9 and 11). If the sign-in log stays off, its entry goes, and the one on
+   the server logs says who Supabase is: the note under the policy's section 3.9 lists every place.
+5. Codes: the app sets a new password, and confirms an address, with an 8-digit code. Each of the
+   app's own emails carries one and no link (supabase/templates; otp_length and otp_expiry in
+   supabase/config.toml), but the hosted project takes those only once it has a custom SMTP provider
+   (GO-LIVE, "Before a second person can sign up: custom SMTP"). Until then its emails are
+   Supabase's own, two an hour, with a link and no code, by Supabase's documentation only to members
+   of the Supabase organization (not certain: see the note under the policy's section 3.10). So no
+   code reaches anyone by email, the operator included, who makes one by hand (GO-LIVE, "A forgotten
+   password, while there is no email"). What says so here goes out once the app's templates are on
+   the project (step 3 there), even while confirmation is off: in both languages the second
+   paragraph of "Forgotten password", the beginning of "No email?" (which then starts "Look in your
+   spam folder" again) and the words in brackets under "Your account has been suspended". Keep the
+   ending of "No email?" in any case. "Confirming your email address" applies once email
+   confirmation is switched on (enable_confirmations in supabase/config.toml); until then the app
+   asks for no such code. A code's day is otp_expiry = 86400, and the hosted project took it on 26
+   December 2026: if it ever changes, change it in every place GO-LIVE ("Setting up the hosted
+   project", step 2) lists, this page in both languages among them. Confirming an address by hand
+   does not by itself help someone whose emails do not arrive, so this page does not offer it: it
+   takes the password away when a code to confirm the address had been emailed
+   (supabase/migrations/20261121160000_confirmation_clears_password.sql), and setting a new one
+   needs a code of its own (GO-LIVE, end of "Before a second person can sign up: custom SMTP"). The
+   sentences in "No email?" on a try that may have confirmed the address follow the code screen's
+   words after a check that got no answer (MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx,
+   NAMES_NOT_CHOSEN in src/features/auth/auth-context.tsx): change them together.
 6. "Your account has been suspended" follows signIn and verifyResetCode in
    src/features/auth/auth-context.tsx and the words of REFUSALS.account_suspended in
    src/lib/rpc-error.ts, which send a suspended courier to "the person who runs Night Courier" in
@@ -87,6 +94,11 @@ code from the email into the app, with your new password. The code works for a d
 newest one counts. If the app is closed after the code was taken but before your new password was
 saved, it asks for the password again when it opens. No email? See below.
 
+At the moment Night Courier cannot send this code by email yet: write to {{CONTACT_EMAIL}} from the
+email address of your account, and I will give you one. If an email with a link comes instead, do
+not open the link: the app cannot use it. If you have opened one and it brought you here, close this
+page and do not pass on its address: there is a sign-in to your account in it.
+
 If the app says instead that the address had an account nobody had confirmed, that account has been
 removed, with nothing in it: sign up with the address to make it yours.
 
@@ -105,22 +117,24 @@ in, you can tap _Sign out_ instead, and set a password with _I forgot my passwor
 
 ## No email?
 
-Look in your spam folder, then ask for the code again: the app lets you a minute after the last
-one. A code comes only where it can be used: none for a new password if the address has no
+At the moment codes do not come by email: see "Forgotten password". Once they do and yours is
+missing, look in your spam folder, then ask for the code again: the app lets you a minute after the
+last one. A code comes only where it can be used: none for a new password if the address has no
 account, and none after a sign-up if you already have an account – sign in instead. If the app has
-said that a try before may have confirmed your address, and no new code comes within a few
-minutes, your address is confirmed: set a password with _I forgot my password_. If the account then
-shows a username or name you did not choose, delete it under _Your profile_ → _Delete my account_,
-and sign up again. If no code comes at all, write to {{CONTACT_EMAIL}} from that address, and I
-will find out why.
+said that a try before may have confirmed your address, and no new code comes within a few minutes,
+your address is confirmed: set a password with _I forgot my password_. If the account then shows a
+username or name you did not choose, delete it under _Your profile_ → _Delete my account_, and sign
+up again. If no code comes at all, write to {{CONTACT_EMAIL}} from that address, and I will find out
+why.
 
 ## Your account has been suspended
 
-If the app says that your account has been suspended, write to {{CONTACT_EMAIL}} from the address
-of your account to ask why. A suspended account cannot be deleted in the app either: if you want it
-deleted, say so in your email. Signing in to a suspended account is answered as if the password
-were wrong. So if the app will not take a password you are sure of, tap _I forgot my password_:
-once you have typed the code from the email, the app says so if the account has been suspended.
+If the app says that your account has been suspended, write to {{CONTACT_EMAIL}} from the address of
+your account to ask why. A suspended account cannot be deleted in the app either: if you want it
+deleted, say so in your email. Signing in to a suspended account is answered as if the password were
+wrong. So if the app will not take a password you are sure of, tap _I forgot my password_: once you
+have typed the code from the email (at the moment from me: see "Forgotten password"), the app says
+so if the account has been suspended.
 
 ## Deleting your account
 
@@ -143,9 +157,7 @@ bats, your friendships and friend requests, your blocks, and every letter you ha
 - **The sign-in log** at Supabase, the app's hosting provider (sign-up and sign-in events, with
   your email address). A daily job deletes every entry once it is 30 days old; when you delete your
   account in the app, or I delete it at your request, yours go at once.
-- **Server logs and any backups** at Supabase, until Supabase deletes or overwrites them
-  automatically. I cannot name the periods yet: they depend on Supabase's plan, and the privacy
-  policy will state them once they are known.
+- **Server logs** at Supabase, for one day; then Supabase deletes them automatically.
 - **Emails** between you and me, as long as I need them for what you asked.
 - If I removed an account for breaking the house rules, its sign-in, email address included, stays
   banned for two years from the removal so that it cannot simply sign up again, and is then deleted
@@ -168,10 +180,10 @@ Once I am sure the request comes from you, I delete the account.
 
 ## Privacy
 
-The privacy policy says what Night Courier stores, why, and – as far as it is known today – for
-how long: {{PRIVACY_POLICY_URL}}. There are no ads, no tracking and nothing to buy. This page is
-published with GitHub Pages: GitHub, Inc. (USA) receives your IP address when you open it and logs
-it for security and operation. The page itself sets no cookies and loads nothing from other sites.
+The privacy policy says what Night Courier stores, why, and for how long: {{PRIVACY_POLICY_URL}}.
+There are no ads, no tracking and nothing to buy. This page is published with GitHub Pages: GitHub,
+Inc. (USA) receives your IP address when you open it and logs it for security and operation. The
+page itself sets no cookies and loads nothing from other sites.
 
 ---
 
@@ -209,6 +221,12 @@ Tag, und nur der neueste zählt. Wird die App geschlossen, nachdem der Code ange
 bevor dein neues Passwort gespeichert ist, fragt sie beim nächsten Öffnen noch einmal nach dem
 Passwort. Keine E-Mail? Siehe unten.
 
+Zurzeit kann Night Courier diesen Code noch nicht per E-Mail schicken: Schreib von der
+E-Mail-Adresse deines Kontos an {{CONTACT_EMAIL}}, dann gebe ich dir einen. Kommt stattdessen eine
+E-Mail mit einem Link, öffne ihn nicht: Die App kann ihn nicht verwenden. Hast du so einen Link
+geöffnet und bist hier gelandet, schließ diese Seite und gib ihre Adresse nicht weiter: Darin steckt
+eine Anmeldung zu deinem Konto.
+
 Sagt die App stattdessen, dass es zu der Adresse ein Konto gab, das niemand bestätigt hatte, ist
 dieses Konto entfernt, ohne Inhalt: Registriere dich mit der Adresse, dann gehört sie dir.
 
@@ -229,15 +247,16 @@ entfernt, und du kannst dich neu registrieren. Nach dem Anmelden kannst du dich 
 
 ## Keine E-Mail?
 
-Schau im Spam-Ordner nach und fordere den Code noch einmal an; das geht eine Minute nach dem
+Zurzeit kommen keine Codes per E-Mail: siehe „Passwort vergessen“. Sobald sie kommen und deiner
+fehlt, schau im Spam-Ordner nach und fordere den Code noch einmal an; das geht eine Minute nach dem
 letzten. Ein Code kommt nur, wo er etwas nützt: keiner für ein neues Passwort, wenn es zu der
 Adresse kein Konto gibt, und keiner nach einer Registrierung, wenn du schon ein Konto hast – melde
 dich dann an. Hat die App gesagt, dass ein Versuch davor deine Adresse vielleicht schon bestätigt
-hat, und kommt binnen einiger Minuten kein neuer Code, ist deine Adresse bestätigt: Leg mit
-„I forgot my password“ ein Passwort fest. Zeigt das Konto danach einen Benutzernamen oder Namen,
-den du nicht gewählt hast, lösch es unter „Your profile“ → „Delete my account“ und registriere dich
-neu. Kommt gar kein Code, schreib an {{CONTACT_EMAIL}}, von dieser Adresse; ich finde dann heraus,
-woran es liegt.
+hat, und kommt binnen einiger Minuten kein neuer Code, ist deine Adresse bestätigt: Leg mit „I
+forgot my password“ ein Passwort fest. Zeigt das Konto danach einen Benutzernamen oder Namen, den du
+nicht gewählt hast, lösch es unter „Your profile“ → „Delete my account“ und registriere dich neu.
+Kommt gar kein Code, schreib an {{CONTACT_EMAIL}}, von dieser Adresse; ich finde dann heraus, woran
+es liegt.
 
 ## Dein Konto ist gesperrt
 
@@ -245,8 +264,8 @@ Sagt die App, dass dein Konto gesperrt ist, schreib an {{CONTACT_EMAIL}}, von de
 Kontos, und frag, warum. Ein gesperrtes Konto lässt sich auch nicht in der App löschen: Willst du es
 löschen lassen, schreib das dazu. Eine Anmeldung bei einem gesperrten Konto wird beantwortet, als
 wäre das Passwort falsch. Nimmt die App ein Passwort nicht an, bei dem du dir sicher bist, tippe
-also auf „I forgot my password“: Hast du den Code aus der E-Mail eingegeben, sagt die App es, wenn
-das Konto gesperrt ist.
+also auf „I forgot my password“: Hast du den Code aus der E-Mail eingegeben (zurzeit von mir: siehe
+„Passwort vergessen“), sagt die App es, wenn das Konto gesperrt ist.
 
 ## Dein Konto löschen
 
@@ -273,9 +292,7 @@ bei dir.
   Anmeldungen, mit deiner E-Mail-Adresse). Ein täglicher Auftrag löscht jeden Eintrag, sobald er
   30 Tage alt ist; löschst du dein Konto in der App oder lösche ich es auf deine Bitte, sind deine
   sofort weg.
-- **Server-Protokolle und etwaige Sicherungskopien** bei Supabase, bis Supabase sie automatisch
-  löscht oder überschreibt. Die Fristen kann ich noch nicht nennen: Sie hängen von Supabases Tarif
-  ab und stehen in der Datenschutzerklärung, sobald sie feststehen.
+- **Server-Protokolle** bei Supabase, einen Tag lang; dann löscht Supabase sie automatisch.
 - **E-Mails** zwischen dir und mir, solange ich sie für dein Anliegen brauche.
 - Habe ich ein Konto wegen Verstößen gegen die Hausregeln entfernt, bleibt seine Anmeldung samt
   E-Mail-Adresse zwei Jahre ab dem Entfernen gesperrt, damit es sich nicht einfach neu anmeldet, und
@@ -300,8 +317,7 @@ das Konto.
 
 ## Datenschutz
 
-Was Night Courier speichert, wozu und – soweit es heute feststeht – wie lange, steht in der
-Datenschutzerklärung: {{PRIVACY_POLICY_URL}}. Es gibt keine Werbung, kein Tracking und nichts zu
-kaufen. Diese Seite liegt bei GitHub Pages: GitHub, Inc. (USA) erhält beim Aufruf deine IP-Adresse
-und protokolliert sie für Sicherheit und Betrieb. Die Seite selbst setzt keine Cookies und lädt
-nichts von anderen Websites.
+Was Night Courier speichert, wozu und wie lange, steht in der Datenschutzerklärung:
+{{PRIVACY_POLICY_URL}}. Es gibt keine Werbung, kein Tracking und nichts zu kaufen. Diese Seite liegt
+bei GitHub Pages: GitHub, Inc. (USA) erhält beim Aufruf deine IP-Adresse und protokolliert sie für
+Sicherheit und Betrieb. Die Seite selbst setzt keine Cookies und lädt nichts von anderen Websites.

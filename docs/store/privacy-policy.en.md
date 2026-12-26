@@ -4,8 +4,10 @@ Notes for the operator - remove before publishing, like every comment in this fi
 1. Replace the placeholders: {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{CONTACT_EMAIL}},
    {{EFFECTIVE_DATE}}, {{PRIVACY_POLICY_URL}}, {{SUPPORT_URL}}. The filled-in version does NOT go
    into this public repository, only into the repository of the web pages (note 8).
-2. Every "TO CHECK" comment marks a statement to check against the hosted Supabase plan, the
-   services chosen, or an operator decision before publishing.
+2. Every "TO CHECK" comment marks what is still to be checked against Supabase's own documents, on
+   the hosted project, with the services chosen or in law, or what the operator has still to decide.
+   What has to be settled before the pages are built live stands as a list in docs/GO-LIVE.md,
+   "Where the web pages live"; others may still be open then.
 3. This is a translation of privacy-policy.de.md, which is binding. Change both together.
 4. This version describes the code including the migration
    supabase/migrations/20261104120000_privacy_housekeeping.sql: the daily "tidy-up" job, sessions
@@ -44,22 +46,22 @@ Notes for the operator - remove before publishing, like every comment in this fi
    readable in its history. In the app, EXPO_PUBLIC_PRIVACY_POLICY_URL and EXPO_PUBLIC_CONTACT_URL
    stay settings of the environment and are not committed. Section 7 describes GitHub as the host
    of the web pages.
-9. "In short" and sections 3.1 to 3.3, 3.8 to 3.10, 4, 5, 6, 7, 9 and 11 also follow the code of
-   21 November 2026: a move counts at once until a courier's first letter
-   (profiles.has_corresponded, migration 20261121120003_moves_before_the_first_letter.sql);
-   at most 20 new friend requests an hour, counted in private.friend_request_counts
-   (20261114120001_friend_requests.sql); a suspended account is stopped at once and cannot delete
-   itself (20261114120000_suspended_accounts.sql), and the app answers its sign-in as a wrong
-   password (signIn in src/features/auth/auth-context.tsx); every email carries a code and no link
-   (supabase/templates; otp_length and otp_expiry in supabase/config.toml); confirming an address
-   deletes the password the account had (20261121160000_confirmation_clears_password.sql); the note
-   of what a code is for, kept beside the session (src/features/auth/unfinished.ts); signing out
-   waits at most 5 seconds for the server (SERVER_SIGN_OUT_WAIT_MS in
-   src/features/auth/auth-context.tsx); saving a city puts the condition it is saved on into the
-   address of the request, which ends up in the server logs: the city the bats leave from, or that
-   no letter has gone yet (updateCity in src/features/profile/use-profile.ts); an unconfirmed
-   sign-up is deleted 7 days after the last code sent to it (20261121180000_tidy_up_ages.sql). If
-   any of that changes, update those sections.
+9. "In short" and sections 3.1 to 3.3, 3.8 to 3.10, 4, 5, 6, 7, 9 and 11 also follow the code of 21
+   November 2026: a move counts at once until a courier's first letter (profiles.has_corresponded,
+   migration 20261121120003_moves_before_the_first_letter.sql); at most 20 new friend requests an
+   hour, counted in private.friend_request_counts (20261114120001_friend_requests.sql); a suspended
+   account is stopped at once and cannot delete itself (20261114120000_suspended_accounts.sql), and
+   the app answers its sign-in as a wrong password (signIn in src/features/auth/auth-context.tsx);
+   every email from the app's templates carries a code and no link (supabase/templates; otp_length
+   and otp_expiry in supabase/config.toml), on the hosted project only once it has custom SMTP
+   (section 3.10); confirming an address deletes the password the account had
+   (20261121160000_confirmation_clears_password.sql); the note of what a code is for, kept beside
+   the session (src/features/auth/unfinished.ts); signing out waits at most 5 seconds for the server
+   (SERVER_SIGN_OUT_WAIT_MS in src/features/auth/auth-context.tsx); saving a city puts the condition
+   it is saved on into the address of the request, which ends up in the server logs: the city the
+   bats leave from, with a time, or that no letter has gone yet (updateCity in
+   src/features/profile/use-profile.ts); an unconfirmed sign-up is deleted 7 days after the last
+   code sent to it (20261121180000_tidy_up_ages.sql). If any of that changes, update those sections.
 -->
 
 # Privacy policy for Night Courier
@@ -81,8 +83,9 @@ German version prevails.
   can read), your username and display name, your city, your friendships, your letters, whom you
   block and what you report. On top of that comes technical data, such as your IP address, from
   signing in and in logs.
-- The database is kept by Supabase, a US service, on servers in Zurich, Switzerland (sections 7 and
-  8). This policy and the support page are hosted by GitHub, also a US service.
+- The database is kept by Supabase, a service with companies in Singapore and the USA, on servers in
+  Zurich, Switzerland (sections 7 and 8). This policy and the support page are hosted by GitHub, a
+  US service.
 - Letters are not end-to-end encrypted. Technically, Supabase and I could read them. I read letters
   only when they are reported to me, or when I cannot fix a technical fault any other way.
 - You can delete your account in the app at any time, unless I have suspended it (section 3.8).
@@ -151,15 +154,16 @@ The rules for using the app are in the house rules, in the app ("Your profile" �
 
 When you sign up, you enter your email address, a password, a username and a display name.
 
-- **Email address.** You sign in with it, and that is where the email with a code goes if you
-  forget your password (section 3.10). I also use it to write to you when I need to – for example
-  a warning after a report, a message when you have reported a threat (section 3.7), or notice of
-  an important change to this policy (section 15). Other users never see your email address.
+- **Email address.** You sign in with it, and it is how you get a code if you forget your password
+  (section 3.10). I also use it to write to you when I need to – for example a warning after a
+  report, a message when you have reported a threat (section 3.7), or notice of an important change
+  to this policy (section 15). Other users never see your email address.
 - **Password.** Only a so-called hash (bcrypt) is stored. Nobody can work your password out from it,
   not even me. The app itself never stores your password.
 - **Account details.** Your account has a random user ID and some times: when the account was
   created, when you last signed in, when your email address counts as confirmed and when an email
-  with a code was last sent to it – and, if it comes to that, a ban (section 3.8).
+  about your account was last sent to it (section 3.10) – and, if it comes to that, a ban (section
+  3.8).
 - **A copy of your names from sign-up.** Supabase also keeps the username and display name you enter
   at sign-up in your account record. Your profile is made from it; after that the copy is not
   needed. A daily job deletes it, at the latest one day after sign-up. Until then it is also in the
@@ -295,9 +299,9 @@ letter between the two of you goes with the other account, and they should be ab
 first. If you blocked the person when you reported them – which happens unless you switch it off –
 their letters are hidden from you (section 3.6). To make copies, unblock them first: "Your profile"
 → "Blocked couriers" → "Unblock". You can block them again afterwards, from one of their letters.
-With threats or possible crimes, I may pass a report on to the police, together with the
-reported account's sign-in data as far as it is still stored by then: its sessions and its entries
-in the sign-in log, each with an IP address (section 3.9).
+With threats or possible crimes, I may pass a report on to the police, together with the reported
+account's sign-in data as far as it is still stored by then: its sessions, with an IP address, and
+its entries in the sign-in log, with one where recorded (section 3.9).
 
 **How long:** a report is deleted automatically 180 days after it was made – whether it has been
 dealt with or not. If either person deletes their account before then, the report still stays until
@@ -331,11 +335,11 @@ A suspended account stops working at once: it can no longer write to anyone, cha
 city, read its letters or see its friends, and it cannot be deleted in the app. The app says that
 the account has been suspended, and offers to sign out or to contact me; if it is your account and
 you want it deleted, write to me. Signing in to it is answered as if the password were wrong, so
-that the app does not tell anyone who merely knows the email address what has become of the
-account: that takes the code from "I forgot my password", which reaches no one but the owner of the
-mailbox, and the app then says that the account is suspended. Letters it sent that are still in
-the air land as usual, and its friends can still send it letters: refusing their letters would tell
-them of the suspension.
+that the app does not tell anyone who merely knows the email address what has become of the account:
+that takes the code for a new password (section 3.10), which goes only to the person the email
+address belongs to, and the app then says that the account is suspended. Letters it sent that are
+still in the air land as usual, and its friends can still send it letters: refusing their letters
+would tell them of the suspension.
 
 So that the same person cannot simply sign up again with the same email address, I ban the
 account's sign-in when I remove it; signing in with that address is then answered as for a
@@ -352,26 +356,27 @@ email address can be used again at once.
 
 <!-- TO CHECK: this section follows private.remove_account and the runbook (docs/GO-LIVE.md,
 "Handling a report"): remove_account sets the ban to now() + private.ban_period(), two years from
-the removal, after which "tidy-up" deletes the sign-in and its identities. For a threat, the
-runbook suspends first (the same update, a week earlier) and removes a week later; the removal
-starts the two years afresh. "Two years from the removal" holds only as long as nobody bans for
-longer by hand. Keeping the account record with its password hash is deliberate: without it the
-ban could be got round. The sessions end after 90 days unused, like any others (tidy_up). That a
-refused renewal does not count as use was seen on the local stack on 14 November 2026: a renewal
-GoTrue refuses for the ban changes neither updated_at nor refreshed_at of the session
-(gdpr-records.md V7), and the hosted project runs the same GoTrue. What the police are to have of
-them, the runbook exports in the week between the suspension and the removal.
-Other deletions set no ban: the user's own, and the operator's at someone's request, which is
-"select private.delete_account('<id>');" (gdpr-records.md 5.4) and never the dashboard's
-Authentication → Users → Delete user. A suspended account: the database refuses it at once
-(private.caller() and the trigger on profiles, migration 20261114120000_suspended_accounts.sql),
-except for reading its own profile row, the bare rows of its friendships and the list of cities
-until its access token runs out, within the hour; delete_own_account refuses it; send_message does
-not look at whether the recipient is suspended (operator decision: refusing would tell the
-friends). The app shows REFUSALS.account_suspended (src/lib/rpc-error.ts) with Sign out and
-Contact (src/features/profile/account-closed.tsx), and its sign-in answers "user_banned" as a
-wrong password (signIn in src/features/auth/auth-context.tsx); GoTrue v2.197 still sends a reset
-code to a banned account, and the code's check says it is banned. -->
+the removal, after which "tidy-up" deletes the sign-in and its identities. For a threat, the runbook
+suspends first (the same update, a week earlier) and removes a week later; the removal starts the
+two years afresh. "Two years from the removal" holds only as long as nobody bans for longer by hand.
+Keeping the account record with its password hash is deliberate: without it the ban could be got
+round. The sessions end after 90 days unused, like any others (tidy_up). That a refused renewal does
+not count as use was seen on the local stack on 14 November 2026 and on the hosted project on 26
+December 2026: a renewal GoTrue refuses for the ban changes neither updated_at nor refreshed_at of
+the session (gdpr-records.md V7). What the police are to have of them, the runbook exports in the
+week between the suspension and the removal. Other deletions set no ban: the user's own, and the
+operator's at someone's request, which is "select private.delete_account('<id>');" (gdpr-records.md
+5.4) and never the dashboard's Authentication → Users → Delete user. A suspended account: the
+database refuses it at once (private.caller() and the trigger on profiles, migration
+20261114120000_suspended_accounts.sql), except for reading its own profile row, the bare rows of its
+friendships and the list of cities until its access token runs out, within the hour;
+delete_own_account refuses it; send_message does not look at whether the recipient is suspended
+(operator decision: refusing would tell the friends). The app shows REFUSALS.account_suspended
+(src/lib/rpc-error.ts) with Sign out and Contact (src/features/profile/account-closed.tsx), and its
+sign-in answers "user_banned" as a wrong password (signIn in src/features/auth/auth-context.tsx);
+GoTrue still sends a banned account the reset email (seen on the local stack, v2.197.0), and the
+code's check says it is banned (on 26 December 2026 on the hosted project too, v2.200.0, with a code
+made by hand). -->
 
 <!-- TO CHECK (legal): a suspended person who asks for their account to be deleted - whether the
 request must be met before the removal a week later, or the letters and sign-in records kept for
@@ -408,31 +413,34 @@ system (the so-called user agent).
   after 30 days. When you delete your account, or I delete it – at your request, or in the cases
   in sections 3.10 and 10 – your entries are deleted with it at once. Only an account I remove
   for breaking the rules keeps its entries until they are 30 days old (section 3.8).
-- **Server logs.** Supabase logs requests to the server: IP address, time, the address requested
-  (which can contain your user ID and, when you change your city, the ID of the city your bats
-  currently fly from, or the information that no letter has gone to or from you yet), user agent and
-  result, for sign-ins also your email address, and database error messages. The app sends letters,
-  notes and names in the body of a request, not in its address, so they do not normally end up in
-  these logs. A database error message can contain a single value, though, such as a username that
-  is already taken at sign-up. Supabase deletes these logs automatically after a short time.
+- **Server logs.** Supabase logs the requests to the server: time, IP address, the rough area (town,
+  region, country) and network operator worked out from it, technical details of the connection, the
+  user agent, your user ID and the ID of your session, the address called (when you change your
+  city, it contains the number of the city your bats set off from at the moment, or that no letter
+  has gone to you or from you yet) and the result; when you sign up, sign in or are sent an email
+  about your account, also your email address. Error messages of the database come on top; if you
+  choose a username at sign-up that is taken, it stands there. The area is only rough and is not the
+  city you chose in the app; the app does not use it. Letters, notes, display names and passwords
+  are not in the logs. Supabase deletes them automatically after one day.
 
 <!-- TO CHECK:
 - Sessions: checked on the local Supabase stack on 4 November 2026. Each sign-in adds a row to
   auth.sessions (with IP address and user agent) and to auth.refresh_tokens; the app's sign-out
-  (scope "global") deletes both, for every device. The hosted project runs the same GoTrue; nothing
-  left to do. The app waits at most 5 seconds for that answer (SERVER_SIGN_OUT_WAIT_MS in
-  src/features/auth/auth-context.tsx) and then signs the device out regardless; a request already
-  sent may still reach the server, and for a session whose token had run out the app tells the
-  server once more when the client is done (tellServerAfterAll), which reaches it only if the
-  network is back by then. A session the server has still not heard the end of - that try, or for
-  a fresh token the client's own logout, got no answer - the app tells it of by itself (scope
-  "local") at the next sign-in on the device, as long as the app has not been closed
-  (owedToServer): the sentence on this device's session. For that the app keeps the session in
-  memory, at most until it is closed, never stored (letGo and owedToServer in the same file;
-  section 5). "For up to an hour": an access token another device already holds stays good at the
-  database API until it expires (jwt_expiry = 3600 in supabase/config.toml), because nothing there
-  looks for the session; shown on the local stack on 17 November 2026 with a signed token that had
-  no session at all. Supabase Auth itself refuses such a token, and no renewal is possible.
+  (scope "global") deletes both, for every device. On 26 December 2026 it ended all the account's
+  sessions on the hosted project too (GoTrue v2.200.0, locally v2.197.0). The app waits at most 5
+  seconds for the answer (SERVER_SIGN_OUT_WAIT_MS in src/features/auth/auth-context.tsx) and then
+  signs the device out regardless; a request already sent may still reach the server, and for a
+  session whose token had run out the app tells the server once more when the client is done
+  (tellServerAfterAll), which reaches it only if the network is back by then. A session the server
+  has still not heard the end of - that try, or for a fresh token the client's own logout, got no
+  answer - the app tells it of by itself (scope "local") at the next sign-in on the device, as long
+  as the app has not been closed (owedToServer): the sentence on this device's session. For that the
+  app keeps the session in memory, at most until it is closed, never stored (letGo and owedToServer
+  in the same file; section 5). "For up to an hour": an access token another device already holds
+  stays good at the database API until it expires (jwt_expiry = 3600 in supabase/config.toml),
+  because nothing there looks for the session; shown on the local stack on 17 November 2026 with a
+  signed token that had no session at all. Supabase Auth itself refuses such a token, and no renewal
+  is possible.
 - Sign-in tokens: GoTrue's automatic cleanup (replaced tokens after 24 hours) only runs when
   GOTRUE_DB_CLEANUP_ENABLED is set; the default is "false", and locally it is off. If it is on for
   the hosted project, the sentence can read: "Supabase deletes replaced tokens after 24 hours."
@@ -442,19 +450,25 @@ system (the so-called user agent).
   (tidy_up returned an empty list on 26 December 2026), but the log is not written there until the
   operator switches it on in the dashboard: new projects have it off (docs/GO-LIVE.md, "Setting up
   the hosted project", step 2). If it stays off, take the paragraph on the sign-in log out here, its
-  row out of section 9 and its mentions out of 3.8 and 11, in both languages: Supabase then keeps
-  these events only in its server logs. delete_own_account finds the entries by
+  row out of section 9 and its mentions out of 3.7 (what may go to the police after a threat), 3.8
+  and 11, in both languages, and likewise off the help page (support-page.md, both halves), out of
+  google-play.md, section 6 (the answers and the deletion text), and out of app-store.md, section 3;
+  in scripts/build-store-pages.test.mjs, assert.equal(page.length, 6) then becomes 5 in both places.
+  Supabase then keeps these events only in its server logs. delete_own_account finds the entries by
   payload->>'actor_id', and so does private.delete_account, the operator's deletion at someone's
   request. Entries that name a person without that id were seen on the local stack only where the
   operator had done something to the account through the dashboard or the admin API (user_signedup,
   user_modified, user_deleted): they name the person in payload->'traits', and go with the statement
   in gdpr-records.md 5.4, step 3, or else after 30 days. ip_address is empty locally, hence "where
-  recorded".
-- Server logs: look up the retention of the chosen Supabase plan and write it in (e.g. "after one
-  day"); keep "after a short time" only if it really is a few days. Also where these logs are stored
-  (section 8). Until a period stands here and in section 9, the help page and the deletion text in
-  google-play.md say that the periods are not known yet; with the periods written in, they can
-  point here again ("The privacy policy says how long."; their notes say where). -->
+  recorded"; whether the hosted project fills it in is to be checked once the log is on.
+- Server logs: the one day is that of the free Supabase plan
+  (https://supabase.com/docs/guides/observability/logs, looked up on 26 December 2026;
+  gdpr-records.md V8). If the project changes plan, change it here, in sections 9 and 11, on the
+  help page and in google-play.md. What is in them was read off the hosted project's logs (26
+  December 2026); letter texts, notes, display names and passwords were searched for there and not
+  found. The "technical details of the connection" are a TLS fingerprint, a score for whether the
+  request is automated, the referer and the client's name; the database log also has the text of a
+  statement that failed. Where the logs are kept: sections 7 and 8. -->
 
 **Legal basis:** Art. 6(1)(b) GDPR as far as your sign-in is concerned. Otherwise Art. 6(1)(f) GDPR:
 my legitimate interest is running the app safely and reliably, spotting attacks and abuse, and
@@ -462,11 +476,17 @@ finding faults.
 
 ### 3.10 Emails from Night Courier
 
-The only emails Night Courier sends you automatically are about your account: a code to set a new
-password when you ask for one, and – once it is switched on – a code to confirm your email address
-at sign-up. You type the code into the app. It has 8 digits, works once and for a day, and only the
-newest one counts. The emails contain no link. No newsletters, no ads. When I write to you myself
-(section 3.1), the email comes from my mailbox (section 3.11).
+At the moment Night Courier cannot send you codes by email, because sending email is not set up yet.
+If you forget your password, write to me from the email address of your account; I will then give
+you a code to type into the app with your new password. If an email does come after "I forgot my
+password", it is Supabase's and contains a link instead of a code. Do not open it: the app cannot
+use it.
+
+Once sending is set up, the only emails Night Courier sends you automatically are about your
+account: a code to set a new password when you ask for one, and – once that is switched on – a code
+to confirm your email address at sign-up. These emails contain no link. You type the code into the
+app. It has 8 digits, works once and for a day, and only the newest one counts. No newsletters, no
+ads. When I write to you myself (section 3.1), the email comes from my mailbox (section 3.11).
 
 At the moment, an email address is not yet confirmed at sign-up. If someone has used your email
 address for an account without your knowledge, write to me, and I will delete that account. Once
@@ -483,33 +503,44 @@ You then set a password with "I forgot my password", and the account keeps the u
 name it had: if they are not the ones you chose, delete the account in your profile and sign up
 again, as the app tells you.
 
-<!-- TO CHECK: email confirmation is off today (supabase/config.toml, enable_confirmations = false),
-because until custom SMTP is set up Supabase's own mailer reaches only the operator
-(docs/GO-LIVE.md, "Before a second person can sign up"). Once custom SMTP and email confirmation
-are on, replace "At the moment, an email address is not yet confirmed at sign-up." with "When you
-sign up, I send you a code to confirm your email address.", drop "– once it is switched on –"
-above, and in the paragraph's later sentences replace "Once confirmation is switched on, a daily
-job deletes" with "A daily job deletes". Until then, keep the current sentences. The 7 days are
-private.unconfirmed_sign_up_lifetime() (tidy_up), counted from auth.users.confirmation_sent_at,
-which GoTrue sets with every code it sends to confirm an address - at sign-up, at "Send the code
-again" and at a second sign-up - or from the sign-up where no code was sent
-(20261121180000_tidy_up_ages.sql). An account the operator makes by hand without confirming its
-address goes after the same week, also while confirmation is off; it cannot sign in. An account
-the auth server makes for a sign-in code (/auth/v1/otp, never used by the app) is treated as a
-sign-up (the operator's decision). The code's 8 digits and its day are otp_length
-and otp_expiry = 86400 in supabase/config.toml, and the templates in supabase/templates say the
-same. The hosted project took the day (26 December 2026). The templates it takes only once it has
-custom SMTP; until then its emails carry a link and reach only the operator, and nobody else gets
-any (docs/GO-LIVE.md, "Before a second person can sign up", step 2). If the day ever changes, change
-it in every place docs/GO-LIVE.md ("Setting up the hosted project", step 2) lists, this section in
-both languages among them. Once confirmation is on, also drop "While email addresses are not yet
-confirmed at sign-up (section 3.10), trying to sign up with it says so; after that," in section 4
-and keep "the answers of the sign-in server can give it away" (docs/GO-LIVE.md, "Known gaps already
-logged"). The auth server can also send notices of its own, of a changed password or address among
-others ([auth.email.notification]); supabase/config.toml turns none of them on, and the hosted
-project had them all off on 26 December 2026. If one is ever turned on, name it here and give it a
-template of the app's without a link, as GO-LIVE says, or turn it off. What makes such an account
-yours: finishSignUp and verifyResetCode in src/features/auth/auth-context.tsx, and the migration
+<!-- TO CHECK: the first two paragraphs hold until the app's templates are on the hosted project,
+which takes them only with custom SMTP. Until then it sends Supabase's own emails, two an hour, with
+a link and no code, by Supabase's documentation only to members of the Supabase organization. Do not
+count on that: on 26 December 2026 the project also reported one to another address as sent; whether
+it arrived was not seen. The operator makes the code by hand (docs/GO-LIVE.md, "A forgotten
+password, while there is no email"). Why nobody should open such a link stands there under "Known
+gaps already logged".
+
+What is to change, and when (the steps are those of docs/GO-LIVE.md, "Before a second person can
+sign up: custom SMTP"):
+- Once the app's templates are on the project (step 3), even while confirmation is still off: strike
+  the first paragraph, and let the second begin again as it did before 26 December 2026: "The only
+  emails Night Courier sends you automatically are about your account: a code …"; the rest stays as
+  it is. Take the sentences on it off the help page too (note 5 in support-page.md), and name the
+  email delivery service (note in section 7).
+- Once confirmation is on (step 4; enable_confirmations in supabase/config.toml, false today): drop
+  "– once that is switched on –" above; replace "At the moment, an email address is not yet
+  confirmed at sign-up." with "When you sign up, I send you a code to confirm your email address.";
+  replace "Once confirmation is switched on, a daily job deletes" with "A daily job deletes". In
+  section 4, replace the sentence "While email addresses … give it away." with "The answers of the
+  sign-in server can give it away." (docs/GO-LIVE.md, "Known gaps already logged"). In section 9,
+  row "A sign-up whose email address is never confirmed", drop ", once confirmation is switched on".
+
+The 7 days are private.unconfirmed_sign_up_lifetime() (tidy_up), counted from
+auth.users.confirmation_sent_at, which GoTrue sets with every code it sends to confirm an address -
+at sign-up, at "Send the code again" and at a second sign-up - or from the sign-up where no code was
+sent (20261121180000_tidy_up_ages.sql). An account the operator makes by hand without confirming its
+address goes after the same week, also while confirmation is off; it cannot sign in. An account the
+auth server makes for a sign-in code (/auth/v1/otp, never used by the app) is treated as a sign-up
+(the operator's decision). The code's 8 digits and its day are otp_length and otp_expiry = 86400 in
+supabase/config.toml, and the templates in supabase/templates say the same; the hosted project took
+both values (26 December 2026). If the day ever changes, change it in every place docs/GO-LIVE.md
+("Setting up the hosted project", step 2) lists, this section in both languages among them. The auth
+server can also send notices of its own, of a changed password or address among others
+([auth.email.notification]); supabase/config.toml turns none of them on, and the hosted project had
+them all off on 26 December 2026. If one is ever turned on, name it here and give it a template of
+the app's without a link, as GO-LIVE says, or turn it off. What makes such an account yours:
+finishSignUp and verifyResetCode in src/features/auth/auth-context.tsx, and the migration
 20261121160000_confirmation_clears_password.sql. After a lost answer the account stays as the
 earlier sign-up set it up (the operator's decision): CodeUnanswered and NAMES_NOT_CHOSEN in
 auth-context.tsx, MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx, and confirmedJustBefore
@@ -572,7 +603,8 @@ legitimate interest in finding and fixing crashes.
 - **Your age.** At sign-up you only confirm that you are at least 13 and, if you are under 16, that
   a parent or guardian has said yes. This is not stored.
 - **Your device's location, the address book on your phone, photos, camera or microphone.** The app
-  does not ask for access to any of them. (The city you choose from a list is described in section
+  does not ask for access to any of them. The server logs do hold the rough area worked out from
+  your IP address, though (section 3.9). (The city you choose from a list is described in section
   3.2, and your friends, requests and blocks in the app in sections 3.3 and 3.6. In the privacy
   labels Apple and Google show in their stores, these appear under "Location" and "Contacts".)
 - **Device or advertising IDs, push tokens, cookies.** The app has none.
@@ -619,12 +651,12 @@ received one from you, has exchanged letters with you, or has blocked you; the a
   may stay in the keychain after the app is deleted – sign out first if you want to be sure.
 - **On Android** it is encrypted with the Android Keystore. It is excluded from backups and from
   transfer to a new device.
-- While you are using a code from an email (section 3.10), the app also keeps a note beside the
-  session of what the code is for: your email address and, when you are signing up, the username
-  and display name you typed – never your password. If the app is closed after the code has signed
-  you in but before that is done, it carries on the next time it opens. The note is kept where the
-  session is, and deleted once your account is set up or your password saved, when you sign out or
-  sign in with your password, and when the app opens without a sign-in for that address.
+- While you are using a code (section 3.10), the app also keeps a note beside the session of what
+  the code is for: your email address and, when you are signing up, the username and display name
+  you typed – never your password. If the app is closed after the code has signed you in but before
+  that is done, it carries on the next time it opens. The note is kept where the session is, and
+  deleted once your account is set up or your password saved, when you sign out or sign in with your
+  password, and when the app opens without a sign-in for that address.
 - When you sign out, the app deletes the session and that note from your device, even if the
   server cannot be reached at that moment. After you delete your account, it does so as soon as it
   knows that the deletion went through. Until you close the app, it may still keep the session in
@@ -675,14 +707,19 @@ if need be. -->
 
 I do not sell data and do not pass it on for advertising. The only recipients are:
 
-- **Supabase Inc. (USA).** Supabase runs the database, sign-in, server and logs for me, as a
-  processor under Art. 9 FADP and Art. 28 GDPR, on the basis of a data processing agreement. My
-  project runs in Supabase's Zurich region (Switzerland), on servers of Amazon Web Services.
-  Supabase uses further sub-processors and publishes a list of them on supabase.com. Privacy
-  policy: https://supabase.com/privacy
-- **Email delivery.** The emails about your account (section 3.10) are sent by Supabase or by an
-  email delivery service acting as my processor. It receives your email address and the code in the
-  email, and keeps a log of what it sent.
+- **Supabase Pte. Ltd. (Singapore).** Supabase runs the database, sign-in, server and logs for me,
+  as a processor under Art. 9 FADP and Art. 28 GDPR, on the basis of a data processing agreement.
+  Supabase, Inc. (USA) helps with operation and support. My project runs in Supabase's Zurich region
+  (Switzerland), on servers of Amazon Web Services. Every request from the app goes first through
+  the network of Cloudflare, Inc. (USA), which passes it on to the server. By Supabase's own
+  account, the server logs (section 3.9) are kept in data centres in the EU. Supabase uses further
+  sub-processors and publishes a list of them:
+  https://supabase.com/legal/customer-resources/subprocessor-list. Privacy policy:
+  https://supabase.com/privacy
+- **Email delivery.** If an email about your account comes at the moment, Supabase itself sends it
+  (section 3.10). Once sending is set up, an email delivery service takes that over as my processor;
+  which one will then be named here. It receives your email address and the code in the email, and
+  keeps a log of what it sent.
 - **Microsoft.** Microsoft runs my mailbox (Outlook.com), and so receives what you write to me and
   what I write to you – under its own privacy statement:
   https://privacy.microsoft.com/en-us/privacystatement
@@ -703,19 +740,21 @@ Receiving no data about you: Expo, a service I use to build the app, and GeoName
 cities comes from – the list is in Night Courier's database, and GeoNames is never asked.
 
 <!-- TO CHECK:
-- Supabase DPA: "on the basis of a data processing agreement" above is true. The DPA is part of
+- Supabase: who the contract is with, what Supabase, Inc. does, where the logs are kept and the list
+  of sub-processors (version of 12 October 2026) are known only from search excerpts of 26 December
+  2026; the pages themselves could not be opened. That every request goes through Cloudflare shows
+  in the headers of the hosted project's answers. Read the contract and the list and keep them as
+  PDFs (gdpr-records.md 5.1). That there is a data processing agreement is true: the DPA is part of
   Supabase's Terms of Service and applies without a signature, demonstrably since 25 November 2026
-  (gdpr-records.md 5.1); a build with LAUNCH_STATE=live asks for that date as DPA_SINCE
-  (docs/GO-LIVE.md, "Where the web pages live"). Whether it has the standard contractual clauses:
-  section 8.
-- Supabase: open the list of sub-processors (probably https://supabase.com/legal/subprocessors) and
-  link it here; check whether it lists a service in front of the API (such as Cloudflare) or a
-  logging service outside Switzerland.
+  (5.1); a build with LAUNCH_STATE=live asks for that date as DPA_SINCE (docs/GO-LIVE.md, "Where the
+  web pages live"). Whether it has the standard contractual clauses: section 8.
 - Email delivery: name the chosen provider (gdpr-records.md 5.1), with where it is based and a link,
-  once sending goes through it, and not before: until then it receives nothing. Its data
-  processing agreement comes signed by the provider and needs no signature (5.1). If it is based or
-  processes in the USA, name it in section 8 too, with its safeguard, and put how long it keeps its
-  sending log into section 9.
+  once sending goes through it, and not before: until then it receives nothing. The first two
+  sentences above then read: "The emails about your account (section 3.10) are sent by … as my
+  processor." In section 4 it then stands beside Supabase, too, among those who see the email
+  address. Its data processing agreement comes signed by the provider and needs no signature (5.1).
+  If it is based or processes in the USA, name it in section 8 too, with its safeguard, and put how
+  long it keeps its sending log into section 9.
 - Microsoft: whether Microsoft's consumer privacy statement is the right one for a personal
   Outlook.com mailbox.
 - GitHub Pages: how long GitHub keeps visitors' IP addresses (if it states a fixed period, write it
@@ -734,35 +773,47 @@ cities comes from – the list is in Night Courier's database, and GeoNames is n
   level of data protection: Decision 2000/518/EC, which remains in force under Art. 45(9) GDPR. In
   its review of January 2024, the Commission found that Switzerland's level of protection is still
   adequate.
-- **USA.** Supabase Inc. is a US company. Where Supabase staff or systems access data from the USA,
-  for maintenance or support for example, or a Supabase sub-processor processes data there, data
-  goes to the USA. The same goes for Microsoft (my mailbox, section 3.11) and GitHub (the web pages,
-  section 7), both US companies. Under the FADP this is safeguarded as follows: for companies
-  certified under the Swiss-US Data Privacy Framework, the Federal Council has recognised an
-  adequate level of data protection, in effect since 15 September 2024 (Art. 16(1) FADP). For
-  Supabase, the standard contractual clauses in the data processing agreement apply otherwise (Art.
-  16(2) FADP). For people in the EU and the EEA, these standard contractual clauses of the European
-  Commission cover Supabase's access from the USA (Art. 46(2)(c) GDPR); for Microsoft and GitHub, as
-  far as they are certified under the EU-US Data Privacy Framework, the European Commission's
-  adequacy decision of 10 July 2023 applies (Implementing Decision (EU) 2023/1795, Art. 45 GDPR).
-  You can ask me for a copy of the standard contractual clauses.
+- **EU.** By Supabase's own account, the server logs (section 3.9) are kept in data centres in the
+  EU. For the countries of the EU, the Federal Council has recognised an adequate level of data
+  protection (Art. 16(1) FADP).
+- **Singapore and the USA (Supabase).** The company my contract is with, Supabase Pte. Ltd., is
+  based in Singapore; Supabase, Inc. and Cloudflare, Inc. (section 7) are US companies. Where staff
+  or systems of these companies access data from there, for maintenance or support for example, or a
+  Supabase sub-processor processes data there, data goes to these countries. This is safeguarded by
+  the European Commission's standard contractual clauses, fixed contract terms that protect data
+  going abroad. They are part of the data processing agreement with Supabase, with an addendum for
+  Switzerland (Art. 16(2) FADP; for people in the EU and the EEA, Art. 46(2)(c) GDPR). You can ask
+  me for a copy of the clauses.
+- **USA (Microsoft and GitHub).** Data also goes to Microsoft (my mailbox, section 3.11) and GitHub
+  (the web pages, section 7); both are US companies. For companies certified under the Swiss-US Data
+  Privacy Framework, the Federal Council has recognised an adequate level of data protection, in
+  effect since 15 September 2024 (Art. 16(1) FADP). For people in the EU and the EEA, as far as the
+  two are certified under the EU-US Data Privacy Framework, the European Commission's adequacy
+  decision of 10 July 2023 applies (Implementing Decision (EU) 2023/1795, Art. 45 GDPR).
 - **Apple, Google, Microsoft and GitHub** may also process data in the USA and other countries. How
   they safeguard it is set out in their own privacy policies.
 
 <!-- TO CHECK:
-- The Supabase DPA applies without a signature, demonstrably since 25 November 2026
-  (gdpr-records.md 5.1). Whether it has the standard contractual clauses, and which modules: check
-  in the copy kept (5.1); the sentence on the USA, and the offer of a copy of the clauses, rest on
-  it. Check whether the DPA has the adjustments for Switzerland with which the FDPIC
-  recognised the EU standard contractual clauses (Art. 16(2)(d) FADP).
-- For Supabase Inc., Microsoft, GitHub, Inc., Apple and Google, look up on dataprivacyframework.gov
-  whether they are certified under the Swiss-US Data Privacy Framework (and, for the EU, the EU-US
-  Data Privacy Framework), and write the result in here: certified, or which contractual safeguard
-  applies instead. For Microsoft (personal Outlook.com mailbox) and GitHub (free account) there is
-  no contract I signed myself; if they are not certified, clarify with legal advice whether an
-  exception under Art. 17 FADP applies or another service is needed.
-- If a Supabase sub-processor (for logs, say, or in front of the API) processes data in a country
-  other than Switzerland and the USA, name it here, with its safeguard.
+- Supabase: that the DPA has the EU standard contractual clauses (Module Two) and an addendum for
+  Switzerland (Schedule 2, with the FDPIC as the authority), and that the logs are kept in the EU,
+  is known only from search excerpts of 26 December 2026. Check in the copy kept (gdpr-records.md
+  5.1), also whether the addendum has the adjustments with which the FDPIC recognised the clauses
+  (Art. 16(2)(d) FADP), and whether they cover sub-processors such as Cloudflare: the paragraph on
+  Singapore and the USA, and the offer of a copy, rest on it. Supabase's own impact assessment for
+  these transfers: https://supabase.com/downloads/docs/Supabase+TIA+250314.pdf
+- EU: the countries recognised are listed in Annex 1 of the Data Protection Ordinance (DPO). That
+  all countries of the EU are among them is known from a search excerpt of an FDPIC document (26
+  December 2026); look at the list itself. Which country of the EU the logs are kept in is not
+  known.
+- For Microsoft, GitHub, Inc., Apple, Google and Cloudflare, Inc., look up on
+  dataprivacyframework.gov whether they are certified under the Swiss-US Data Privacy Framework
+  (and, for the EU, the EU-US Data Privacy Framework), and write the result in here: certified, or
+  which contractual safeguard applies instead. For Microsoft (personal Outlook.com mailbox) and
+  GitHub (free account) there is no contract I signed myself; if they are not certified, clarify
+  with legal advice whether an exception under Art. 17 FADP applies or another service is needed.
+- If a Supabase sub-processor (list in section 7) processes data in yet another country, name it
+  here, with its safeguard. Cloudflare has data centres in many countries; which ones the requests
+  go through is to be checked.
 - If I pass a report to police outside Switzerland (section 3.7), that is a disclosure abroad: name
   the country here, with its basis under Art. 17 FADP (gdpr-records.md, sections 2 and 6.23). -->
 
@@ -785,13 +836,19 @@ cities comes from – the list is in Night Courier's database, and GeoNames is n
 | Sign-in tokens                                   | at most as long as the session                                                                                                     |
 | Sign-in log                                      | 30 days; your entries go at once when you delete your account or I delete it at your request (section 3.9)                         |
 | A sign-up whose email address is never confirmed | 7 days after the last code sent to confirm it, once confirmation is switched on (section 3.10)                                     |
-| Server logs at Supabase                          | a short time, then deleted automatically (section 3.9)                                                                             |
-| Database backups                                 | deleted data may remain in them until the backup is overwritten automatically                                                      |
+| Server logs at Supabase                          | one day, then deleted automatically (section 3.9)                                                                                  |
+| Database backups                                 | none at present; Supabase's free plan makes none automatically                                                                     |
 | Emails to me                                     | as long as I need them for your request                                                                                            |
 | List of testers on Google Play                   | until you write to tell me you no longer want to test                                                                              |
 
-<!-- TO CHECK: backups - whether, and for how long, the chosen Supabase plan keeps backups; write the
-period into the table (or delete the row if there are none). -->
+<!-- TO CHECK: the server logs' one day and the missing backups are those of the free Supabase plan
+(looked up on 26 December 2026, gdpr-records.md V8 and V9; on backups
+https://supabase.com/kb/faqs/platform/free-plan-backups). If the project changes plan, or the
+operator makes a copy by hand, write the period in here, in section 11, on the help page and in
+google-play.md. The row on backups stays even while there are none: the app speaks of them when an
+account is deleted, and points to this policy (src/app/(app)/profile.tsx). While Supabase has the
+project paused no daily job runs, and the periods above grow by the length of the pause; what the
+operator does about it is still to be decided (docs/GO-LIVE.md, "Traps to diarise"). -->
 
 ## 10. Children and young people – and their parents
 
@@ -837,11 +894,11 @@ Under the GDPR you have these rights:
   Your username cannot be changed. For your email address, write to me.
 - **Erasure (Art. 17):** you delete your account yourself, in the app: "Your profile" → "Delete my
   account". It happens at once and cannot be undone. It deletes your account, your profile, your
-  bats, friendships and blocks, every letter you sent or received – on the other people's side
-  too – and your entries in the sign-in log. What remains afterwards: reports (up to 180 days,
-  section 3.7), server logs and backups until they are deleted automatically, emails between you
-  and me, and what Apple or Google hold about your test version (section 3.12). A suspended
-  account cannot be deleted in the app; then write to me (section 3.8).
+  bats, friendships and blocks, every letter you sent or received – on the other people's side too –
+  and your entries in the sign-in log. What remains afterwards: reports (up to 180 days, section
+  3.7), server logs (one day, section 3.9), emails between you and me, and what Apple or Google hold
+  about your test version (section 3.12). A suspended account cannot be deleted in the app; then
+  write to me (section 3.8).
 - **Restriction (Art. 18):** you can ask me to only store some data for now and not use it otherwise
   – while it is being settled whether it is correct, for example.
 - **Data portability (Art. 20):** you can get the data you gave me in a common, machine-readable

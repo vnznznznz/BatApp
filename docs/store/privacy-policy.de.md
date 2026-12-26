@@ -4,8 +4,10 @@ Hinweise für den Betreiber - vor dem Veröffentlichen entfernen, wie alle Komme
 1. Platzhalter ersetzen: {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{CONTACT_EMAIL}},
    {{EFFECTIVE_DATE}}, {{PRIVACY_POLICY_URL}}, {{SUPPORT_URL}}. Die ausgefüllte Fassung gehört
    NICHT in dieses öffentliche Repository, sondern nur in das Repository der Webseiten (Hinweis 8).
-2. Jeder Kommentar "PRÜFEN" markiert eine Angabe, die vor dem Veröffentlichen gegen den gehosteten
-   Supabase-Tarif, die gewählten Dienste oder eine Entscheidung des Betreibers geprüft werden muss.
+2. Jeder Kommentar "PRÜFEN" markiert, was noch an Supabases Unterlagen, am gehosteten Projekt, an
+   den gewählten Diensten oder rechtlich zu prüfen ist, oder was der Betreiber noch entscheiden
+   muss. Was davon erledigt sein muss, bevor die Seiten live gebaut werden, steht als Liste in
+   docs/GO-LIVE.md, "Where the web pages live"; andere dürfen dann noch offen sein.
 3. Die englische Fassung (privacy-policy.en.md) bei jeder Änderung mitziehen.
 4. Diese Fassung beschreibt den Code einschließlich der Migration
    supabase/migrations/20261104120000_privacy_housekeeping.sql: täglicher Aufräum-Auftrag
@@ -54,16 +56,17 @@ Hinweise für den Betreiber - vor dem Veröffentlichen entfernen, wie alle Komme
    (20261114120001_friend_requests.sql); ein vorläufig gesperrtes Konto ist sofort gestoppt und kann
    sich nicht selbst löschen (20261114120000_suspended_accounts.sql), und seine Anmeldung
    beantwortet die App wie ein falsches Passwort (signIn in src/features/auth/auth-context.tsx);
-   jede E-Mail enthält einen Code und keinen Link (supabase/templates; otp_length und otp_expiry in
-   supabase/config.toml); das Bestätigen einer Adresse löscht das Passwort, das das Konto hatte
+   jede E-Mail aus den Vorlagen der App enthält einen Code und keinen Link (supabase/templates;
+   otp_length und otp_expiry in supabase/config.toml), auf dem gehosteten Projekt erst mit eigenem
+   SMTP (Abschnitt 3.10); das Bestätigen einer Adresse löscht das Passwort, das das Konto hatte
    (20261121160000_confirmation_clears_password.sql); die Notiz, wofür ein Code ist, liegt neben der
    Sitzung (src/features/auth/unfinished.ts); das Abmelden wartet höchstens 5 Sekunden auf den
    Server (SERVER_SIGN_OUT_WAIT_MS in src/features/auth/auth-context.tsx); das Speichern einer Stadt
    schickt die Bedingung, unter der gespeichert wird, in der Adresse der Anfrage mit, die in die
-   Server-Protokolle gelangt: die Stadt, von der die Fledermäuse losfliegen, oder dass noch kein
-   Brief ging (updateCity in src/features/profile/use-profile.ts); eine unbestätigte Registrierung
-   wird 7 Tage nach dem letzten Code gelöscht, der an sie ging (20261121180000_tidy_up_ages.sql).
-   Ändert sich daran etwas, diese Abschnitte anpassen.
+   Server-Protokolle gelangt: die Stadt, von der die Fledermäuse losfliegen, mit einem Zeitpunkt,
+   oder dass noch kein Brief ging (updateCity in src/features/profile/use-profile.ts); eine
+   unbestätigte Registrierung wird 7 Tage nach dem letzten Code gelöscht, der an sie ging
+   (20261121180000_tidy_up_ages.sql). Ändert sich daran etwas, diese Abschnitte anpassen.
 -->
 
 # Datenschutzerklärung für Night Courier
@@ -84,9 +87,9 @@ Diese Datenschutzerklärung gibt es auch auf Englisch. Verbindlich ist diese deu
   so, dass es niemand lesen kann), deinen Benutzernamen und Anzeigenamen, deine Stadt, deine
   Freundschaften, deine Briefe, wen du blockierst und was du meldest. Dazu kommen technische Daten
   wie deine IP-Adresse, die bei der Anmeldung und in Protokollen anfallen.
-- Die Datenbank liegt bei Supabase, einem Dienst aus den USA, auf Servern in Zürich in der Schweiz
-  (Abschnitte 7 und 8). Diese Erklärung und die Kontaktseite liegen bei GitHub, ebenfalls einem
-  Dienst aus den USA.
+- Die Datenbank liegt bei Supabase, einem Dienst mit Firmen in Singapur und den USA, auf Servern in
+  Zürich in der Schweiz (Abschnitte 7 und 8). Diese Erklärung und die Kontaktseite liegen bei
+  GitHub, einem Dienst aus den USA.
 - Briefe sind nicht Ende-zu-Ende-verschlüsselt. Technisch könnten ich und Supabase sie lesen. Ich
   lese Briefe nur, wenn sie mir gemeldet werden oder ich anders einen technischen Fehler nicht
   beheben kann.
@@ -160,17 +163,17 @@ selbst ist auf Englisch; deshalb nenne ich Knöpfe hier mit ihrem englischen Nam
 Wenn du dich registrierst, gibst du deine E-Mail-Adresse, ein Passwort, einen Benutzernamen und
 einen Anzeigenamen ein.
 
-- **E-Mail-Adresse.** Damit meldest du dich an, und dorthin geht die E-Mail mit einem Code, wenn du
-  dein Passwort vergessen hast (Abschnitt 3.10). Ich nutze sie auch, um dir zu schreiben, wenn es
-  nötig ist – zum Beispiel eine Verwarnung nach einer Meldung, eine Nachricht, wenn du eine Drohung
+- **E-Mail-Adresse.** Damit meldest du dich an, und über sie bekommst du einen Code, wenn du dein
+  Passwort vergessen hast (Abschnitt 3.10). Ich nutze sie auch, um dir zu schreiben, wenn es nötig
+  ist – zum Beispiel eine Verwarnung nach einer Meldung, eine Nachricht, wenn du eine Drohung
   gemeldet hast (Abschnitt 3.7), oder einen Hinweis auf eine wichtige Änderung dieser Erklärung
   (Abschnitt 15). Andere Nutzer sehen deine E-Mail-Adresse nie.
 - **Passwort.** Gespeichert wird nur ein sogenannter Hashwert (bcrypt). Daraus kann niemand dein
   Passwort zurückrechnen, auch ich nicht. Die App selbst speichert dein Passwort nicht.
 - **Kontodaten.** Zu deinem Konto gehören eine zufällige Nutzer-ID und einige Zeitpunkte: wann das
   Konto angelegt wurde, wann du dich zuletzt angemeldet hast, wann deine E-Mail-Adresse als
-  bestätigt gilt und wann zuletzt eine E-Mail mit einem Code an sie verschickt wurde – und
-  gegebenenfalls eine Sperre (Abschnitt 3.8).
+  bestätigt gilt und wann zuletzt eine E-Mail zu deinem Konto an sie verschickt wurde (Abschnitt
+  3.10) – und gegebenenfalls eine Sperre (Abschnitt 3.8).
 - **Eine Kopie deiner Namen von der Registrierung.** Den Benutzernamen und den Anzeigenamen, die du
   bei der Registrierung eingibst, legt Supabase zusätzlich in deinem Kontodatensatz ab. Daraus
   entsteht dein Profil; danach wird die Kopie nicht mehr gebraucht. Ein täglicher Auftrag löscht
@@ -321,11 +324,11 @@ entferne es aber erst eine Woche später. Vorher schreibe ich der Person, die ge
 E-Mail-Adresse ihres Kontos: Mit dem anderen Konto verschwinden alle Briefe zwischen euch, und sie
 soll vorher Kopien machen können. Hast du die Person beim Melden blockiert – das passiert, wenn du
 es nicht ausschaltest –, sind ihre Briefe für dich ausgeblendet (Abschnitt 3.6). Um Kopien zu
-machen, hebst du die Blockierung zuerst auf: „Your profile“ → „Blocked couriers“ → „Unblock“.
-Danach kannst du die Person wieder blockieren, über einen ihrer Briefe. Bei Drohungen oder
-möglichen Straftaten kann ich eine Meldung an die Polizei weitergeben, zusammen mit den
-Anmeldedaten des gemeldeten Kontos, soweit sie dann noch gespeichert sind: seinen Sitzungen und
-seinen Einträgen im Anmeldeprotokoll, jeweils mit IP-Adresse (Abschnitt 3.9).
+machen, hebst du die Blockierung zuerst auf: „Your profile“ → „Blocked couriers“ → „Unblock“. Danach
+kannst du die Person wieder blockieren, über einen ihrer Briefe. Bei Drohungen oder möglichen
+Straftaten kann ich eine Meldung an die Polizei weitergeben, zusammen mit den Anmeldedaten des
+gemeldeten Kontos, soweit sie dann noch gespeichert sind: seinen Sitzungen mit IP-Adresse und seinen
+Einträgen im Anmeldeprotokoll, gegebenenfalls mit IP-Adresse (Abschnitt 3.9).
 
 **Wie lange:** Eine Meldung wird 180 Tage, nachdem sie gemacht wurde, automatisch gelöscht – egal,
 ob sie erledigt ist oder nicht. Löscht eine der beiden Personen vorher ihr Konto, bleibt die Meldung
@@ -365,11 +368,11 @@ seinen Namen und seine Stadt nicht mehr ändern, keine Briefe lesen und keine Fr
 lässt sich nicht in der App löschen. Die App sagt, dass das Konto gesperrt ist, und bietet an, sich
 abzumelden oder mir zu schreiben; ist es dein Konto und willst du es löschen lassen, schreib mir.
 Eine Anmeldung bei ihm wird beantwortet, als wäre das Passwort falsch: So verrät die App niemandem,
-der nur die E-Mail-Adresse kennt, was aus dem Konto geworden ist. Dazu braucht es den Code aus
-„I forgot my password“, den nur bekommt, wer das Postfach hat; dann sagt die App, dass das Konto
-gesperrt ist. Briefe, die es geschickt hat und die noch unterwegs sind, landen wie sonst, und seine
-Freunde können ihm weiter Briefe schicken: Würden ihre Briefe abgewiesen, erführen sie von der
-Sperre.
+der nur die E-Mail-Adresse kennt, was aus dem Konto geworden ist. Dazu braucht es den Code für ein
+neues Passwort (Abschnitt 3.10), den nur bekommt, wem die E-Mail-Adresse gehört; dann sagt die App,
+dass das Konto gesperrt ist. Briefe, die es geschickt hat und die noch unterwegs sind, landen wie
+sonst, und seine Freunde können ihm weiter Briefe schicken: Würden ihre Briefe abgewiesen, erführen
+sie von der Sperre.
 
 Damit sich dieselbe Person nicht gleich mit derselben E-Mail-Adresse neu anmeldet, sperre ich beim
 Entfernen die Anmeldung des Kontos; eine Anmeldung mit dieser Adresse wird dann beantwortet wie bei
@@ -387,27 +390,28 @@ Fällen aus den Abschnitten 3.10 und 10 –, hinterlässt keine Sperre: Seine E-
 <!-- PRÜFEN: Dieser Abschnitt folgt private.remove_account und dem Runbook (docs/GO-LIVE.md,
 "Handling a report"): remove_account setzt die Sperre auf now() + private.ban_period(), zwei Jahre
 ab dem Entfernen; danach löscht "tidy-up" die Anmeldung samt Identitäten. Bei einer Drohung sperrt
-das Runbook zuerst vorläufig (dieselbe Anweisung, eine Woche früher) und entfernt eine Woche
-später; mit dem Entfernen beginnen die zwei Jahre neu. "Zwei Jahre ab dem Entfernen" stimmt nur,
-solange niemand von Hand länger sperrt. Dass der Kontodatensatz mit Passwort-Hash stehen bleibt,
-ist gewollt: Ohne ihn ließe sich die Sperre umgehen. Die Sitzungen enden nach 90 Tagen ohne
-Benutzung wie alle anderen (tidy_up). Dass eine abgelehnte Erneuerung nicht als Benutzung zählt,
-ist am lokalen Stack gesehen, am 14. November 2026: Eine Erneuerung, die GoTrue wegen der Sperre
-ablehnt, ändert weder updated_at noch refreshed_at der Sitzung (gdpr-records.md V7), und das
-gehostete Projekt läuft mit demselben GoTrue. Was die Polizei davon bekommen soll, exportiert das
-Runbook in der Woche zwischen vorläufiger Sperre und Entfernen. Andere Löschungen
-sperren nichts: die durch die Person selbst und die durch den Betreiber auf jemandes Bitte, also
-"select private.delete_account('<id>');" (gdpr-records.md 5.4) und nie der Knopf Authentication →
-Users → Delete user im Dashboard. Ein vorläufig gesperrtes Konto: Die Datenbank weist es sofort ab
+das Runbook zuerst vorläufig (dieselbe Anweisung, eine Woche früher) und entfernt eine Woche später;
+mit dem Entfernen beginnen die zwei Jahre neu. "Zwei Jahre ab dem Entfernen" stimmt nur, solange
+niemand von Hand länger sperrt. Dass der Kontodatensatz mit Passwort-Hash stehen bleibt, ist
+gewollt: Ohne ihn ließe sich die Sperre umgehen. Die Sitzungen enden nach 90 Tagen ohne Benutzung
+wie alle anderen (tidy_up). Dass eine abgelehnte Erneuerung nicht als Benutzung zählt, wurde am 14.
+November 2026 am lokalen Stack und am 26. Dezember 2026 am gehosteten Projekt gesehen: Eine
+Erneuerung, die GoTrue wegen der Sperre ablehnt, ändert weder updated_at noch refreshed_at der
+Sitzung (gdpr-records.md V7). Was die Polizei davon bekommen soll, exportiert das Runbook in der
+Woche zwischen vorläufiger Sperre und Entfernen. Andere Löschungen sperren nichts: die durch die
+Person selbst und die durch den Betreiber auf jemandes Bitte, also "select
+private.delete_account('<id>');" (gdpr-records.md 5.4) und nie der Knopf Authentication → Users →
+Delete user im Dashboard. Ein vorläufig gesperrtes Konto: Die Datenbank weist es sofort ab
 (private.caller() und der Trigger auf profiles, Migration 20261114120000_suspended_accounts.sql),
 außer beim Lesen der eigenen Profilzeile, der nackten Zeilen seiner Freundschaften und der
 Städteliste, bis sein Zugangs-Token abläuft, also innerhalb einer Stunde; delete_own_account weist
 es ab; send_message fragt nicht, ob der Empfänger gesperrt ist (Entscheidung des Betreibers: ein
 Abweisen verriete es den Freunden). Die App zeigt REFUSALS.account_suspended (src/lib/rpc-error.ts)
-mit Sign out und Contact (src/features/profile/account-closed.tsx) und beantwortet "user_banned"
-bei der Anmeldung wie ein falsches Passwort (signIn in src/features/auth/auth-context.tsx); GoTrue
-v2.197 schickt einem gesperrten Konto trotzdem einen Code zum Zurücksetzen, und dessen Prüfung
-sagt, dass es gesperrt ist. -->
+mit Sign out und Contact (src/features/profile/account-closed.tsx) und beantwortet "user_banned" bei
+der Anmeldung wie ein falsches Passwort (signIn in src/features/auth/auth-context.tsx); GoTrue
+schickt einem gesperrten Konto trotzdem die E-Mail zum Zurücksetzen (am lokalen Stack gesehen,
+v2.197.0), und die Prüfung des Codes sagt, dass es gesperrt ist (am 26. Dezember 2026 auch am
+gehosteten Projekt, v2.200.0, mit einem von Hand gemachten Code). -->
 
 <!-- PRÜFEN (rechtlich): Bittet jemand mit einem vorläufig gesperrten Konto darum, es zu löschen -
 ob das vor dem Entfernen eine Woche später geschehen muss, oder ob die Briefe und Anmeldedaten, die
@@ -447,35 +451,36 @@ oder Betriebssystems (den sogenannten User-Agent).
   dein Konto löschst oder ich es lösche – auf deine Bitte oder in den Fällen aus den Abschnitten
   3.10 und 10 –, werden deine Einträge sofort mitgelöscht. Nur ein Konto, das ich wegen
   Regelverstößen entferne, behält seine Einträge, bis sie 30 Tage alt sind (Abschnitt 3.8).
-- **Server-Protokolle.** Supabase protokolliert Anfragen an den Server: IP-Adresse, Zeitpunkt, die
-  aufgerufene Adresse (sie kann deine Nutzer-ID enthalten und, wenn du deine Stadt wechselst, die
-  Nummer der Stadt, von der deine Fledermäuse gerade losfliegen, oder die Angabe, dass noch kein
-  Brief an dich oder von dir ging), User-Agent und Ergebnis, bei Anmeldungen auch deine
-  E-Mail-Adresse, außerdem Fehlermeldungen der Datenbank. Briefe, Notizen und Namen schickt die App
-  im Inhalt einer Anfrage, nicht in der Adresse; in diese Protokolle gelangen sie deshalb
-  normalerweise nicht. Eine Fehlermeldung der Datenbank kann aber einen einzelnen Wert enthalten,
-  zum Beispiel einen schon vergebenen Benutzernamen bei der Registrierung. Diese Protokolle löscht
-  Supabase nach kurzer Zeit automatisch.
+- **Server-Protokolle.** Supabase protokolliert die Anfragen an den Server: Zeitpunkt, IP-Adresse,
+  die ungefähre Gegend (Ort, Region, Land) und den Netzanbieter, die sich aus ihr ergeben,
+  technische Merkmale der Verbindung, den User-Agent, deine Nutzer-ID und die Kennung deiner
+  Sitzung, die aufgerufene Adresse (wechselst du deine Stadt, enthält sie die Nummer der Stadt, von
+  der deine Fledermäuse gerade losfliegen, oder die Angabe, dass noch kein Brief an dich oder von
+  dir ging) und das Ergebnis; bei Registrierung, Anmeldung und E-Mails zu deinem Konto auch deine
+  E-Mail-Adresse. Dazu kommen Fehlermeldungen der Datenbank; wählst du bei der Registrierung einen
+  Benutzernamen, den es schon gibt, steht er darin. Die Gegend ist nur ungefähr und nicht die Stadt,
+  die du in der App gewählt hast; die App benutzt sie nicht. Briefe, Notizen, Anzeigenamen und
+  Passwörter stehen nicht in den Protokollen. Supabase löscht sie nach einem Tag automatisch.
 
 <!-- PRÜFEN:
 - Sitzungen: am 4. November 2026 auf dem lokalen Supabase-Stack geprüft. Jede Anmeldung legt eine
   Zeile in auth.sessions (mit IP-Adresse und User-Agent) und in auth.refresh_tokens an; das Abmelden
-  der App (scope "global") löscht beide für alle Geräte. Das gehostete Projekt läuft mit demselben
-  GoTrue; nichts mehr zu tun. Die App wartet höchstens 5 Sekunden auf diese Antwort
-  (SERVER_SIGN_OUT_WAIT_MS in src/features/auth/auth-context.tsx) und meldet das Gerät dann
-  trotzdem ab; eine schon gesendete Anfrage kann den Server noch erreichen, und bei einer Sitzung,
-  deren Token abgelaufen war, sagt die App es dem Server noch einmal, wenn der Client fertig ist
-  (tellServerAfterAll) - das erreicht ihn nur, wenn das Netz bis dahin zurück ist. Eine Sitzung,
-  deren Ende der Server dann noch nicht gehört hat - dieser Versuch, oder bei frischem Token die
-  Abmeldung des Clients selbst, blieb ohne Antwort -, sagt die App ihm für sich allein (scope
-  "local") bei der nächsten Anmeldung auf dem Gerät, solange sie nicht geschlossen wurde
-  (owedToServer): der Satz über die Sitzung dieses Geräts. Dafür hält die App die Sitzung im
-  Arbeitsspeicher, längstens bis sie geschlossen wird, nie gespeichert (letGo und owedToServer in
-  derselben Datei; Abschnitt 5). "Höchstens eine Stunde": Ein Zugangs-Token, den ein anderes Gerät
-  schon hält, gilt an der Datenbank-API weiter, bis er abläuft (jwt_expiry = 3600 in
-  supabase/config.toml), weil dort nichts nach der Sitzung sieht; am 17. November 2026 am lokalen
-  Stack gezeigt, mit einem signierten Token ganz ohne Sitzung. Supabase Auth selbst lehnt einen
-  solchen Token ab, und erneuern lässt er sich nicht.
+  der App (scope "global") löscht beide für alle Geräte. Am 26. Dezember 2026 beendete es auch auf
+  dem gehosteten Projekt (GoTrue v2.200.0, lokal v2.197.0) alle Sitzungen des Kontos. Die App wartet
+  höchstens 5 Sekunden auf die Antwort (SERVER_SIGN_OUT_WAIT_MS in
+  src/features/auth/auth-context.tsx) und meldet das Gerät dann trotzdem ab; eine schon gesendete
+  Anfrage kann den Server noch erreichen, und bei einer Sitzung, deren Token abgelaufen war, sagt
+  die App es dem Server noch einmal, wenn der Client fertig ist (tellServerAfterAll) - das erreicht
+  ihn nur, wenn das Netz bis dahin zurück ist. Eine Sitzung, deren Ende der Server dann noch nicht
+  gehört hat - dieser Versuch, oder bei frischem Token die Abmeldung des Clients selbst, blieb ohne
+  Antwort -, sagt die App ihm für sich allein (scope "local") bei der nächsten Anmeldung auf dem
+  Gerät, solange sie nicht geschlossen wurde (owedToServer): der Satz über die Sitzung dieses
+  Geräts. Dafür hält die App die Sitzung im Arbeitsspeicher, längstens bis sie geschlossen wird, nie
+  gespeichert (letGo und owedToServer in derselben Datei; Abschnitt 5). "Höchstens eine Stunde": Ein
+  Zugangs-Token, den ein anderes Gerät schon hält, gilt an der Datenbank-API weiter, bis er abläuft
+  (jwt_expiry = 3600 in supabase/config.toml), weil dort nichts nach der Sitzung sieht; am 17.
+  November 2026 am lokalen Stack gezeigt, mit einem signierten Token ganz ohne Sitzung. Supabase
+  Auth selbst lehnt einen solchen Token ab, und erneuern lässt er sich nicht.
 - Anmelde-Token: GoTrues automatisches Aufräumen (ersetzte Token nach 24 Stunden) ist nur aktiv,
   wenn GOTRUE_DB_CLEANUP_ENABLED gesetzt ist; der Standard ist "false", lokal ist es aus. Ist es auf
   dem gehosteten Projekt an, kann der Satz lauten: "Ersetzte Token löscht Supabase nach 24 Stunden."
@@ -485,21 +490,28 @@ oder Betriebssystems (den sogenannten User-Agent).
   Recht dazu (tidy_up ergab am 26. Dezember 2026 eine leere Liste), geschrieben wird das Protokoll
   dort aber erst, wenn der Betreiber es im Dashboard einschaltet: Neue Projekte haben es aus
   (docs/GO-LIVE.md, "Setting up the hosted project", Schritt 2). Bleibt es aus, den Absatz zum
-  Anmeldeprotokoll hier, seine Zeile in Abschnitt 9 und die Erwähnungen in 3.8 und 11 streichen, in
-  beiden Sprachen: Supabase behält diese Ereignisse dann nur in seinen Server-Protokollen.
-  delete_own_account erkennt die Einträge an payload->>'actor_id', und ebenso
-  private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die eine
-  Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das
+  Anmeldeprotokoll hier, seine Zeile in Abschnitt 9 und die Erwähnungen in 3.7 (was nach einer
+  Drohung an die Polizei gehen kann), 3.8 und 11 streichen, in beiden Sprachen, ebenso auf der
+  Hilfeseite (support-page.md, beide Hälften), in google-play.md, Abschnitt 6 (Antworten und
+  Löschtext), und in app-store.md, Abschnitt 3; in scripts/build-store-pages.test.mjs wird dann aus
+  assert.equal(page.length, 6) an beiden Stellen 5. Supabase behält diese Ereignisse dann nur in
+  seinen Server-Protokollen. delete_own_account erkennt die Einträge an payload->>'actor_id', und
+  ebenso private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die
+  eine Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das
   Dashboard oder die Admin-API etwas an dem Konto getan hatte (user_signedup, user_modified,
   user_deleted): Sie nennen die Person in payload->'traits' und gehen mit der Anweisung in
   gdpr-records.md 5.4, Schritt 3, sonst erst nach 30 Tagen. ip_address ist lokal leer, darum
-  "gegebenenfalls IP-Adresse".
-- Server-Protokolle: Aufbewahrungsdauer des gewählten Supabase-Tarifs nachsehen und eintragen
-  (z. B. "nach einem Tag"); "nach kurzer Zeit" nur stehen lassen, wenn es wirklich wenige Tage sind.
-  Ebenso, wo diese Protokolle gespeichert werden (Abschnitt 8). Solange hier und in Abschnitt 9
-  keine Frist steht, sagen die Hilfeseite und der Löschtext in google-play.md, dass die Fristen
-  noch nicht feststehen; sind sie eingetragen, können beide wieder hierher verweisen ("Wie lange,
-  steht in der Datenschutzerklärung."; ihre Hinweise sagen, wo). -->
+  "gegebenenfalls IP-Adresse"; ob das gehostete Projekt sie füllt, ist nach dem Einschalten zu
+  prüfen.
+- Server-Protokolle: Der eine Tag gilt für den kostenlosen Supabase-Tarif
+  (https://supabase.com/docs/guides/observability/logs, nachgesehen am 26. Dezember 2026;
+  gdpr-records.md V8). Wechselt das Projekt den Tarif, ihn hier, in den Abschnitten 9 und 11, auf
+  der Hilfeseite und in google-play.md ändern. Was darin steht, ist an den Protokollen des
+  gehosteten Projekts abgelesen (26. Dezember 2026); nach Brieftexten, Notizen, Anzeigenamen und
+  Passwörtern wurde darin gesucht und nichts gefunden. Die "technischen Merkmale der Verbindung"
+  sind ein TLS-Fingerabdruck, eine Bewertung, ob die Anfrage automatisch kommt, der Referer und der
+  Name des Clients; das Datenbankprotokoll enthält auch den Text einer gescheiterten Anweisung. Wo
+  die Protokolle liegen: Abschnitte 7 und 8. -->
 
 **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO, soweit es um deine Anmeldung geht. Im Übrigen Art.
 6 Abs. 1 lit. f DSGVO: Mein berechtigtes Interesse ist, die App sicher und stabil zu betreiben,
@@ -507,12 +519,19 @@ Angriffe und Missbrauch zu erkennen und Fehler zu finden.
 
 ### 3.10 E-Mails von Night Courier
 
-Night Courier schickt dir automatisch nur E-Mails, die dein Konto betreffen: einen Code zum
-Festlegen eines neuen Passworts, wenn du ihn anforderst, und – sobald das eingeschaltet ist – einen
-Code zum Bestätigen deiner E-Mail-Adresse bei der Registrierung. Den Code tippst du in die App. Er
-hat 8 Ziffern, gilt ein einziges Mal und einen Tag lang, und nur der neueste zählt. Einen Link
-enthalten die E-Mails nicht. Keine Newsletter, keine Werbung. Schreibe ich dir selbst (Abschnitt
-3.1), kommt die E-Mail aus meinem Postfach (Abschnitt 3.11).
+Zurzeit kann Night Courier dir keine Codes per E-Mail schicken, weil der E-Mail-Versand noch nicht
+eingerichtet ist. Hast du dein Passwort vergessen, schreib mir von der E-Mail-Adresse deines Kontos;
+dann gebe ich dir einen Code, den du in der App mit deinem neuen Passwort eingibst. Kommt nach „I
+forgot my password“ trotzdem eine E-Mail, ist sie von Supabase und enthält statt eines Codes einen
+Link. Öffne ihn nicht: Die App kann ihn nicht verwenden.
+
+Sobald der Versand eingerichtet ist, schickt dir Night Courier automatisch nur E-Mails, die dein
+Konto betreffen: einen Code zum Festlegen eines neuen Passworts, wenn du ihn anforderst, und –
+sobald das eingeschaltet ist – einen Code zum Bestätigen deiner E-Mail-Adresse bei der
+Registrierung. Einen Link enthalten diese E-Mails nicht. Den Code tippst du in die App. Er hat 8
+Ziffern, gilt ein einziges Mal und einen Tag lang, und nur der neueste zählt. Keine Newsletter,
+keine Werbung. Schreibe ich dir selbst (Abschnitt 3.1), kommt die E-Mail aus meinem Postfach
+(Abschnitt 3.11).
 
 Zurzeit wird eine E-Mail-Adresse bei der Registrierung noch nicht bestätigt. Wenn jemand deine
 E-Mail-Adresse ohne dein Wissen für ein Konto benutzt hat, schreib mir; dann lösche ich dieses
@@ -530,37 +549,48 @@ deine Namen gegeben hat. Du legst dann mit „I forgot my password“ ein Passwo
 behält den Benutzernamen und den Anzeigenamen, die es hatte: Sind es nicht die, die du gewählt
 hast, lösch das Konto in deinem Profil und registriere dich neu, wie die App es dir sagt.
 
-<!-- PRÜFEN: Die E-Mail-Bestätigung ist heute aus (supabase/config.toml, enable_confirmations =
-false), weil Supabases eigener Mailversand bis zum eigenen SMTP nur den Betreiber erreicht
-(docs/GO-LIVE.md, "Before a second person can sign up"). Sobald eigenes SMTP und die
-E-Mail-Bestätigung an sind, "Zurzeit wird eine E-Mail-Adresse bei der Registrierung noch nicht
-bestätigt." ersetzen durch "Bei der Registrierung schicke ich dir einen Code, mit dem du deine
-E-Mail-Adresse bestätigst." und oben "– sobald das eingeschaltet ist –" streichen; in den
-späteren Sätzen des Absatzes "Sobald die Bestätigung eingeschaltet ist, löscht ein täglicher
-Auftrag" durch "Ein täglicher Auftrag löscht" ersetzen. Bis dahin die jetzigen Sätze stehen lassen.
+<!-- PRÜFEN: Die beiden ersten Absätze gelten, bis die Vorlagen der App auf dem gehosteten Projekt
+sind; die nimmt es erst mit eigenem SMTP. Bis dahin verschickt es Supabases eigene E-Mails, zwei pro
+Stunde, mit einem Link und ohne Code, nach Supabases Dokumentation nur an Mitglieder der
+Supabase-Organisation. Verlass ist darauf nicht: Am 26. Dezember 2026 hat das Projekt auch eine an
+eine andere Adresse als verschickt gemeldet; ob sie ankam, wurde nicht gesehen. Den Code macht der
+Betreiber von Hand (docs/GO-LIVE.md, "A forgotten password, while there is no email"). Warum niemand
+so einen Link öffnen soll, steht dort unter "Known gaps already logged".
+
+Was wann zu ändern ist (die Schritte stehen in docs/GO-LIVE.md, "Before a second person can sign up:
+custom SMTP"):
+- Sobald die Vorlagen der App auf dem Projekt sind (Schritt 3), auch wenn die Bestätigung noch aus
+  ist: den ersten Absatz streichen und den zweiten wieder so beginnen lassen wie vor dem 26.
+  Dezember 2026: "Night Courier schickt dir automatisch nur E-Mails, die dein Konto betreffen: einen
+  Code …"; der Rest bleibt, wie er ist. Die Sätze dazu auch von der Hilfeseite nehmen (Hinweis 5 in
+  support-page.md) und den Versanddienst nennen (Hinweis in Abschnitt 7).
+- Sobald die Bestätigung an ist (Schritt 4; enable_confirmations in supabase/config.toml, heute
+  false): oben "– sobald das eingeschaltet ist –" streichen; "Zurzeit wird eine E-Mail-Adresse bei
+  der Registrierung noch nicht bestätigt." ersetzen durch "Bei der Registrierung schicke ich dir
+  einen Code, mit dem du deine E-Mail-Adresse bestätigst."; "Sobald die Bestätigung eingeschaltet
+  ist, löscht ein täglicher Auftrag" ersetzen durch "Ein täglicher Auftrag löscht". In Abschnitt 4
+  den Satz "Solange E-Mail-Adressen … Anmeldeservers verraten." ersetzen durch "Die Antworten des
+  Anmeldeservers können es verraten." (docs/GO-LIVE.md, "Known gaps already logged"). In Abschnitt
+  9, Zeile "Registrierung, deren E-Mail-Adresse nie bestätigt wurde", ", sobald die Bestätigung
+  eingeschaltet ist" streichen.
+
 Die 7 Tage sind private.unconfirmed_sign_up_lifetime() (tidy_up), gezählt ab
 auth.users.confirmation_sent_at, das GoTrue mit jedem Code setzt, den es zum Bestätigen einer
 Adresse schickt - bei der Registrierung, bei "Send the code again" und bei einer zweiten
-Registrierung -, oder ab der Registrierung, wo kein Code ging (20261121180000_tidy_up_ages.sql).
-Ein Konto, das der Betreiber von Hand anlegt, ohne die Adresse zu bestätigen, geht nach derselben
-Woche, auch solange die Bestätigung aus ist; anmelden kann es sich nicht. Ein Konto, das der
-Anmeldeserver für einen Anmeldecode anlegt (/auth/v1/otp, von der App nie benutzt), gilt als
-Registrierung (Entscheidung des Betreibers). Die 8 Ziffern und der Tag des Codes sind
-otp_length und otp_expiry = 86400 in supabase/config.toml, und die Vorlagen in supabase/templates
-sagen dasselbe. Das gehostete Projekt hat den Tag übernommen (26. Dezember 2026). Die Vorlagen nimmt
-es erst, wenn eigenes SMTP eingerichtet ist; bis dahin enthalten seine E-Mails einen Link und
-erreichen nur den Betreiber, sonst bekommt niemand welche (docs/GO-LIVE.md, "Before a second person
-can sign up", Schritt 2). Ändert sich der Tag je, ihn überall ändern, wo docs/GO-LIVE.md ("Setting
-up the hosted project", Schritt 2) es aufzählt, auch hier in beiden Sprachen. Sobald die Bestätigung
-an ist, in Abschnitt 4 auch "Solange E-Mail-Adressen bei der Registrierung noch nicht bestätigt
-werden (Abschnitt 3.10), sagt das ein Registrierungsversuch mit ihr offen; danach" streichen und
-"können es die Antworten des Anmeldeservers verraten" stehen lassen (docs/GO-LIVE.md, "Known gaps
-already logged"). Der Auth-Server kann auch eigene Hinweise schicken, unter anderem über ein
-geändertes Passwort oder eine geänderte Adresse ([auth.email.notification]); supabase/config.toml
-schaltet keinen davon ein, und auf dem gehosteten Projekt waren am 26. Dezember 2026 alle aus. Wird
-je einer eingeschaltet, ihn hier nennen und ihm, wie GO-LIVE sagt, eine Vorlage der App ohne Link
-geben, oder ihn ausschalten. Was ein solches Konto zu deinem macht: finishSignUp und verifyResetCode
-in src/features/auth/auth-context.tsx und die Migration
+Registrierung -, oder ab der Registrierung, wo kein Code ging (20261121180000_tidy_up_ages.sql). Ein
+Konto, das der Betreiber von Hand anlegt, ohne die Adresse zu bestätigen, geht nach derselben Woche,
+auch solange die Bestätigung aus ist; anmelden kann es sich nicht. Ein Konto, das der Anmeldeserver
+für einen Anmeldecode anlegt (/auth/v1/otp, von der App nie benutzt), gilt als Registrierung
+(Entscheidung des Betreibers). Die 8 Ziffern und der Tag des Codes sind otp_length und otp_expiry =
+86400 in supabase/config.toml, und die Vorlagen in supabase/templates sagen dasselbe; das gehostete
+Projekt hat beide Werte übernommen (26. Dezember 2026). Ändert sich der Tag je, ihn überall ändern,
+wo docs/GO-LIVE.md ("Setting up the hosted project", Schritt 2) es aufzählt, auch hier in beiden
+Sprachen. Der Auth-Server kann auch eigene Hinweise schicken, unter anderem über ein geändertes
+Passwort oder eine geänderte Adresse ([auth.email.notification]); supabase/config.toml schaltet
+keinen davon ein, und auf dem gehosteten Projekt waren am 26. Dezember 2026 alle aus. Wird je einer
+eingeschaltet, ihn hier nennen und ihm, wie GO-LIVE sagt, eine Vorlage der App ohne Link geben, oder
+ihn ausschalten. Was ein solches Konto zu deinem macht: finishSignUp und verifyResetCode in
+src/features/auth/auth-context.tsx und die Migration
 20261121160000_confirmation_clears_password.sql. Nach einer verlorenen Antwort bleibt das Konto, wie
 die frühere Registrierung es angelegt hat (Entscheidung des Betreibers): CodeUnanswered und
 NAMES_NOT_CHOSEN in auth-context.tsx, MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx und
@@ -630,10 +660,11 @@ Abs. 1 lit. f DSGVO – mein berechtigtes Interesse, Abstürze zu finden und zu 
   unter 16 bist, die Erlaubnis deiner Eltern oder anderer Erziehungsberechtigter hast. Gespeichert
   wird das nicht.
 - **Den Standort deines Geräts, das Adressbuch deines Handys, Fotos, Kamera oder Mikrofon.** Auf
-  nichts davon bittet die App um Zugriff. (Die Stadt, die du aus einer Liste wählst, steht in
-  Abschnitt 3.2, deine Freunde, Anfragen und Blockierungen in der App in den Abschnitten 3.3 und
-  3.6. In den Datenschutzangaben, die Apple und Google in ihren Stores zeigen, erscheinen sie unter
-  „Standort“ und „Kontakte“.)
+  nichts davon bittet die App um Zugriff. In den Server-Protokollen steht aber die ungefähre Gegend,
+  die sich aus deiner IP-Adresse ergibt (Abschnitt 3.9). (Die Stadt, die du aus einer Liste wählst,
+  steht in Abschnitt 3.2, deine Freunde, Anfragen und Blockierungen in der App in den Abschnitten
+  3.3 und 3.6. In den Datenschutzangaben, die Apple und Google in ihren Stores zeigen, erscheinen
+  sie unter „Standort“ und „Kontakte“.)
 - **Geräte- oder Werbe-IDs, Push-Token, Cookies.** Gibt es in der App nicht.
 - **Analyse, Werbung, Tracking, Absturzmeldungen aus der App.** Die App enthält keine solchen
   Programmteile. Sie verbindet sich nur mit dem Night-Courier-Server bei Supabase. Wenn du auf
@@ -688,13 +719,13 @@ haben; in der App angezeigt wird sie nicht.
   App im Schlüsselbund bleibt – melde dich vorher ab, wenn du sichergehen willst.
 - **Auf Android** liegt sie verschlüsselt mit dem Android-Keystore. Sie ist von Backups und von der
   Übertragung auf ein neues Gerät ausgenommen.
-- Während du einen Code aus einer E-Mail benutzt (Abschnitt 3.10), hält die App neben der Sitzung
-  in einer Notiz fest, wofür der Code ist: deine E-Mail-Adresse und, wenn du dich registrierst, den
-  Benutzernamen und den Anzeigenamen, die du eingegeben hast – nie dein Passwort. Wird die App
-  geschlossen, nachdem der Code dich angemeldet hat, aber bevor das erledigt ist, macht sie beim
-  nächsten Öffnen dort weiter. Die Notiz liegt dort, wo auch die Sitzung liegt, und wird gelöscht,
-  sobald dein Konto eingerichtet oder dein Passwort gespeichert ist, wenn du dich abmeldest oder mit
-  deinem Passwort anmeldest und wenn die App ohne Anmeldung für diese Adresse geöffnet wird.
+- Während du einen Code benutzt (Abschnitt 3.10), hält die App neben der Sitzung in einer Notiz
+  fest, wofür der Code ist: deine E-Mail-Adresse und, wenn du dich registrierst, den Benutzernamen
+  und den Anzeigenamen, die du eingegeben hast – nie dein Passwort. Wird die App geschlossen,
+  nachdem der Code dich angemeldet hat, aber bevor das erledigt ist, macht sie beim nächsten Öffnen
+  dort weiter. Die Notiz liegt dort, wo auch die Sitzung liegt, und wird gelöscht, sobald dein Konto
+  eingerichtet oder dein Passwort gespeichert ist, wenn du dich abmeldest oder mit deinem Passwort
+  anmeldest und wenn die App ohne Anmeldung für diese Adresse geöffnet wird.
 - Beim Abmelden löscht die App die Sitzung und diese Notiz von deinem Gerät, auch wenn der Server
   gerade nicht erreichbar ist. Nach dem Löschen deines Kontos tut sie das, sobald sie weiß, dass das
   Löschen geklappt hat. Bis du die App schließt, kann sie die Sitzung noch im Arbeitsspeicher
@@ -747,15 +778,19 @@ Abs. 1 lit. f DSGVO gilt, rechtlich klären und den Punkt gegebenenfalls umformu
 
 Ich verkaufe keine Daten und gebe sie nicht für Werbung weiter. Empfänger sind nur:
 
-- **Supabase Inc. (USA).** Supabase betreibt für mich die Datenbank, die Anmeldung, den Server und
-  die Protokolle, als Auftragsverarbeiter nach Art. 9 DSG und Art. 28 DSGVO auf Grundlage eines
-  Vertrags zur Auftragsverarbeitung. Mein Projekt läuft in der Supabase-Region Zürich (Schweiz) auf
-  Servern von Amazon Web Services. Supabase setzt weitere Unterauftragsverarbeiter ein und
-  veröffentlicht eine Liste davon auf supabase.com. Datenschutzerklärung:
-  https://supabase.com/privacy
-- **E-Mail-Versand.** Die E-Mails zu deinem Konto (Abschnitt 3.10) verschickt Supabase oder ein
-  E-Mail-Versanddienst, der als mein Auftragsverarbeiter handelt. Er erhält deine E-Mail-Adresse und
-  den Code in der E-Mail und führt ein Versandprotokoll.
+- **Supabase Pte. Ltd. (Singapur).** Supabase betreibt für mich die Datenbank, die Anmeldung, den
+  Server und die Protokolle, als Auftragsverarbeiter nach Art. 9 DSG und Art. 28 DSGVO auf Grundlage
+  eines Vertrags zur Auftragsverarbeitung. Beim Betrieb und beim Support hilft die Supabase, Inc.
+  (USA). Mein Projekt läuft in der Supabase-Region Zürich (Schweiz) auf Servern von Amazon Web
+  Services. Jede Anfrage der App geht zuerst durch das Netz von Cloudflare, Inc. (USA), das sie an
+  den Server weiterleitet. Die Server-Protokolle (Abschnitt 3.9) liegen nach Supabases eigenen
+  Angaben in Rechenzentren in der EU. Supabase setzt weitere Unterauftragsverarbeiter ein und
+  veröffentlicht eine Liste davon: https://supabase.com/legal/customer-resources/subprocessor-list.
+  Datenschutzerklärung: https://supabase.com/privacy
+- **E-Mail-Versand.** Kommt zurzeit eine E-Mail zu deinem Konto, verschickt sie Supabase selbst
+  (Abschnitt 3.10). Sobald der Versand eingerichtet ist, übernimmt das ein E-Mail-Versanddienst als
+  mein Auftragsverarbeiter; welcher, steht dann hier. Er erhält deine E-Mail-Adresse und den Code in
+  der E-Mail und führt ein Versandprotokoll.
 - **Microsoft.** Microsoft betreibt mein E-Mail-Postfach (Outlook.com) und erhält so, was du mir
   schreibst und was ich dir schreibe – nach seinen eigenen Datenschutzbestimmungen:
   https://privacy.microsoft.com/de-de/privacystatement
@@ -778,19 +813,23 @@ Liste der Städte stammt – sie liegt in der Datenbank von Night Courier, und G
 gefragt.
 
 <!-- PRÜFEN:
-- Supabase-DPA: "auf Grundlage eines Vertrags zur Auftragsverarbeitung" oben stimmt. Der DPA ist
-  Teil von Supabases Nutzungsbedingungen und gilt ohne Unterschrift, nachweislich seit dem 25.
-  November 2026 (gdpr-records.md 5.1); ein Bau mit LAUNCH_STATE=live verlangt dieses Datum als
-  DPA_SINCE (docs/GO-LIVE.md, "Where the web pages live"). Ob er die Standardvertragsklauseln
+- Supabase: Der Vertragspartner, was die Supabase, Inc. tut, der Ort der Protokolle und die Liste
+  der Unterauftragsverarbeiter (Fassung vom 12. Oktober 2026) sind nur aus Suchauszügen vom 26.
+  Dezember 2026 bekannt; die Seiten selbst waren nicht erreichbar. Dass jede Anfrage durch
+  Cloudflare geht, zeigen die Kopfzeilen der Antworten des gehosteten Projekts. Vertrag und Liste
+  lesen und als PDF ablegen (gdpr-records.md 5.1). Dass es den Vertrag zur Auftragsverarbeitung
+  gibt, stimmt: Der DPA ist Teil von Supabases Nutzungsbedingungen und gilt ohne Unterschrift,
+  nachweislich seit dem 25. November 2026 (5.1); ein Bau mit LAUNCH_STATE=live verlangt dieses Datum
+  als DPA_SINCE (docs/GO-LIVE.md, "Where the web pages live"). Ob er die Standardvertragsklauseln
   enthält: Abschnitt 8.
-- Supabase: Liste der Unterauftragsverarbeiter aufrufen (vermutlich https://supabase.com/legal/subprocessors)
-  und hier verlinken; prüfen, ob dort ein Dienst vor der API (z. B. Cloudflare) oder ein
-  Protokolldienst außerhalb der Schweiz steht.
 - E-Mail-Versand: den gewählten Anbieter (gdpr-records.md 5.1) mit Sitz und Link nennen, sobald der
-  Versand über ihn läuft, und nicht vorher: Bis dahin erhält er nichts. Sein
-  Auftragsverarbeitungsvertrag ist vom Anbieter vorunterzeichnet und braucht keine Unterschrift
-  (5.1). Sitzt er in den USA oder verarbeitet er dort, ihn auch in Abschnitt 8 mit seiner
-  Absicherung nennen, und die Dauer seines Versandprotokolls in Abschnitt 9 eintragen.
+  Versand über ihn läuft, und nicht vorher: Bis dahin erhält er nichts. Die beiden ersten Sätze oben
+  heißen dann: "Die E-Mails zu deinem Konto (Abschnitt 3.10) verschickt … als mein
+  Auftragsverarbeiter." Auch in Abschnitt 4 steht er dann neben Supabase bei denen, die die
+  E-Mail-Adresse sehen. Sein Auftragsverarbeitungsvertrag ist vom Anbieter vorunterzeichnet und
+  braucht keine Unterschrift (5.1). Sitzt er in den USA oder verarbeitet er dort, ihn auch in
+  Abschnitt 8 mit seiner Absicherung nennen, und die Dauer seines Versandprotokolls in Abschnitt 9
+  eintragen.
 - Microsoft: ob für ein privates Outlook.com-Postfach Microsofts Verbraucher-Datenschutzerklärung
   die richtige ist.
 - GitHub Pages: wie lange GitHub die IP-Adressen der Besucher aufbewahrt (wenn es eine feste Frist
@@ -810,37 +849,49 @@ gefragt.
   dort ein angemessenes Datenschutzniveau besteht: Entscheidung 2000/518/EG, die nach Art. 45 Abs. 9
   DSGVO weiter gilt. Bei ihrer Überprüfung im Januar 2024 hat die Kommission festgestellt, dass das
   Schutzniveau in der Schweiz weiterhin angemessen ist.
-- **USA.** Supabase Inc. ist ein US-Unternehmen. Greifen Mitarbeiter oder Systeme von Supabase aus
-  den USA auf Daten zu, zum Beispiel für Wartung oder Support, oder verarbeitet ein
-  Unterauftragsverarbeiter von Supabase dort Daten, gehen Daten in die USA. Ebenso bei Microsoft
-  (mein Postfach, Abschnitt 3.11) und GitHub (die Webseiten, Abschnitt 7), beides US-Unternehmen.
-  Nach dem DSG ist das so abgesichert: Für Unternehmen, die nach dem Swiss-US Data Privacy Framework
-  zertifiziert sind, hat der Bundesrat ein angemessenes Datenschutzniveau anerkannt; das gilt seit
-  dem 15. September 2024 (Art. 16 Abs. 1 DSG). Bei Supabase gelten sonst die
-  Standardvertragsklauseln im Vertrag zur Auftragsverarbeitung (Art. 16 Abs. 2 DSG). Für Menschen in
-  der EU und im EWR sichern diese Standardvertragsklauseln der EU-Kommission den Zugriff von
-  Supabase aus den USA ab (Art. 46 Abs. 2 lit. c DSGVO); für Microsoft und GitHub gilt, soweit sie
-  nach dem EU-US Data Privacy Framework zertifiziert sind, der Angemessenheitsbeschluss der
-  EU-Kommission vom 10. Juli 2023 (Durchführungsbeschluss (EU) 2023/1795, Art. 45 DSGVO). Eine Kopie
-  der Standardvertragsklauseln kannst du bei mir anfordern.
+- **EU.** Die Server-Protokolle (Abschnitt 3.9) liegen nach Supabases eigenen Angaben in
+  Rechenzentren in der EU. Für die Länder der EU hat der Bundesrat ein angemessenes
+  Datenschutzniveau anerkannt (Art. 16 Abs. 1 DSG).
+- **Singapur und USA (Supabase).** Mein Vertragspartner, die Supabase Pte. Ltd., sitzt in Singapur;
+  die Supabase, Inc. und Cloudflare, Inc. (Abschnitt 7) sind US-Unternehmen. Greifen Mitarbeiter
+  oder Systeme dieser Unternehmen von dort auf Daten zu, zum Beispiel für Wartung oder Support, oder
+  verarbeitet ein Unterauftragsverarbeiter von Supabase dort Daten, gehen Daten in diese Länder. Das
+  sichern die Standardvertragsklauseln der EU-Kommission ab, feste Vertragsregeln zum Schutz von
+  Daten, die ins Ausland gehen. Sie gehören zum Vertrag zur Auftragsverarbeitung mit Supabase, mit
+  einem Zusatz für die Schweiz (Art. 16 Abs. 2 DSG; für Menschen in der EU und im EWR Art. 46 Abs. 2
+  lit. c DSGVO). Eine Kopie der Klauseln kannst du bei mir anfordern.
+- **USA (Microsoft und GitHub).** Auch an Microsoft (mein Postfach, Abschnitt 3.11) und GitHub (die
+  Webseiten, Abschnitt 7) gehen Daten; beides sind US-Unternehmen. Für Unternehmen, die nach dem
+  Swiss-US Data Privacy Framework zertifiziert sind, hat der Bundesrat ein angemessenes
+  Datenschutzniveau anerkannt; das gilt seit dem 15. September 2024 (Art. 16 Abs. 1 DSG). Für
+  Menschen in der EU und im EWR gilt, soweit die beiden nach dem EU-US Data Privacy Framework
+  zertifiziert sind, der Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023
+  (Durchführungsbeschluss (EU) 2023/1795, Art. 45 DSGVO).
 - **Apple, Google, Microsoft und GitHub** können Daten auch in den USA und anderen Ländern
   verarbeiten. Wie sie das absichern, steht in ihren eigenen Datenschutzbestimmungen.
 
 <!-- PRÜFEN:
-- Der DPA von Supabase gilt ohne Unterschrift, nachweislich seit dem 25. November 2026
-  (gdpr-records.md 5.1). Ob er die Standardvertragsklauseln enthält, und welche Module, an der
-  abgelegten Fassung prüfen (5.1): Der Satz zu den USA und das Angebot einer Kopie der Klauseln
-  setzen das voraus. Ob der DPA die Anpassungen für die Schweiz enthält, mit denen der EDÖB die
-  Standardvertragsklauseln der EU anerkannt hat (Art. 16 Abs. 2 lit. d DSG).
-- Für Supabase Inc., Microsoft, GitHub, Inc., Apple und Google auf dataprivacyframework.gov
+- Supabase: Dass zum DPA die Standardvertragsklauseln der EU (Modul 2) und ein Zusatz für die
+  Schweiz gehören (Schedule 2, mit dem EDÖB als Aufsicht) und dass die Protokolle in der EU liegen,
+  ist nur aus Suchauszügen vom 26. Dezember 2026 bekannt. An der abgelegten Fassung prüfen
+  (gdpr-records.md 5.1), auch ob der Zusatz die Anpassungen enthält, mit denen der EDÖB die Klauseln
+  anerkannt hat (Art. 16 Abs. 2 lit. d DSG), und ob sie auch für Unterauftragsverarbeiter wie
+  Cloudflare gelten: Der Absatz zu Singapur und den USA und das Angebot einer Kopie setzen es
+  voraus. Supabases eigene Folgenabschätzung für diese Übermittlungen:
+  https://supabase.com/downloads/docs/Supabase+TIA+250314.pdf
+- EU: Die anerkannten Länder stehen in Anhang 1 der Datenschutzverordnung (DSV). Dass alle Länder
+  der EU darunter sind, sagt ein Suchauszug aus einem Dokument des EDÖB (26. Dezember 2026); an der
+  Liste selbst nachsehen. In welchem Land der EU die Protokolle liegen, ist nicht bekannt.
+- Für Microsoft, GitHub, Inc., Apple, Google und Cloudflare, Inc. auf dataprivacyframework.gov
   nachsehen, ob sie für den Swiss-US Data Privacy Framework (und für die EU den EU-US Data Privacy
   Framework) zertifiziert sind, und das Ergebnis hier eintragen: zertifiziert, oder welche
   vertragliche Garantie stattdessen gilt. Für Microsoft (privates Outlook.com-Postfach) und GitHub
   (Gratiskonto) gibt es keinen Vertrag, den ich selbst abgeschlossen habe; sind sie nicht
   zertifiziert, rechtlich klären, ob eine Ausnahme nach Art. 17 DSG trägt oder ein anderer Dienst
   nötig ist.
-- Verarbeitet ein Unterauftragsverarbeiter von Supabase (z. B. für Protokolle oder vor der API)
-  Daten in einem anderen Land als der Schweiz und den USA, hier nennen, mit der Absicherung.
+- Verarbeitet ein Unterauftragsverarbeiter von Supabase (Liste in Abschnitt 7) Daten in noch einem
+  anderen Land, es hier nennen, mit der Absicherung. Cloudflare hat Rechenzentren in vielen Ländern;
+  über welche die Anfragen laufen, ist zu prüfen.
 - Gebe ich eine Meldung an eine Polizei außerhalb der Schweiz (Abschnitt 3.7), ist das eine
   Bekanntgabe ins Ausland: das Land hier nennen, mit der Grundlage nach Art. 17 DSG (gdpr-records.md,
   Abschnitt 2 und 6.23). -->
@@ -864,13 +915,20 @@ gefragt.
 | Anmelde-Token                                           | höchstens so lange wie die Sitzung                                                                                                                      |
 | Anmeldeprotokoll                                        | 30 Tage; deine Einträge gehen sofort, wenn du dein Konto löschst oder ich es auf deine Bitte lösche (Abschnitt 3.9)                                     |
 | Registrierung, deren E-Mail-Adresse nie bestätigt wurde | 7 Tage nach dem letzten Code zur Bestätigung, sobald die Bestätigung eingeschaltet ist (Abschnitt 3.10)                                                 |
-| Server-Protokolle bei Supabase                          | kurz, dann automatisch gelöscht (Abschnitt 3.9)                                                                                                         |
-| Sicherungskopien der Datenbank                          | gelöschte Daten können darin enthalten sein, bis die Sicherung automatisch überschrieben wird                                                           |
+| Server-Protokolle bei Supabase                          | einen Tag, dann automatisch gelöscht (Abschnitt 3.9)                                                                                                    |
+| Sicherungskopien der Datenbank                          | zurzeit gibt es keine; Supabases kostenloser Tarif macht keine automatischen                                                                            |
 | E-Mails an mich                                         | solange ich sie für dein Anliegen brauche                                                                                                               |
 | Testerliste bei Google Play                             | bis du mir schreibst, dass du nicht mehr testen möchtest                                                                                                |
 
-<!-- PRÜFEN: Sicherungskopien - ob und wie lange der gewählte Supabase-Tarif Sicherungen aufbewahrt;
-die Dauer in die Tabelle schreiben (oder die Zeile streichen, wenn es keine gibt). -->
+<!-- PRÜFEN: Der eine Tag der Server-Protokolle und die fehlenden Sicherungskopien gelten für den
+kostenlosen Supabase-Tarif (nachgesehen am 26. Dezember 2026, gdpr-records.md V8 und V9; zu den
+Sicherungen https://supabase.com/kb/faqs/platform/free-plan-backups). Wechselt das Projekt den Tarif
+oder macht der Betreiber eine Kopie von Hand, die Dauer hier, in Abschnitt 11, auf der Hilfeseite
+und in google-play.md eintragen. Die Zeile zu den Sicherungskopien bleibt auch ohne solche stehen:
+Die App erwähnt sie beim Löschen des Kontos und verweist auf diese Erklärung
+(src/app/(app)/profile.tsx). Pausiert Supabase das Projekt, läuft so lange kein täglicher Auftrag,
+und die Fristen oben verlängern sich um die Pause; was der Betreiber dagegen tut, ist noch zu
+entscheiden (docs/GO-LIVE.md, "Traps to diarise"). -->
 
 ## 10. Kinder und Jugendliche – und ihre Eltern
 
@@ -922,10 +980,9 @@ Du hast nach der DSGVO diese Rechte:
   account“. Das geht sofort und endgültig. Gelöscht werden dein Konto, dein Profil, deine
   Fledermäuse, Freundschaften, Blockierungen und alle Briefe, die du geschickt oder bekommen hast –
   auch bei den anderen, und deine Einträge im Anmeldeprotokoll. Was danach noch bleibt: Meldungen
-  (bis 180 Tage, Abschnitt 3.7), Server-Protokolle und Sicherungskopien, bis sie automatisch
-  gelöscht werden, E-Mails zwischen dir und mir, und was Apple oder Google zu deiner Testversion
-  gespeichert haben (Abschnitt 3.12). Ein vorläufig gesperrtes Konto lässt sich nicht in der App
-  löschen; schreib mir dann (Abschnitt 3.8).
+  (bis 180 Tage, Abschnitt 3.7), Server-Protokolle (einen Tag, Abschnitt 3.9), E-Mails zwischen dir
+  und mir, und was Apple oder Google zu deiner Testversion gespeichert haben (Abschnitt 3.12). Ein
+  vorläufig gesperrtes Konto lässt sich nicht in der App löschen; schreib mir dann (Abschnitt 3.8).
 - **Einschränkung (Art. 18):** Du kannst verlangen, dass ich Daten vorerst nur noch speichere und
   sonst nicht nutze, zum Beispiel solange geklärt wird, ob sie richtig sind.
 - **Datenübertragbarkeit (Art. 20):** Du kannst die Daten, die du mir gegeben hast, in einem
