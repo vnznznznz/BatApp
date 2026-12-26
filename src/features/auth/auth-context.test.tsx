@@ -2509,6 +2509,23 @@ describe('what the courier is told when the auth server says no', () => {
         () => authRefusal(429, 'over_email_send_rate_limit', 'email rate limit exceeded'),
         TOO_MANY_EMAILS,
       ],
+      [
+        // Only the hosted server looks, and only as it is about to send.
+        'the address can take no email',
+        () =>
+          authRefusal(400, 'email_address_invalid', 'Email address "anna@example.test" is invalid'),
+        'No email can be sent to that address. Check it for mistakes.',
+      ],
+      [
+        'the project may not send to the address',
+        () =>
+          authRefusal(
+            400,
+            'email_address_not_authorized',
+            'Email address "anna@example.test" cannot be used as it is not authorized',
+          ),
+        EMAIL_NOT_SENT,
+      ],
     ])('says so plainly when %s', async (_, answer, words) => {
       await opened(answer);
 
@@ -2555,12 +2572,12 @@ describe('what the courier is told when the auth server says no', () => {
      * What the auth server answers, with confirmation on, for an address that
      * has an account already (GoTrue v2.197, 21 November 2026): "User already
      * registered" once it has been confirmed - while confirmation by phone is
-     * off, as it is - and for one still waiting for its code a new code, or
-     * within a minute of the last one, this. A new address gets an account and
-     * a code. The form says the same for all of them, which is true for all of
-     * them: a code is on its way if the address is new, and if it has an
-     * account, the way in is signing in. "There is already an account with
-     * that email address" told anyone who asked.
+     * off, as it is on the local stack - and for one still waiting for its code
+     * a new code, or within a minute of the last one, this. A new address gets
+     * an account and a code. The form says the same for all of them, which is
+     * true for all of them: a code is on its way if the address is new, and if
+     * it has an account, the way in is signing in. "There is already an account
+     * with that email address" told anyone who asked.
      */
     it.each<[string, () => Response]>([
       [
@@ -2860,15 +2877,17 @@ describe('what the courier is told when the auth server says no', () => {
     /**
      * For an address with no account the auth server answers every request
      * alike, and sends nothing: it answers before it comes to sending
-     * (GoTrue v2.197). Three answers come only for an address that has one: a
+     * (GoTrue v2.197). Some answers come only for an address that has one: a
      * code went to it less than a minute ago, the email to it could not be
      * sent, or the project has sent all the emails it may this hour - a limit
      * on sending, so never met for an address nothing is sent to. "Check your
      * email" for the first, "Error sending recovery email" for the second
      * and "Too many emails" for the third told anyone who asked which
-     * addresses have an account. All three are taken for sent; the screen
-     * that follows says what to do when no code arrives. (The third found in
-     * review.)
+     * addresses have an account. All are taken for sent; the screen that
+     * follows says what to do when no code arrives. (The third found in
+     * review.) The hosted auth server has two more, for an address it will not
+     * send to: the first as the project gave it on 26 December 2026, for an
+     * account at example.com; the second from the auth server's source.
      */
     it.each<[string, () => Response]>([
       ['the address has no account', () => json(200, {})],
@@ -2888,6 +2907,20 @@ describe('what the courier is told when the auth server says no', () => {
       [
         'the project has sent all the emails it may for now',
         () => authRefusal(429, 'over_email_send_rate_limit', 'email rate limit exceeded'),
+      ],
+      [
+        'the address can take no email',
+        () =>
+          authRefusal(400, 'email_address_invalid', 'Email address "anna@example.test" is invalid'),
+      ],
+      [
+        'the project may not send to the address',
+        () =>
+          authRefusal(
+            400,
+            'email_address_not_authorized',
+            'Email address "anna@example.test" cannot be used as it is not authorized',
+          ),
       ],
     ])('answers alike when %s', async (_, answer) => {
       await opened(answer);

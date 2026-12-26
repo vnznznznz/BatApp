@@ -490,7 +490,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // address is new, and if it has an account, signing in is the way in.
       // Telling the two apart would let anyone check who has an account here.
       // The auth server tells by itself - "User already registered" - while
-      // confirmation by phone is off (GO-LIVE), but at least the app does not.
+      // confirmation by email or by phone is off (GO-LIVE), but at least the
+      // app does not.
       // A code that went to the address a moment ago is one on its way too.
       if (isAnswer(error, 'user_already_exists', 'user already registered')) {
         // Unless the server confirms nothing by email. A new address is
@@ -750,14 +751,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
         // For an address without an account the auth server answers alike
         // every time, and sends nothing: it answers before it comes to
-        // sending. Three answers come only for an address that has one: a code
+        // sending. Four answers come only for an address that has one: a code
         // went to it less than a minute ago, the email to it could not be
-        // sent, or the project has sent all the emails it may for the hour -
-        // a limit on sending, never met where nothing is sent. All three are
-        // taken for sent, or they would tell anyone who asked which addresses
-        // have an account; the screen that follows says what to do when no
-        // code arrives.
-        if (error && !isCodeJustSent(error) && !isSendingFailure(error) && !isEmailLimit(error)) {
+        // sent, the server will not send to it, or the project has sent all
+        // the emails it may for the hour - a limit on sending, never met where
+        // nothing is sent. All four are taken for sent, or they would tell
+        // anyone who asked which addresses have an account; the screen that
+        // follows says what to do when no code arrives.
+        if (
+          error &&
+          !isCodeJustSent(error) &&
+          !isSendingFailure(error) &&
+          !isAddressUndeliverable(error) &&
+          !isAddressNotAuthorized(error) &&
+          !isEmailLimit(error)
+        ) {
           throw explained(error);
         }
       },
@@ -1125,8 +1133,34 @@ const isCodeJustSent = (error: AuthError | null) =>
 const isSendingFailure = (error: AuthError) =>
   error.message.toLowerCase().includes('error sending');
 
+/**
+ * The hosted auth server looks at an address before it sends to it, and
+ * refuses one that can take no email: most are mistyped after the @, or stand
+ * for nobody, as example.com does. Only as it is about to send, so a sign-up
+ * that sends nothing is not refused, and an account can have such an address.
+ * The local servers do not look. (Met on the hosted project, GoTrue v2.200.)
+ */
+const isAddressUndeliverable = (error: AuthError) =>
+  error.code === 'email_address_invalid' ||
+  /email address .* is invalid/.test(error.message.toLowerCase());
+
+/**
+ * What it answers, by Supabase's documentation, while the project has no mail
+ * server of its own and the address is not a member's of its organization.
+ */
+const isAddressNotAuthorized = (error: AuthError) =>
+  error.code === 'email_address_not_authorized' ||
+  error.message.toLowerCase().includes('as it is not authorized');
+
 /** The answer once the project has sent all the emails it may for the hour. */
 const isEmailLimit = (error: AuthError) => error.message.toLowerCase().includes('email rate limit');
+
+/**
+ * Said for an address the auth server will not send to. The form cannot say it
+ * first: whether an address can take email, only the server looks up. It looks
+ * for these words, to show them at the address.
+ */
+export const EMAIL_UNDELIVERABLE = 'No email can be sent to that address. Check it for mistakes.';
 
 /** The auth server's answer to a password that does not match the address. */
 const NO_MATCH = new AuthApiError('Invalid login credentials', 400, 'invalid_credentials');
@@ -1163,12 +1197,16 @@ function describeAuthError(error: AuthError): string {
   // The form refuses such addresses itself, in the same words.
   if (said.includes('unable to validate email address')) return EMAIL_NOT_ACCEPTED;
   if (said.includes('email address is too long')) return EMAIL_TOO_LONG;
-  if (said.includes('error sending')) return 'The email could not be sent. Try again later.';
+  if (isAddressUndeliverable(error)) return EMAIL_UNDELIVERABLE;
+  if (isSendingFailure(error) || isAddressNotAuthorized(error)) {
+    return 'The email could not be sent. Try again later.';
+  }
 
   // Two limits on emails. One is per address, a minute or so apart; the other
   // is the whole project's allowance, counted by the hour, which no minute's
-  // wait - and nothing the person does - brings back. Every email carries a
-  // code. The local servers wait a second, and count what is left down to 0.
+  // wait - and nothing the person does - brings back. Every email of the app's
+  // carries a code. The local servers wait a second, and count what is left
+  // down to 0.
   const wait = CODE_JUST_SENT.exec(said);
   if (wait) {
     const seconds = Number(wait[1]);

@@ -114,23 +114,28 @@ describe('validatePassword', () => {
   });
 
   /**
-   * The auth server counts the shortest in bytes too, as UTF-8 writes them:
-   * four umlauts, or two emoji, are a password it takes (GoTrue v2.197 at
-   * minimum_password_length 8, tried on the local stack). The form refused
-   * them, counting characters - and twice as many for an emoji.
+   * The auth server counts the shortest in characters, whatever they take in
+   * bytes. The hosted project (GoTrue v2.200, 26 December 2026) took each
+   * password accepted here, and to each one refused it said "Password should
+   * be at least 8 characters." Up to v2.197 it counted bytes, and so did this
+   * form: it let four umlauts through, and a reset had used its code up by the
+   * time the server refused them.
    */
   it.each([
-    ['four umlauts, which take two bytes each', 'ä'.repeat(4)],
-    ['three euro signs, which take three', '€'.repeat(3)],
-    ['two emoji, which take four', '😀'.repeat(2)],
+    ['eight umlauts', 'ä'.repeat(8)],
+    ['eight euro signs', '€'.repeat(8)],
+    ['eight emoji', '🦇'.repeat(8)],
+    ['seven letters and an emoji', 'abcdefg🦇'],
   ])('accepts a password as short as the auth server takes it, in %s', (_, password) => {
     expect(validatePassword(password)).toBeNull();
   });
 
   it.each([
-    ['three umlauts', 'ä'.repeat(3)],
-    ['two euro signs', '€'.repeat(2)],
-    ['one emoji and three letters', '😀abc'],
+    ['four umlauts, eight bytes', 'ä'.repeat(4)],
+    ['seven umlauts', 'ä'.repeat(7)],
+    ['three euro signs, nine bytes', '€'.repeat(3)],
+    ['two emoji, eight bytes', '🦇'.repeat(2)],
+    ['six letters and an emoji, which JavaScript counts as eight', 'abcdef🦇'],
   ])('refuses one the auth server finds too short, in %s', (_, password) => {
     expect(validatePassword(password)).toBe('Passwords need at least 8 characters.');
   });

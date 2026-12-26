@@ -834,7 +834,10 @@ describe('ResetPasswordScreen', () => {
       await askedForACode();
       await passes(60_000);
       expect(
-        screen.getByText('No email? Look in your spam folder, then ask for the code again.'),
+        screen.getByText(
+          'No email, or no code in it? Look in your spam folder, then ask for the code again. ' +
+            'If none comes, write to the person who runs Night Courier.',
+        ),
       ).toBeOnTheScreen();
 
       await user.press(button('Contact'));
@@ -842,9 +845,15 @@ describe('ResetPasswordScreen', () => {
       expect(mockedOpenLink).toHaveBeenCalledWith('mailto:night-courier@example.com');
     });
 
-    it('offers no contact while none is configured', async () => {
+    it('offers no contact while none is configured, and names nobody to write to', async () => {
       await askedForACode();
+      await passes(60_000);
 
+      expect(
+        screen.getByText(
+          'No email, or no code in it? Look in your spam folder, then ask for the code again.',
+        ),
+      ).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: 'Contact' })).toBeNull();
     });
 

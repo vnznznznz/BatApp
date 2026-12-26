@@ -12,6 +12,7 @@ import { BATS_PER_USER, MINIMUM_AGE, PARENTAL_PERMISSION_UNDER } from '@/constan
 import { Spacing } from '@/constants/theme';
 import {
   ALREADY_REGISTERED,
+  EMAIL_UNDELIVERABLE,
   FINISHING_SIGN_OUT,
   USERNAME_MAY_BE_TAKEN,
   useAuth,
@@ -102,8 +103,9 @@ export default function SignUpScreen() {
       // The failures that belong to a field are said at that field.
       // The fields say theirs aloud; the form says its own.
       if (message === USERNAME_MAY_BE_TAKEN) setErrors({ ...next, username: message });
-      else if (message === ALREADY_REGISTERED) setErrors({ ...next, email: message });
-      else {
+      else if (message === ALREADY_REGISTERED || message === EMAIL_UNDELIVERABLE) {
+        setErrors({ ...next, email: message });
+      } else {
         setFormError(message);
         announce(message);
       }

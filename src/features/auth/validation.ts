@@ -16,9 +16,10 @@ import {
  */
 
 /**
- * Supabase's own minimum. Raising it here would only lock users out of signup.
- * Counted in bytes as UTF-8 writes them, as the auth server counts it, so four
- * umlauts are long enough.
+ * The project's minimum: minimum_password_length in supabase/config.toml.
+ * Counted in characters, an emoji as one, as the auth server has counted them
+ * since v2.198, and the hosted project does. (Bytes before that, so that four
+ * umlauts were long enough.)
  */
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -89,14 +90,12 @@ export function validateEmail(value: string): string | null {
  */
 export function validatePassword(value: string, empty = 'Choose a password.'): string | null {
   if (!value) return empty;
-  // Both ends in bytes, as the auth server counts them. In characters the form
-  // refused four umlauts, which the server takes. Whoever is told this has
-  // typed fewer than eight characters, whatever they were.
-  const bytes = utf8Length(value);
-  if (bytes < PASSWORD_MIN_LENGTH) {
+  // The shortest in characters and the longest in bytes, as the auth server
+  // counts them. Not `value.length`, which counts an emoji as two.
+  if ([...value].length < PASSWORD_MIN_LENGTH) {
     return `Passwords need at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
-  if (bytes > PASSWORD_MAX_BYTES) return PASSWORD_TOO_LONG;
+  if (utf8Length(value) > PASSWORD_MAX_BYTES) return PASSWORD_TOO_LONG;
   return null;
 }
 

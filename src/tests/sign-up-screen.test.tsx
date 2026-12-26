@@ -465,6 +465,37 @@ describe('SignUpScreen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/sign-in');
   });
 
+  /**
+   * Whether an address can take email, only the hosted auth server looks up, as
+   * it is about to send the code: a mistyped address is most of what it
+   * refuses. Its answer as the project gives it. (Met on the hosted project.)
+   */
+  it('says at the address that no email can be sent to it, when the server will not', async () => {
+    const UNDELIVERABLE = 'No email can be sent to that address. Check it for mistakes.';
+    mockAuth.real = true;
+    mockAuth.serverSignUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthApiError(
+        'Email address "anna@example.test" is invalid',
+        400,
+        'email_address_invalid',
+      ),
+    });
+    await renderScreen(
+      <AuthProvider>
+        <SignUpScreen />
+      </AuthProvider>,
+    );
+
+    await fillForm();
+    await fireEvent.press(button('Create account'));
+
+    expect(screen.getAllByText(UNDELIVERABLE)).toHaveLength(1);
+    expect(screen.getByLabelText('Email')).toHaveProp('accessibilityHint', UNDELIVERABLE);
+    expect(screen.getByLabelText('Username')).not.toHaveProp('accessibilityHint', UNDELIVERABLE);
+    expect(screen.queryByRole('button', { name: 'Sign in instead' })).toBeNull();
+  });
+
   it('offers no way to sign in for any other failure', async () => {
     mockSignUp.mockRejectedValue(new Error('The email could not be sent. Try again later.'));
     await renderScreen(<SignUpScreen />);
@@ -1481,14 +1512,26 @@ describe('SignUpScreen', () => {
       expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ username: '@anna' }));
     });
 
-    /** The auth server counts bytes at the short end too: four umlauts are eight. */
-    it('takes a password of four umlauts, as the auth server does', async () => {
-      mockSignUp.mockResolvedValue({ needsEmailConfirmation: false });
+    /** The auth server counts characters at the short end: four umlauts are four. */
+    it('refuses a password of four umlauts, as the auth server does', async () => {
       await renderScreen(<SignUpScreen />);
 
       await fillWith({ password: 'ääää' });
 
-      expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: 'ääää' }));
+      expect(mockSignUp).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Password')).toHaveProp(
+        'accessibilityHint',
+        'Passwords need at least 8 characters.',
+      );
+    });
+
+    it('takes a password of eight umlauts', async () => {
+      mockSignUp.mockResolvedValue({ needsEmailConfirmation: false });
+      await renderScreen(<SignUpScreen />);
+
+      await fillWith({ password: 'ä'.repeat(8) });
+
+      expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: 'ä'.repeat(8) }));
     });
 
     it('refuses a password longer than the auth server takes, and says why', async () => {
