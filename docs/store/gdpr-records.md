@@ -1019,14 +1019,16 @@ Laufprotokoll.
       von Resend vorunterzeichnet und gilt für jedes Konto; die unterzeichnete Fassung steht im
       Dashboard unter Settings → Documents zum Herunterladen (mit Datum privat ablegen). Er enthält
       die Standardvertragsklauseln der EU, und Resend ist nach dem EU-US Data Privacy Framework
-      zertifiziert. Was bleibt, in dieser Reihenfolge: eine eigene Domain des Betreibers, die Resend
-      dafür braucht, dort einrichten und bestätigen und ihre Region festlegen; die
-      SMTP-Einstellungen im gehosteten Projekt eintragen (GO-LIVE, „Before a second person can sign
-      up: custom SMTP“); dann Resend in der Datenschutzerklärung nennen (7, mit Sitz und Link; 8,
-      wenn er in den USA sitzt oder dort verarbeitet, mit seiner Absicherung; 9, wie lange er das
-      Versandprotokoll aufbewahrt) und hier Abschnitt 2 und V10 nachführen. Für das DSG zu prüfen:
-      ob Resend auch nach dem Swiss-US Data Privacy Framework zertifiziert ist oder sein DPA die
-      Anpassungen für die Schweiz enthält (Art. 16 DSG).
+      zertifiziert. Am 26. Dezember 2026 hat der Betreiber eine eigene Domain auf später verschoben;
+      bis dahin bleibt die E-Mail-Bestätigung aus, und Resend erhält weiterhin nichts. Was bleibt,
+      in dieser Reihenfolge: eine eigene Domain des Betreibers, die Resend dafür braucht, dort
+      einrichten und bestätigen und ihre Region festlegen; die SMTP-Einstellungen im gehosteten
+      Projekt eintragen (GO-LIVE, „Before a second person can sign up: custom SMTP“); dann Resend in
+      der Datenschutzerklärung nennen (7, mit Sitz und Link; 8, wenn er in den USA sitzt oder dort
+      verarbeitet, mit seiner Absicherung; 9, wie lange er das Versandprotokoll aufbewahrt) und hier
+      Abschnitt 2 und V10 nachführen. Für das DSG zu prüfen: ob Resend auch nach dem Swiss-US Data
+      Privacy Framework zertifiziert ist oder sein DPA die Anpassungen für die Schweiz enthält (Art.
+      16 DSG).
 - [ ] **GitHub (Webseiten, V13):** prüfen, ob GitHub für GitHub Pages als Auftragsbearbeiter
       handelt und einen Vertrag dafür anbietet (für ein privates Gratiskonto vermutlich nicht: zu
       prüfen) oder als eigener Verantwortlicher; wie lange es die IP-Adressen aufbewahrt; ob es

@@ -40,7 +40,7 @@ runs in Expo Go.
 | Item                                    | Cost                                              | Status                          | Blocks                                                               |
 | --------------------------------------- | ------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------- |
 | Supabase project in Zurich              | free tier (pauses when idle: "Traps to diarise")  | **not created**                 | everything — see "Setting up the hosted project"                     |
-| Custom SMTP (Resend)                    | free tier                                         | account opened; needs a domain  | any second user; password reset                                      |
+| Custom SMTP (Resend)                    | free tier                                         | waits for a domain, put off     | reset by email for anyone but you; email confirmation                |
 | Apple Developer Program                 | 99 USD/year (CHF 99 in Switzerland, **to check**) | not started                     | Phases 15–17: any install beyond Expo Go                             |
 | Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                         |
 | Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                       |
@@ -166,7 +166,13 @@ Recorded where the work is, not only here:
    The provider is Resend, where the operator has an account; it still needs a domain of the
    operator's own. Password reset and confirmation are built: both work by a code from the email,
    typed into the app, and the codes' settings and the emails' templates go to the project with its
-   config (step 1).
+   config (step 1). **Put off by the operator on 26 December 2026:** no domain for now, and the free
+   github.io address cannot stand in for one, since nobody but GitHub can set its DNS records. Until
+   there is a domain, email confirmation stays off, as `supabase/config.toml` has it, and Supabase's
+   own email service reaches only the addresses of the Supabase organization's members, two an hour.
+   So friends can sign up, but one who forgets their password, or typed their address wrong, cannot
+   get a new password by email: "I forgot my password" sends them nothing. Tell them so before they
+   sign up, and turn confirmation on before anyone outside that circle does.
 5. ~~Phase 10 push.~~ Dropped.
 6. ~~Phase 13a, which App Review will check.~~ Done, and so is Phase 12. Phases 13 and 14 remain.
 7. ~~Privacy policy and support page on the GitHub Pages site.~~ Live since 10 November 2026, to
