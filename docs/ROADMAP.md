@@ -424,9 +424,10 @@ Still open:
   navigation bar of a phone in light theme with button navigation, which may stay bright under the
   dark app, is read from React Native's source only: it is to be looked at on such a phone
   (ARCHITECTURE, "Dark theme only").
-- **The hosted project.** Everything above goes with its first `db push` and `config push`, and
-  whether it takes a code life of a day (`otp_expiry = 86400`) shows at that push. Custom SMTP, and
-  email confirmation on, before anyone else signs up (GO-LIVE).
+- **The hosted project.** Set up on 26 December 2026, with everything above but the emails' texts:
+  Supabase takes them only from a project with custom SMTP, which waits for a domain. It took a code
+  life of a day (`otp_expiry = 86400`). Email confirmation goes on with custom SMTP, before anyone
+  outside the circle of friends signs up (GO-LIVE).
 - **Who can tell whether an address has an account.** A taken username at sign-up, the project's
   emails for the hour used up, and the auth server's own answers still tell (ARCHITECTURE, "Who can
   tell whether an address has an account"). Closing the first needs a database change; the rest is

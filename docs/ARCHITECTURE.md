@@ -244,8 +244,10 @@ abroad, GDPR Art. 13 for where data goes, and "in the EU" would be wrong.
 Supabase's built-in email service **refuses to deliver to any address that is not on the
 project's team**, and is capped at two messages per hour across the whole project. With email
 confirmation enabled and no custom SMTP, a friend's signup therefore fails silently — the account
-is created and the confirmation code never arrives. (A link, when this was written; the emails
-carry a code since November 2026, see "Codes, not links" below.)
+is created and the confirmation code never arrives. (A link, when this was written; the app's own
+emails carry a code since November 2026, see "Codes, not links" below. A new project on the free
+plan sends them only once it has custom SMTP: until then Supabase does not let it change what the
+built-in service sends, which is a link.)
 
 So the order is: confirmation **off** while the only account is the operator's; configure custom
 SMTP (Resend, the provider chosen: docs/GO-LIVE.md, "Before a second person can sign up: custom
@@ -1036,7 +1038,9 @@ or for longer than any reason lasts, and `20261104120000_privacy_housekeeping.sq
   sign-in, sign-out and token refresh, with the email and IP address, and never removes one - not
   even with the account, since the entries name the user only inside a JSON payload, with no
   foreign key. Now they are kept 30 days (`private.sign_in_record_retention()`), long enough to
-  look into a break-in, and deleting an account takes its own at once.
+  look into a break-in, and deleting an account takes its own at once. On the hosted project GoTrue
+  writes them only once the operator has switched the log on in the dashboard: new projects have it
+  off (GO-LIVE, "Setting up the hosted project", step 2).
 - **Sign-up details.** The username and display name typed at sign-up stay in
   `auth.users.raw_user_meta_data`, and travel in every access token, long after the profile has
   changed; GoTrue keeps another copy in the email identity. The profile is the record of who
@@ -1402,8 +1406,7 @@ is made of.
 
 The notices the auth server can send of its own accord - of a changed password or address, among
 others (`[auth.email.notification]`) - have no template of the app's, and `config.toml` turns none
-of them on; whether a new hosted project sends any is to be checked (GO-LIVE, "Setting up the
-hosted project", step 2).
+of them on; the hosted project had them all off when it was set up (26 December 2026).
 
 - `otp_length = 8`, as many digits as the code field asks for (`EMAIL_CODE_LENGTH`), and
   `otp_expiry = 86400`, a day, where the auth server's own is an hour: someone who signs up in the

@@ -98,6 +98,12 @@ otp_length = 8
 # address.
 otp_expiry = 86400
 
+# The hosted project takes the subjects and texts below only once it has custom
+# SMTP: Supabase does not let a new project on the free plan change what its
+# built-in service sends, and refuses the whole push that tries. Until then the
+# push goes without them (docs/GO-LIVE.md, "Setting up the hosted project",
+# step 2).
+#
 # Both say what the code is for and what to do with it, in the app's words. The
 # auth server fills in {{ .Token }}, the code; nothing else of its own.
 [auth.email.template.confirmation]

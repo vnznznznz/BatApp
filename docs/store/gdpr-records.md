@@ -557,7 +557,9 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
     Passwort, eine weitere Registrierung derselben Adresse, Passwortänderung) `actor_id` (UUID),
     `actor_username` (= E-Mail-Adresse), `traits`, `ip_address`, `created_at`. Lokal ist
     `ip_address` in jeder Zeile leer, während `auth.sessions` die IP-Adresse hat (zuletzt gesehen
-    am 14. November 2026); ob das gehostete Projekt sie füllt: zu prüfen.
+    am 14. November 2026); ob das gehostete Projekt sie füllt: zu prüfen. Dort wird das Protokoll
+    erst geschrieben, wenn der Betreiber es im Dashboard einschaltet (GO-LIVE, „Setting up the hosted
+    project“, Schritt 2); bis dahin ist die Tabelle leer.
   - Supabase-Protokolle (Logs Explorer): Gateway – IP-Adresse, Methode, Pfad (bei Profilabfragen mit
     der eigenen Nutzer-ID, `/rest/v1/profiles?...&id=eq.<uuid>`; beim Speichern einer Stadt dazu die
     Bedingung, unter der gespeichert wird: die Nummer der Stadt, von der die Fledermäuse gerade
@@ -581,19 +583,19 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
     sonst erst nach den 30 Tagen. `private.remove_account` lässt alle Einträge bewusst stehen
     (V7). Die Tabelle selbst hat keine Nutzer-ID-Spalte und keinen Fremdschlüssel, und GoTrue
     räumt sie nicht auf.
-  - **Vorbehalt:** Hat die Rolle `postgres` auf dem gehosteten Projekt kein `DELETE`-Recht auf
-    `auth.audit_log_entries` (lokal hat sie es), überspringen beide Funktionen diesen Schritt ohne
-    Fehler: `tidy_up` nennt ihn dann in seinem Ergebnis (`sign-in log: …`, 4.5),
-    `delete_own_account()` meldet nichts. Auf dem gehosteten Projekt deshalb gleich nach dem
-    ersten `npx supabase@3.2.0 db push --remote --yes` `select private.tidy_up();` ausführen
-    (GO-LIVE, „Setting up the hosted project“, Schritt 4, hat den Befehl); es muss eine leere Liste
-    ergeben (`[]`; psql zeigt dieselbe leere Liste als `{}`; 5.2). Frühestens
-    31 Tage nach dem Start, wenn es überhaupt ältere Einträge geben kann, zusätzlich prüfen, dass
+  - **Vorbehalt:** Verlöre die Rolle `postgres` ihr `DELETE`-Recht auf `auth.audit_log_entries`
+    (lokal und auf dem gehosteten Projekt hat sie es, dort gesehen am 26. Dezember 2026),
+    überspringen beide Funktionen diesen Schritt ohne Fehler: `tidy_up` nennt ihn dann in seinem
+    Ergebnis (`sign-in log: …`, 4.5), `delete_own_account()` meldet nichts.
+    `select private.tidy_up();` (GO-LIVE, „Setting up the hosted project“, Schritt 4, hat den
+    Befehl) muss eine leere Liste ergeben (`[]`; psql zeigt dieselbe leere Liste als `{}`; 5.2), und
+    das tat es dort am selben Tag. Frühestens 31 Tage nach dem Start, wenn es überhaupt ältere
+    Einträge geben kann, zusätzlich prüfen, dass
     `select count(*) from auth.audit_log_entries where created_at < now() - interval '31 days'`
     nichts findet, der Auftrag also auch täglich läuft (Lücke L8).
-  - Server-Protokolle: nach dem Supabase-Tarif; im kostenlosen Tarif nach öffentlichen Angaben
-    vermutlich ein Tag (zu prüfen). Wo sie gespeichert werden: zu prüfen. Die Kontolöschung erreicht
-    sie nicht.
+  - Server-Protokolle: nach dem Supabase-Tarif; im kostenlosen Tarif ein Tag
+    ([Supabase-Dokumentation](https://supabase.com/docs/guides/observability/logs), nachgesehen am 26. Dezember 2026 über eine Websuche). Wo sie gespeichert werden: zu prüfen. Die Kontolöschung
+    erreicht sie nicht.
 - **Quelle:** lokale Prüfung (`\d auth.audit_log_entries`, Docker-Protokolle von `supabase_kong` und
   `supabase_auth`); `20261104120000_privacy_housekeeping.sql`; `src/features/profile/use-profile.ts`;
   `src/features/messages/messages.ts`.
@@ -604,8 +606,10 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO.
 - **Betroffene und Daten:** alle in V1 bis V8, soweit in der Datenbank.
 - **Empfänger:** Supabase.
-- **Löschfristen:** nach dem Tarif. Ob der kostenlose Tarif überhaupt Sicherungen hält, und wie
-  lange ein bezahlter: zu prüfen. Gelöschte Zeilen, auch gelöschte Konten, bleiben in einer
+- **Löschfristen:** nach dem Tarif. Der kostenlose macht keine automatischen Sicherungen, der
+  Pro-Tarif tägliche, die sieben Tage bleiben
+  ([Supabase-FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups), nachgesehen am 26.
+  Dezember 2026 über eine Websuche). Gelöschte Zeilen, auch gelöschte Konten, bleiben in einer
   Sicherung, bis sie überschrieben wird.
 - **Hinweis:** Wird je eine Sicherung zurückgespielt, sind seitdem gelöschte Konten und Briefe
   wieder da und müssen erneut gelöscht werden. Wie der Betreiber erkennt, welche das sind: zu
@@ -620,16 +624,18 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
   erneuten Bestätigung vor einer Änderung –, gibt es nur bei direkter Nutzung der API oder, die
   Einladung, durch den Betreiber; die App hat dafür keine Oberfläche. Auch sie tragen nur einen
   Code. Hinweise, die GoTrue von sich aus schicken kann (geändertes Passwort, geänderte Adresse und
-  andere; `[auth.email.notification]`), schaltet `supabase/config.toml` nicht ein; ob das gehostete
-  Projekt welche schickt, ist zu prüfen (GO-LIVE, „Setting up the hosted project“, Schritt 2). Ist
-  einer an, gehört er hierher, mit einer Vorlage der App ohne Link.
+  andere; `[auth.email.notification]`), schaltet `supabase/config.toml` nicht ein, und auf dem
+  gehosteten Projekt waren am 26. Dezember 2026 alle aus. Wird je einer eingeschaltet, gehört er
+  hierher, mit einer Vorlage der App ohne Link.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO.
 - **Betroffene:** Nutzer; bei falsch eingegebener oder fremder Adresse deren Inhaber.
 - **Daten:** Empfängeradresse; ein Code aus acht Ziffern, der einen Tag gilt; nur der neueste zählt,
-  und jeder wirkt einmal (`otp_length` und `otp_expiry` in `supabase/config.toml`; ob das gehostete
-  Projekt den Tag übernimmt: zu prüfen). Die E-Mails enthalten keinen Link (alle sechs Vorlagen in
-  `supabase/templates`, geprüft von `src/tests/email-codes.test.ts`). Die zum Adresswechsel nennt
-  die alte und die neue Adresse.
+  und jeder wirkt einmal (`otp_length` und `otp_expiry` in `supabase/config.toml`, vom gehosteten
+  Projekt am 26. Dezember 2026 übernommen). Die E-Mails der App enthalten keinen Link (alle sechs
+  Vorlagen in `supabase/templates`, geprüft von `src/tests/email-codes.test.ts`). Das gehostete
+  Projekt nimmt sie erst, wenn eigenes SMTP eingerichtet ist; bis dahin verschickt Supabase eigene
+  Texte mit einem Link, und nur an Mitglieder der Supabase-Organisation, also an den Betreiber. Die
+  zum Adresswechsel nennt die alte und die neue Adresse.
 - **Empfänger:** heute der eingebaute Mailversand von Supabase, der nur an Adressen des
   Projektteams zustellt (zwei E-Mails pro Stunde); später ein eigener SMTP-Anbieter als
   Auftragsverarbeiter (gewählt, noch nicht eingerichtet: 5.1); der Postfachanbieter des
@@ -936,7 +942,7 @@ dieses Verzeichnis, die Datenschutzerklärung und die Store-Formulare mit.
 | L5  | Keine Selbstauskunft und kein Export in der App                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Abfrage in Abschnitt 5.3                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | L6  | Betreiber und Supabase können jeden Brief im Klartext lesen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Die Zusage beschließen, nur gemeldete Briefe zu lesen; offen gelegt ist es schon                                                                                                                                                                                                                                                                                                                                                                                             |
 | L7  | Während einer Sperre bleiben neben der E-Mail-Adresse auch Passwort-Hash und Zeitpunkte zwei Jahre ab dem Entfernen stehen, die Sitzungen mit IP-Adresse und User-Agent bis zu rund 91 Tage                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Beim Entfernen auch die Sitzungen löschen (5.6), bei einer Drohung erst nach dem Export für die Polizei (GO-LIVE, „A threat“); einen anderen Grund, sie stehen zu lassen, gibt es dann nicht mehr. Dann die Datenschutzerklärung (3.8) mit ändern. Entscheidung des Betreibers                                                                                                                                                                                               |
-| L8  | Ob das gehostete Projekt `tidy_up` jeden Schritt erlaubt, ist offen. Fehlt ein Recht, wird nur dieser Schritt übersprungen und im Ergebnis genannt (4.5); der tägliche Lauf meldet trotzdem `succeeded`, und die Datenschutzerklärung stimmt an dieser Stelle nicht. Ob GoTrue ersetzte Refresh-Token aufräumt, ist ebenfalls offen; wenn nicht, wächst die Kette einer benutzten Sitzung um etwa eine Zeile je Stunde Nutzung                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `select private.tidy_up();` nach dem ersten `db push` und monatlich von Hand; es muss eine leere Liste ergeben (`[]`, in psql `{}`; 5.2, 5.7). Für die Token: `GOTRUE_DB_CLEANUP_ENABLED` auf dem gehosteten Projekt erfragen, sonst `tidy_up` ersetzte Token nach einem Tag löschen lassen (Code-Änderung; vorher prüfen, dass GoTrues Erkennung wiederverwendeter Token das verträgt)                                                                                      |
+| L8  | Das gehostete Projekt erlaubt `tidy_up` jeden Schritt (leere Liste am 26. Dezember 2026). Fehlte je ein Recht, würde nur dieser Schritt übersprungen und im Ergebnis genannt (4.5); der tägliche Lauf meldet trotzdem `succeeded`, und die Datenschutzerklärung stimmte an dieser Stelle nicht. Das Anmeldeprotokoll schreibt das Projekt erst, wenn der Betreiber es im Dashboard einschaltet (V8). Ob GoTrue ersetzte Refresh-Token aufräumt, ist offen; wenn nicht, wächst die Kette einer benutzten Sitzung um etwa eine Zeile je Stunde Nutzung                                                                                                                                                                                                                                                                                                                                                                                                           | `select private.tidy_up();` nach dem ersten `db push` und monatlich von Hand; es muss eine leere Liste ergeben (`[]`, in psql `{}`; 5.2, 5.7). Für die Token: `GOTRUE_DB_CLEANUP_ENABLED` auf dem gehosteten Projekt erfragen, sonst `tidy_up` ersetzte Token nach einem Tag löschen lassen (Code-Änderung; vorher prüfen, dass GoTrues Erkennung wiederverwendeter Token das verträgt)                                                                                      |
 | L9  | Ordnung, keine Nutzerdaten im engeren Sinn: im Supabase Studio gespeicherte SQL-Schnipsel können Nutzer-IDs aus dem Runbook enthalten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Schnipsel ohne IDs speichern, gelegentlich aufräumen                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | L10 | Nur eine Web-Version (nicht geplant) läge die Sitzung, und solange ein Code nicht getan hat, wofür er war, der Merkzettel dazu, im Klartext in localStorage (oder nur im Speicher, wo der Browser localStorage verweigert); dazu stünde die E-Mail-Adresse, mit der jemand „I forgot my password“ drückt, in der Adresse der Seite und im Verlauf des Browsers (`/reset-password?email=…`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Vor einer Web-Version lösen                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | L11 | Ob ein Benutzername vergeben ist, verrät eine Registrierung jedem, auch ohne Konto: Mit einer Adresse, die noch kein Konto hat, schlägt sie für einen vergebenen Namen fehl. Mit einem Konto verrät es auch eine Freundschaftsanfrage; dort zählen nur Treffer gegen die Grenze von 20 neuen Anfragen je Stunde (V2, V3). Ob eine E-Mail-Adresse ein Konto hat, sagt eine Registrierung offen, solange die Bestätigung aus ist („There is already an account with that email address“). Ist sie an, verrät es die App noch auf zwei Wegen: Solange das Projekt alle E-Mails der Stunde verschickt hat, antwortet sie auf eine Adresse mit bestätigtem Konto anders als auf eine ohne; und wer einen vergebenen Benutzernamen kennt, kann mit ihm Adressen durchprobieren, denn an ihm scheitert die Registrierung nur für eine Adresse ohne Konto. Der Anmeldeserver verrät es außerdem selbst, was immer die App zeigt (GO-LIVE, „Known gaps already logged“) | Beim Benutzernamen eine Änderung an der Datenbank: eine Registrierung, die an einem vergebenen Namen nicht scheitert, oder eine Prüfung der Namen, die keine Adresse braucht; ob sie nötig ist, entscheidet der Betreiber. Bei der Adresse die Schritte 2 und 4 in GO-LIVE, „Before a second person can sign up“: ein E-Mail-Limit weit über den Registrierungen einer Stunde, die Bestätigung an (L3). Was der Anmeldeserver sonst selbst verrät, kann die App nicht ändern |
@@ -991,8 +997,9 @@ Laufprotokoll.
       seit dem **25. November 2026**; nie ein früheres Datum dafür einsetzen. Der frühere Weg
       („Request DPA“, dann ein Dokument über PandaDoc zum Unterzeichnen) ist nicht mehr nötig. Der
       Bau der Webseiten mit `LAUNCH_STATE=live` verlangt dieses Datum als `DPA_SINCE=2026-11-25`
-      und bricht ohne es ab, ebenso mit einem `EFFECTIVE_DATE` davor. Live wird erst gebaut, wenn
-      auch das Projekt in Zürich besteht; bis dahin die Webseiten nur mit
+      und bricht ohne es ab, ebenso mit einem `EFFECTIVE_DATE` davor. Das Projekt in Zürich, die
+      andere Voraussetzung, besteht seit dem 26. Dezember 2026. Live wird gebaut, kurz bevor jemand
+      außer dem Betreiber ein Konto bekommt; bis dahin die Webseiten nur mit
       `LAUNCH_STATE=before-launch` bauen, also mit dem Hinweis oben auf jeder Seite, dass Night
       Courier noch nicht gestartet ist (GO-LIVE, „Where the web pages live“).
 - [ ] **Supabase, Inhalt des DPA:** `https://supabase.com/legal/dpa` und
@@ -1047,14 +1054,11 @@ Laufprotokoll.
 - [x] Das Repository `vnznznznz.github.io` anlegen und die Datenschutzerklärung mit ausgefüllten
       Platzhaltern unter `{{PRIVACY_POLICY_URL}}` veröffentlichen, die Kontaktseite unter
       `{{SUPPORT_URL}}` (V13): geschehen am 10. November 2026.
-- [ ] Die Seiten mit dem Hinweis neu bauen und veröffentlichen, dass Night Courier noch nicht
-      gestartet ist. Die Fassung vom 10. November 2026 trägt ihn nicht: Sie nennt das Projekt in
-      Zürich als Tatsache, bevor es besteht, und den DPA, bevor jemand nachgesehen hatte, ob er
-      gilt. Befehl und Prüfung stehen in GO-LIVE, „Where the web pages live“
-      (`LAUNCH_STATE=before-launch`, das Datum des Tages als `EFFECTIVE_DATE`); erledigt ist es,
-      wenn die Prüfung dort 2, 1 und 1 ausgibt.
+- [x] Die Seiten mit dem Hinweis neu bauen und veröffentlichen, dass Night Courier noch nicht
+      gestartet ist. Die Fassung vom 10. November 2026 trug ihn nicht. Geschehen mit der Fassung vom 21. November 2026; die Prüfung aus GO-LIVE, „Where the web pages live“, ergab am 26. Dezember
+      2026 wie verlangt 2, 1 und 1.
 - [ ] Die PRÜFEN-Hinweise der Datenschutzerklärung abarbeiten. Sie waren beim Veröffentlichen noch
-      offen; bis dahin, und bis das Projekt in Zürich besteht (5.1), die Seiten nur mit
+      offen; bis dahin, und bis Night Courier startet, die Seiten nur mit
       `LAUNCH_STATE=before-launch` bauen, also mit dem Hinweis, dass Night Courier noch nicht
       gestartet ist (GO-LIVE, „Where the web pages live“).
 - [ ] Klären, ob ein Vertreter in der EU nach Art. 27 DSGVO nötig ist (Abschnitt 1; rechtlicher
@@ -1070,19 +1074,30 @@ Laufprotokoll.
       Datenschutzerklärung so ändern, wie ihr PRÜFEN- bzw. TO-CHECK-Hinweis es sagt (drei Stellen
       je Sprache), und die Seiten mit neuem `EFFECTIVE_DATE` neu bauen (GO-LIVE,
       „Where the web pages live“).
-- [ ] Nach dem ersten `npx supabase@3.2.0 db push --remote --yes` auf das gehostete Projekt
-      (GO-LIVE, „Setting up the hosted project“, Schritt 4, mit den Befehlen für die Abfragen):
-      `select jobname, schedule from cron.job`
-      zeigt `deliver-due-messages`, `forget-old-reports` und `tidy-up`, und
-      `select private.tidy_up();` ergibt eine leere Liste (`[]`, in psql `{}`; 4.5, V8,
-      L8). Der Aufruf löscht nichts, was der tägliche Auftrag nicht auch löschen würde. Nennt das
-      Ergebnis einen Schritt, stimmt die Datenschutzerklärung (3.1, 3.8, 3.9, 9) an dieser Stelle
-      nicht: Supabase-Support fragen oder die Erklärung anpassen, bis es gelöst ist. Frühestens 31
-      Tage nach dem Start zusätzlich die Abfrage aus V8.
+- [x] Nach dem Einspielen der Migrationen auf das gehostete Projekt (GO-LIVE, „Setting up the hosted
+      project“, Schritt 4, mit den Befehlen für die Abfragen): Am 26. Dezember 2026 zeigte
+      `select jobname, schedule from cron.job` die Aufträge `deliver-due-messages`,
+      `forget-old-reports` und `tidy-up`, und `select private.tidy_up();` ergab eine leere Liste
+      (`[]`, in psql `{}`; 4.5, V8). Der Aufruf löscht nichts, was der tägliche Auftrag nicht auch
+      löschen würde. Nennt das Ergebnis je einen Schritt, stimmt die Datenschutzerklärung (3.1, 3.8,
+      3.9, 9) an dieser Stelle nicht: Supabase-Support fragen oder die Erklärung anpassen, bis es
+      gelöst ist.
+- [ ] Das Anmeldeprotokoll im Dashboard einschalten: Authentication → Audit Logs → „Write audit logs
+      to the database“ (V8; GO-LIVE, „Setting up the hosted project“, Schritt 2). Neue Projekte haben
+      es aus, und Supabases API ändert es nicht.
+- [ ] Frühestens 31 Tage nach dem Start die Abfrage aus V8, zum Beispiel so (GO-LIVE, „Setting up the
+      hosted project“, sagt, was der Befehl braucht); sie muss 0 ergeben:
+
+  ```bash
+  npx supabase@3.2.0 db query --remote --read-only \
+    "select count(*) from auth.audit_log_entries where created_at < now() - interval '31 days'"
+  ```
+
 - [ ] Eine Frist für das Postfach festlegen (V11).
 - [ ] Entscheiden, ob die Zusage „Ich lese Briefe nur, wenn sie mir gemeldet werden“ gilt (L6).
-- [ ] Im gewählten Supabase-Tarif nachsehen: wie lange Protokolle aufbewahrt werden und wo, ob und
-      wie lange es Sicherungen gibt. In V8, V9 und die Datenschutzerklärung (3.9, 9) eintragen.
+- [ ] Was der kostenlose Supabase-Tarif aufbewahrt, in die Datenschutzerklärung (3.9, 9) eintragen:
+      Server-Protokolle einen Tag, keine automatischen Sicherungen (V8, V9; nachgesehen am 26.
+      Dezember 2026). Wo die Protokolle gespeichert werden, ist noch offen.
 - [ ] Prüfen, ob eine Datenschutz-Folgenabschätzung nötig ist – nach dem DSG bei voraussichtlich
       hohem Risiko (Art. 22 DSG), nach der DSGVO nach Art. 35: Minderjährige als schutzbedürftige
       Betroffene, dazu Freitext, der sensible Daten enthalten kann. Nach den Leitlinien der
@@ -1558,22 +1573,20 @@ Betreiber noch selbst tut:
    Unterauftragsverarbeiter (Cloudflare vor der API? Ort der Protokolle?), ob eine
    Transfer-Folgenabschätzung nötig ist oder das Swiss-US bzw. EU-US Data Privacy Framework
    greift; die Verschlüsselung gespeicherter Daten.
-9. Supabase-Tarif: Aufbewahrung der Protokolle (kostenlos vermutlich ein Tag), Sicherungen und ihre
-   Dauer, ob Sitzungs-Höchstdauer und Inaktivitäts-Timeout verfügbar sind; und ob, wann und mit
-   welcher Vorwarnung Supabase ein kostenloses Projekt ohne Aktivität pausiert. Solange ein
-   Projekt pausiert ist, ruhen alle Löschaufträge aus 4.5 und holen erst beim ersten Lauf danach
-   auf (GO-LIVE, „Traps to diarise“, mit den drei Möglichkeiten, damit umzugehen).
-10. GoTrue und Postgres gehostet: ob `select private.tidy_up();` eine leere Liste ergibt, die Rolle
-    `postgres` also jeden Schritt an den Tabellen von Supabase ausführen darf (sonst überspringt
-    `tidy_up` diesen Schritt und nennt ihn, und `delete_own_account` überspringt das Löschen im
-    Anmeldeprotokoll still, 4.5); ob `tidy-up` in `cron.job` steht; ob `ip_address` im
-    Anmeldeprotokoll gefüllt wird (lokal ist es leer, V8); ob
-    `GOTRUE_DB_CLEANUP_ENABLED` gesetzt ist und, wenn nicht, ob `tidy_up` ersetzte Refresh-Token
-    selbst löschen kann; Bereinigung abgelaufener Einmal-Token; ob die Sperre greift, wenn beim
-    Entfernen auch die Sitzungen gelöscht werden; ob das gehostete Projekt die Codes aus
-    `config.toml` übernimmt (acht Ziffern, ein Tag) und die E-Mails mit den Vorlagen ohne Link
-    verschickt (V10); ob pg_graphql dort nichts ausliefert und die Publikation `supabase_realtime`
-    leer bleibt (beides prüft das Einrichten noch nicht, GO-LIVE, „Known gaps already logged“).
+9. Supabase-Tarif: ob Sitzungs-Höchstdauer und Inaktivitäts-Timeout verfügbar sind, und ob der
+   Zustellauftrag als Aktivität zählt. Nachgesehen am 26. Dezember 2026: Protokolle ein Tag, keine
+   automatischen Sicherungen (V8, V9), und ein kostenloses Projekt mit zu wenig Aktivität in sieben
+   Tagen kann pausiert werden, etwa eine Woche nach einer Warnung per E-Mail. Solange ein Projekt
+   pausiert ist, ruhen alle Löschaufträge aus 4.5 und holen erst beim ersten Lauf danach auf
+   (GO-LIVE, „Traps to diarise“, mit den drei Möglichkeiten, damit umzugehen).
+10. GoTrue und Postgres gehostet: ob `ip_address` im Anmeldeprotokoll gefüllt wird, sobald es
+    eingeschaltet ist (lokal ist es leer, V8); ob `GOTRUE_DB_CLEANUP_ENABLED` gesetzt ist und, wenn
+    nicht, ob `tidy_up` ersetzte Refresh-Token selbst löschen kann; Bereinigung abgelaufener
+    Einmal-Token; ob die Sperre greift, wenn beim Entfernen auch die Sitzungen gelöscht werden; ob
+    das gehostete Projekt mit eigenem SMTP die E-Mails mit den Vorlagen ohne Link verschickt (V10).
+    Nicht mehr hier, weil auf dem gehosteten Projekt am 26. Dezember 2026 gesehen: `tidy_up` ergibt
+    eine leere Liste, und `tidy-up` steht in `cron.job`; die Codes haben acht Ziffern und gelten
+    einen Tag; pg_graphql ist nicht installiert, und die Publikation `supabase_realtime` ist leer.
     Nicht mehr hier, weil am lokalen Stack gesehen und das gehostete Projekt mit demselben GoTrue
     läuft: dass Abmelden alle Sitzungen löscht (V1) und dass eine abgelehnte Erneuerung eines
     gesperrten Kontos `updated_at` der Sitzung nicht setzt (V7).

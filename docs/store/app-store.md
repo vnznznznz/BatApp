@@ -631,18 +631,21 @@ it again from step 1, because Apple wants a demo account that does not expire.
       Store Connect. It costs 99 USD a year; in Switzerland Apple charges CHF 99 (**to check** on
       the enrolment page), and every TestFlight build stops working if it lapses. A free app needs
       no Paid Apps agreement and no banking or tax forms (**to check** on the Agreements page).
-- [ ] Hosted Supabase project set up and checked (GO-LIVE, "Setting up the hosted project"), step 4
-      included: `cron.job` lists `deliver-due-messages`, `forget-old-reports` and `tidy-up`, and
-      `select private.tidy_up();` returns an empty list (`[]`; psql prints `{}`). Anything else
-      names a step the job skips for want of
-      a privilege; until that is fixed, what section 3 and the privacy policy say about the sign-in
-      log (30 days), sessions (90 days unused), the names from sign-up, unconfirmed sign-ups (a
-      week after their last code) and removed accounts is wrong.
+- [x] Hosted Supabase project set up (GO-LIVE, "Setting up the hosted project"), step 4 included,
+      on 26 December 2026: `cron.job` lists `deliver-due-messages`, `forget-old-reports` and
+      `tidy-up`, and `select private.tidy_up();` returns an empty list (`[]`; psql prints `{}`). Were
+      it ever to name a step, the job skips that step for want of a privilege, and until that is
+      fixed, what section 3 and the privacy policy say about the sign-in log (30 days), sessions (90
+      days unused), the names from sign-up, unconfirmed sign-ups (a week after their last code) and
+      removed accounts is wrong.
+- [ ] The sign-in log switched on in the dashboard (GO-LIVE, "Setting up the hosted project", step
+      2). Until it is, the server keeps no such log, and section 3 and the privacy policy describe
+      one that is not there.
 - [ ] Custom SMTP set up and email confirmation on before the second person signs up, and so before
       the first submission, because the reviewer may create an account (GO-LIVE, "Before a second
-      person can sign up"). The emails need the templates and code settings of
-      `supabase/config.toml` on the hosted project, which a config push carries (GO-LIVE, "Setting
-      up the hosted project"). Then try a sign-up on a device: the email carries an 8-digit code and
+      person can sign up"). The code settings of `supabase/config.toml` are on the hosted project;
+      the emails' texts can follow only once custom SMTP is set up, with a config push right after
+      it (step 2 there). Then try a sign-up on a device: the email carries an 8-digit code and
       no link, and the code typed into the app signs the account in. Try "I forgot my password"
       once as well: its code, typed in with a new password, saves the password. Then change section
       3.10 of both privacy policies as their TO CHECK and PRÜFEN comments say, and rebuild the pages
@@ -659,8 +662,8 @@ it again from step 1, because Apple wants a demo account that does not expire.
       company) as processor, and the USA for Supabase Inc., Microsoft (the mailbox), GitHub (the
       web pages), and Apple and Google (for testers).
 - [ ] What the published policy says, checked against the real project: its TO CHECK and PRÜFEN
-      notes were still open when it went up. Until they are worked through and the hosted project
-      exists, every rebuild uses `LAUNCH_STATE=before-launch` (GO-LIVE, "Where the web pages live").
+      notes were still open when it went up. Until they are worked through and Night Courier starts,
+      every rebuild uses `LAUNCH_STATE=before-launch` (GO-LIVE, "Where the web pages live").
       Among them: read Supabase's sub-processor list before the policy says "hosted in
       Switzerland" without that qualification. And the two periods the policy does not give yet,
       for Supabase's server logs and for backups (its sections 3.9 and 9): the description's last
@@ -670,11 +673,10 @@ it again from step 1, because Apple wants a demo account that does not expire.
       needs no signature, and it has demonstrably applied since 25 November 2026, when the operator
       saw that in the dashboard. Sections 7 and 8 of the privacy policy say the agreement exists; a
       build with `LAUNCH_STATE=live` asks for that date as `DPA_SINCE=2026-11-25` (GO-LIVE, "Where
-      the web pages live"), and until the hosted project exists every page carries the notice that
-      Night Courier has not started. **To check:** whether Supabase Inc. is certified
-      under the Swiss-US Data Privacy Framework, or else which contractual safeguards (such as the
-      standard contractual clauses) the DPA gives, and whether it covers disclosures under the Swiss
-      DSG as well as the GDPR.
+      the web pages live"), and until Night Courier starts every page carries the notice that it has
+      not. **To check:** whether Supabase Inc. is certified under the Swiss-US Data Privacy
+      Framework, or else which contractual safeguards (such as the standard contractual clauses) the
+      DPA gives, and whether it covers disclosures under the Swiss DSG as well as the GDPR.
 - [x] Support page (`support-page.md`) live at `{{SUPPORT_URL}}`
       (`https://vnznznznz.github.io/night-courier/`, the site's `night-courier/index.html`) since
       10 November 2026, with its placeholders filled in only in the site repository's copy. It
@@ -792,15 +794,15 @@ Collected from above, so none is lost:
 10. The trader declaration at the time of any App Store release (non-trader expected), and whether
     App Store Connect asks for it before external TestFlight testing.
 11. That a password stored only as a bcrypt hash needs no entry under Other Data Types.
-12. That `select private.tidy_up();` returns an empty list on the hosted project (GO-LIVE,
-    "Setting up the
-    hosted project", step 4), which the 30 days and the 90 days in section 3 rest on, and how long
-    Supabase's plan keeps its logs.
+12. That the hosted project writes the sign-in log, once it is switched on (GO-LIVE, "Setting up the
+    hosted project", step 2), which the 30 days in section 3 are about. (That `select
+private.tidy_up();` returns an empty list there was seen on 26 December 2026; the free plan
+    keeps its server logs for one day, by Supabase's documentation.)
 13. What App Store Connect shows about a tester who joined through the public link (section 6,
     "Groups and the public link"). Privacy policy 3.12 waits for the same answer.
 14. That the hosted project sends the code emails from the app's templates, with the code and no
-    link, and that a sign-up and a reset finish with them on a device, once email confirmation is
-    on (section 7).
+    link, once it has custom SMTP (until then it cannot), and that a sign-up and a reset finish with
+    them on a device, once email confirmation is on (section 7).
 15. The web pages on GitHub Pages (top of this file, section 2): that "Enforce HTTPS" is on, how
     long GitHub keeps its visitor logs and whether GitHub is certified under the Data Privacy
     Framework, whether the Privacy Policy URL can differ per localisation, and that Apple agrees the

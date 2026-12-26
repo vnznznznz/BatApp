@@ -45,9 +45,9 @@ Reporting and blocking are built (13a, which App Review checks), with house rule
 account agrees to; operators, see "Handling a report" in [`docs/GO-LIVE.md`](docs/GO-LIVE.md). There
 are no push notifications, by decision. The flight animation (12) is built: wing beat, drift and a
 drawn flight. Under Reduce Motion the wings and the drift stop; where each bat is on its way still
-updates. Not done yet: the hosted Supabase project (see
-"Setting up the hosted project" in GO-LIVE), the custom SMTP its emails need before anyone else can
-sign up, and testing on real devices.
+updates. The hosted Supabase project is set up since 26 December 2026 (see "Setting up the hosted
+project" in GO-LIVE). Not done yet: the custom SMTP its emails need, which waits for a domain, and
+testing on real devices.
 
 ## Requirements
 
@@ -115,7 +115,9 @@ the functions the app calls, the 4,308 cities, and the three scheduled jobs - de
 old reports and the nightly tidy-up (pg_cron is enabled by the migrations). Run it again whenever a
 migration is added. It does not run `supabase/seed.sql`. `config push` sends the settings that
 `supabase/config.toml` declares, the email templates in `supabase/templates` among them, and leaves
-everything else on the project as it is - read the note at the top of that file first.
+everything else on the project as it is - read the note at the top of that file first. A new project
+on the free plan refuses that push, all of it, until it has custom SMTP: Supabase does not let it
+change its emails before. GO-LIVE has the push without them.
 
 For the real project, follow "Setting up the hosted project" in
 [`docs/GO-LIVE.md`](docs/GO-LIVE.md): the same commands, with a check after each one that shows it
@@ -164,8 +166,9 @@ in `supabase/config.toml`; the templates are in `supabase/templates`).
 
 Email confirmation is off in `supabase/config.toml` (`enable_confirmations = false`), on the local
 stack as on a project the file is pushed to, until the project sends its email through custom SMTP:
-Supabase's built-in email service delivers only to the project's own team. While it is off, a new
-account is signed in at once and nobody is asked for a code. Switching it on is a step of its own
+Supabase's built-in email service delivers only to the project's own team, and on a new project on
+the free plan in its own words, with a link and no code. While confirmation is off, a new account is
+signed in at once and nobody is asked for a code. Switching it on is a step of its own
 in [`docs/GO-LIVE.md`](docs/GO-LIVE.md), "Before a second person can sign up: custom SMTP".
 
 ## Scripts

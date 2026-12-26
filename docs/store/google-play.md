@@ -746,7 +746,9 @@ A short note, not legal advice.
 - [ ] Play Console developer account (personal, 25 USD once) created and identity-verified.
       Verify its contact email and phone, and sign in at least every 180 days (GO-LIVE, "Traps to
       diarise").
-- [ ] Hosted Supabase project set up and checked (GO-LIVE, "Setting up the hosted project").
+- [x] Hosted Supabase project set up (GO-LIVE, "Setting up the hosted project"): on 26 December 2026.
+- [ ] The sign-in log switched on there, in the dashboard (the same section, step 2): sections 5 and
+      6 describe it.
 - [ ] Custom SMTP and email confirmation on before the second person signs up (GO-LIVE, "Before a
       second person can sign up"), and a sign-up and "I forgot my password" tried with the code
       emails on a device, as `app-store.md`, section 7, describes. Then change section 3.10 of both
@@ -756,15 +758,15 @@ A short note, not legal advice.
       demonstrably applied since 25 November 2026 (`gdpr-records.md` 5.1); a build with
       `LAUNCH_STATE=live` asks for that date as `DPA_SINCE` (GO-LIVE, "Where the web pages live").
       Whether it holds the safeguard for the USA that the privacy policy's section 8 names, the
-      standard contractual clauses, is still **to check** (5.1). Until the hosted project exists,
-      every page carries the notice that Night Courier has not started.
+      standard contractual clauses, is still **to check** (5.1). Until Night Courier starts, every
+      page carries the notice that it has not.
 - [x] Privacy policy published on GitHub Pages at `{{PRIVACY_POLICY_URL}}`
       (`https://vnznznznz.github.io/night-courier/privacy-policy.de.html`, the English version
       alongside) since 10 November 2026, with the placeholders filled in only in the site
       repository `vnznznznz.github.io`, never in this one, and the database's location named as
-      Switzerland. It is the only page with the postal address. Until the hosted project exists,
-      and the policy's TO CHECK and PRÜFEN notes are worked through (`app-store.md`,
-      section 7, has the item), every rebuild uses `LAUNCH_STATE=before-launch`.
+      Switzerland. It is the only page with the postal address. Until Night Courier starts, and the
+      policy's TO CHECK and PRÜFEN notes are worked through (`app-store.md`, section 7, has the
+      item), every rebuild uses `LAUNCH_STATE=before-launch`.
 - [x] Support page live at `{{SUPPORT_URL}}` (`https://vnznznznz.github.io/night-courier/`, from
       `support-page.md`) since 10 November 2026, with the account deletion text (section 6), and
       without the postal address: it points to the privacy policy for that. Rebuild it whenever

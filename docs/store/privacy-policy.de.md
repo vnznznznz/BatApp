@@ -13,10 +13,9 @@ Hinweise für den Betreiber - vor dem Veröffentlichen entfernen, wie alle Komme
    Konto, Namen von der Registrierung, alte Stadt, private.remove_account mit einer Sperre von zwei
    Jahren ab dem Entfernen. Ändert sich daran etwas, die Abschnitte 3.1, 3.2, 3.8, 3.9, 5, 6, 9 und
    11 und "Kurz gesagt" anpassen. Auf dem gehosteten Projekt muss "select private.tidy_up();" eine
-   leere Liste ergeben (docs/GO-LIVE.md, "Setting up the hosted project", Schritt 4). Sonst nennt
-   die Liste
-   jeden Schritt, den der Auftrag mangels Recht überspringt, und was diese Erklärung dazu sagt,
-   stimmt nicht.
+   leere Liste ergeben (docs/GO-LIVE.md, "Setting up the hosted project", Schritt 4), und das tat
+   es am 26. Dezember 2026. Sonst nennt die Liste jeden Schritt, den der Auftrag mangels Recht
+   überspringt, und was diese Erklärung dazu sagt, stimmt nicht.
 5. Abschnitt 5 (iPhone) beschreibt den Schlüsselbund mit WHEN_UNLOCKED_THIS_DEVICE_ONLY
    (KEYCHAIN_OPTIONS in src/lib/secure-storage.ts, Commit 3a343b0). Wird das zurückgenommen, den
    alten Satz wieder einsetzen: "Einträge im Schlüsselbund können in verschlüsselten Backups
@@ -482,10 +481,12 @@ oder Betriebssystems (den sogenannten User-Agent).
   dem gehosteten Projekt an, kann der Satz lauten: "Ersetzte Token löscht Supabase nach 24 Stunden."
 - Anmeldeprotokoll: Die 30 Tage und das Löschen mit dem Konto kommen aus der Migration
   20261104120000_privacy_housekeeping.sql (tidy_up, delete_own_account), am 4. November 2026 gegen
-  das echte GoTrue des lokalen Stacks geprüft. Fehlt der Rolle postgres auf dem gehosteten Projekt
-  das Recht, überspringen beide den Schritt ohne Fehler; tidy_up nennt ihn dann in seiner Rückgabe.
-  Die Prüfung: "select private.tidy_up();" muss eine leere Liste ergeben (docs/GO-LIVE.md, "Setting
-  up the hosted project", Schritt 4; lokal ist sie leer).
+  das echte GoTrue des lokalen Stacks geprüft. Auf dem gehosteten Projekt hat die Rolle postgres das
+  Recht dazu (tidy_up ergab am 26. Dezember 2026 eine leere Liste), geschrieben wird das Protokoll
+  dort aber erst, wenn der Betreiber es im Dashboard einschaltet: Neue Projekte haben es aus
+  (docs/GO-LIVE.md, "Setting up the hosted project", Schritt 2). Bleibt es aus, den Absatz zum
+  Anmeldeprotokoll hier, seine Zeile in Abschnitt 9 und die Erwähnungen in 3.8 und 11 streichen, in
+  beiden Sprachen: Supabase behält diese Ereignisse dann nur in seinen Server-Protokollen.
   delete_own_account erkennt die Einträge an payload->>'actor_id', und ebenso
   private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die eine
   Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das
@@ -546,22 +547,22 @@ Woche, auch solange die Bestätigung aus ist; anmelden kann es sich nicht. Ein K
 Anmeldeserver für einen Anmeldecode anlegt (/auth/v1/otp, von der App nie benutzt), gilt als
 Registrierung (Entscheidung des Betreibers). Die 8 Ziffern und der Tag des Codes sind
 otp_length und otp_expiry = 86400 in supabase/config.toml, und die Vorlagen in supabase/templates
-sagen dasselbe. Das gehostete Projekt verschickt sie erst, wenn config push sie dorthin gebracht
-hat (docs/GO-LIVE.md, "Setting up the hosted project"); seine eigenen Vorlagen enthalten einen
-Link. Nach diesem push prüfen, ob das gehostete Projekt den Tag übernommen hat, und wenn es weniger
-erlaubt, es überall ändern, wo docs/GO-LIVE.md ("Setting up the hosted project", Schritt 2) es
-aufzählt, auch hier in beiden Sprachen. Sobald die Bestätigung an ist, in Abschnitt 4 auch "Solange
-E-Mail-Adressen bei der Registrierung noch nicht bestätigt werden (Abschnitt 3.10), sagt das ein
-Registrierungsversuch mit ihr offen; danach" streichen und "können es die Antworten des
-Anmeldeservers verraten" stehen lassen (docs/GO-LIVE.md, "Known gaps already logged"). Der
-Auth-Server kann auch eigene Hinweise schicken, unter anderem über ein geändertes Passwort oder eine
-geänderte Adresse ([auth.email.notification]); supabase/config.toml schaltet keinen davon ein. Ob
-das gehostete Projekt welche schickt, ist zu prüfen (docs/GO-LIVE.md, "Setting up the hosted
-project", Schritt 2). Ist einer an, ihn hier nennen und ihm, wie GO-LIVE sagt, eine Vorlage der App
-ohne Link geben, oder ihn ausschalten. Was ein solches Konto zu deinem macht: finishSignUp und
-verifyResetCode in src/features/auth/auth-context.tsx und die Migration
-20261121160000_confirmation_clears_password.sql. Nach einer verlorenen Antwort bleibt das Konto,
-wie die frühere Registrierung es angelegt hat (Entscheidung des Betreibers): CodeUnanswered und
+sagen dasselbe. Das gehostete Projekt hat den Tag übernommen (26. Dezember 2026). Die Vorlagen nimmt
+es erst, wenn eigenes SMTP eingerichtet ist; bis dahin enthalten seine E-Mails einen Link und
+erreichen nur den Betreiber, sonst bekommt niemand welche (docs/GO-LIVE.md, "Before a second person
+can sign up", Schritt 2). Ändert sich der Tag je, ihn überall ändern, wo docs/GO-LIVE.md ("Setting
+up the hosted project", Schritt 2) es aufzählt, auch hier in beiden Sprachen. Sobald die Bestätigung
+an ist, in Abschnitt 4 auch "Solange E-Mail-Adressen bei der Registrierung noch nicht bestätigt
+werden (Abschnitt 3.10), sagt das ein Registrierungsversuch mit ihr offen; danach" streichen und
+"können es die Antworten des Anmeldeservers verraten" stehen lassen (docs/GO-LIVE.md, "Known gaps
+already logged"). Der Auth-Server kann auch eigene Hinweise schicken, unter anderem über ein
+geändertes Passwort oder eine geänderte Adresse ([auth.email.notification]); supabase/config.toml
+schaltet keinen davon ein, und auf dem gehosteten Projekt waren am 26. Dezember 2026 alle aus. Wird
+je einer eingeschaltet, ihn hier nennen und ihm, wie GO-LIVE sagt, eine Vorlage der App ohne Link
+geben, oder ihn ausschalten. Was ein solches Konto zu deinem macht: finishSignUp und verifyResetCode
+in src/features/auth/auth-context.tsx und die Migration
+20261121160000_confirmation_clears_password.sql. Nach einer verlorenen Antwort bleibt das Konto, wie
+die frühere Registrierung es angelegt hat (Entscheidung des Betreibers): CodeUnanswered und
 NAMES_NOT_CHOSEN in auth-context.tsx, MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx und
 confirmedJustBefore in src/features/auth/unfinished.ts. -->
 

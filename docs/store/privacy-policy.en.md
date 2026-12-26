@@ -13,9 +13,8 @@ Notes for the operator - remove before publishing, like every comment in this fi
    from sign-up, the old city, private.remove_account with a ban of two years from the removal. If
    that changes, update sections 3.1, 3.2, 3.8, 3.9, 5, 6, 9 and 11 and "In short". On the hosted
    project, "select private.tidy_up();" must return an empty list (docs/GO-LIVE.md, "Setting up the
-   hosted project", step 4). Otherwise the list names every step the job skips for want of a
-   privilege,
-   and what this policy says about it is wrong.
+   hosted project", step 4), and did on 26 December 2026. Otherwise the list names every step the
+   job skips for want of a privilege, and what this policy says about it is wrong.
 5. Section 5 (iPhone) describes the keychain with WHEN_UNLOCKED_THIS_DEVICE_ONLY (KEYCHAIN_OPTIONS
    in src/lib/secure-storage.ts, commit 3a343b0). If that is reverted, put the old sentence back:
    "Keychain entries can be included in encrypted backups and moved to a new iPhone."
@@ -439,16 +438,18 @@ system (the so-called user agent).
   the hosted project, the sentence can read: "Supabase deletes replaced tokens after 24 hours."
 - Sign-in log: the 30 days and the deletion with the account come from the migration
   20261104120000_privacy_housekeeping.sql (tidy_up, delete_own_account), checked against the local
-  stack's real GoTrue on 4 November 2026. If the postgres role lacks the privilege on the hosted
-  project, both skip the step without an error; tidy_up then names it in what it returns. The
-  check: "select private.tidy_up();" must return an empty list (docs/GO-LIVE.md, "Setting up the
-  hosted project", step 4; locally it is empty). delete_own_account finds the entries
-  by payload->>'actor_id', and so does private.delete_account, the operator's deletion at
-  someone's request. Entries that name a person without that id were seen on the local stack only
-  where the operator had done something to the account through the dashboard or the admin API
-  (user_signedup, user_modified, user_deleted): they name the person in payload->'traits', and go
-  with the statement in gdpr-records.md 5.4, step 3, or else after 30 days. ip_address is empty
-  locally, hence "where recorded".
+  stack's real GoTrue on 4 November 2026. On the hosted project the postgres role has the privilege
+  (tidy_up returned an empty list on 26 December 2026), but the log is not written there until the
+  operator switches it on in the dashboard: new projects have it off (docs/GO-LIVE.md, "Setting up
+  the hosted project", step 2). If it stays off, take the paragraph on the sign-in log out here, its
+  row out of section 9 and its mentions out of 3.8 and 11, in both languages: Supabase then keeps
+  these events only in its server logs. delete_own_account finds the entries by
+  payload->>'actor_id', and so does private.delete_account, the operator's deletion at someone's
+  request. Entries that name a person without that id were seen on the local stack only where the
+  operator had done something to the account through the dashboard or the admin API (user_signedup,
+  user_modified, user_deleted): they name the person in payload->'traits', and go with the statement
+  in gdpr-records.md 5.4, step 3, or else after 30 days. ip_address is empty locally, hence "where
+  recorded".
 - Server logs: look up the retention of the chosen Supabase plan and write it in (e.g. "after one
   day"); keep "after a short time" only if it really is a few days. Also where these logs are stored
   (section 8). Until a period stands here and in section 9, the help page and the deletion text in
@@ -497,22 +498,22 @@ address goes after the same week, also while confirmation is off; it cannot sign
 the auth server makes for a sign-in code (/auth/v1/otp, never used by the app) is treated as a
 sign-up (the operator's decision). The code's 8 digits and its day are otp_length
 and otp_expiry = 86400 in supabase/config.toml, and the templates in supabase/templates say the
-same. The hosted project sends them only once config push has carried them there (docs/GO-LIVE.md,
-"Setting up the hosted project"); its own templates carry a link. After that push, check that the
-hosted project took the day, and if it allows less, change it in every place docs/GO-LIVE.md
-("Setting up the hosted project", step 2) lists, this section in both languages among them. Once
-confirmation is on, also drop "While email addresses are not yet confirmed at sign-up (section
-3.10), trying to sign up with it says so; after that," in section 4 and keep "the answers of the
-sign-in server can give it away" (docs/GO-LIVE.md, "Known gaps already logged"). The auth server can
-also send notices of its own, of a changed password or address among others
-([auth.email.notification]); supabase/config.toml turns none of them on. Whether the hosted project
-sends any is to check (docs/GO-LIVE.md, "Setting up the hosted project", step 2). If one is on, name
-it here and give it a template of the app's without a link, as GO-LIVE says, or turn it off. What
-makes such an account yours: finishSignUp and verifyResetCode in src/features/auth/auth-context.tsx,
-and the migration 20261121160000_confirmation_clears_password.sql. After a lost answer the account
-stays as the earlier sign-up set it up (the operator's decision): CodeUnanswered and
-NAMES_NOT_CHOSEN in auth-context.tsx, MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx, and
-confirmedJustBefore in src/features/auth/unfinished.ts. -->
+same. The hosted project took the day (26 December 2026). The templates it takes only once it has
+custom SMTP; until then its emails carry a link and reach only the operator, and nobody else gets
+any (docs/GO-LIVE.md, "Before a second person can sign up", step 2). If the day ever changes, change
+it in every place docs/GO-LIVE.md ("Setting up the hosted project", step 2) lists, this section in
+both languages among them. Once confirmation is on, also drop "While email addresses are not yet
+confirmed at sign-up (section 3.10), trying to sign up with it says so; after that," in section 4
+and keep "the answers of the sign-in server can give it away" (docs/GO-LIVE.md, "Known gaps already
+logged"). The auth server can also send notices of its own, of a changed password or address among
+others ([auth.email.notification]); supabase/config.toml turns none of them on, and the hosted
+project had them all off on 26 December 2026. If one is ever turned on, name it here and give it a
+template of the app's without a link, as GO-LIVE says, or turn it off. What makes such an account
+yours: finishSignUp and verifyResetCode in src/features/auth/auth-context.tsx, and the migration
+20261121160000_confirmation_clears_password.sql. After a lost answer the account stays as the
+earlier sign-up set it up (the operator's decision): CodeUnanswered and NAMES_NOT_CHOSEN in
+auth-context.tsx, MAY_BE_CONFIRMED in src/features/auth/confirm-email.tsx, and confirmedJustBefore
+in src/features/auth/unfinished.ts. -->
 
 <!-- TO CHECK (legal): confirming an address takes over, or deletes, an account that an earlier,
 unconfirmed sign-up for it had set up - perhaps someone else's - with its password and name. Whether
