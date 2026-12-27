@@ -13,6 +13,7 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import SignInScreen from '@/app/sign-in';
 import { CodeUnanswered, SignedOutUnfinished } from '@/features/auth/auth-context';
 import { announce } from '@/lib/announce';
+import { handedOver } from '@/lib/handover';
 
 const mockedAnnounce = jest.mocked(announce);
 
@@ -236,10 +237,9 @@ describe('SignInScreen', () => {
 
     await user.press(screen.getByRole('button', { name: 'I forgot my password' }));
 
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/reset-password',
-      params: { email: 'anna@example.com' },
-    });
+    // Beside the route, not in it: in a browser the route is the page's address.
+    expect(mockPush).toHaveBeenCalledWith('/reset-password');
+    expect(handedOver('address')).toBe('anna@example.com');
   });
 
   /** The keyboard's "go" key is not held back by the button's spinner. */
@@ -449,10 +449,8 @@ describe('SignInScreen', () => {
       expect(screen.queryByText(/username or name you did not choose/)).toBeNull();
       await user.press(button('I forgot my password'));
       // With the address the code went to, which the reset would ask for again.
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/reset-password',
-        params: { email: 'anna@example.com' },
-      });
+      expect(mockPush).toHaveBeenCalledWith('/reset-password');
+      expect(handedOver('address')).toBe('anna@example.com');
     });
 
     /**

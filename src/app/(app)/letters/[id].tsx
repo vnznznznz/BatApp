@@ -16,6 +16,7 @@ import { flightProgress } from '@/lib/flight';
 import { announce } from '@/lib/announce';
 import { confirmAction } from '@/lib/confirm';
 import { formatDistance, formatDuration, formatTimestamp } from '@/lib/format';
+import { handOver } from '@/lib/handover';
 import { messageOf } from '@/lib/rpc-error';
 import { useNow } from '@/lib/use-now';
 import { useRefreshAt } from '@/lib/use-refresh-at';
@@ -185,12 +186,10 @@ export default function LetterScreen() {
             <Button
               label="Write back"
               disabled={blocking}
-              onPress={() =>
-                router.push({
-                  pathname: '/compose',
-                  params: { to: data.other.id, name: correspondentName(data.other) },
-                })
-              }
+              onPress={() => {
+                handOver('name', correspondentName(data.other), data.other.id);
+                router.push({ pathname: '/compose', params: { to: data.other.id } });
+              }}
             />
           </View>
 
@@ -206,16 +205,13 @@ export default function LetterScreen() {
               label="Report this letter"
               variant="ghost"
               disabled={blocking}
-              onPress={() =>
+              onPress={() => {
+                handOver('username', data.other.username, data.other.id);
                 router.push({
                   pathname: '/report',
-                  params: {
-                    letter: data.id,
-                    courier: data.other.id,
-                    username: data.other.username,
-                  },
-                })
-              }
+                  params: { letter: data.id, courier: data.other.id },
+                });
+              }}
             />
             <Button
               label={`Block ${handle}`}

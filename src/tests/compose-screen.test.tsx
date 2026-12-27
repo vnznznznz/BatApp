@@ -12,6 +12,7 @@ import { fetchSentLetter, sendMessage, type Dispatch } from '@/features/messages
 import type { Profile } from '@/features/profile/use-profile';
 import { fetchRoost, roostChanged, type Bat } from '@/features/roost/roost';
 import { formatTimestamp } from '@/lib/format';
+import { forgetHandedOver, handedOver, handOver } from '@/lib/handover';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 import { supabase } from '@/lib/supabase';
 
@@ -19,11 +20,8 @@ const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockDismissTo = jest.fn();
 const mockSetParams = jest.fn();
-/**
- * The route's search params, as the screen reads them. A param given twice
- * comes as a list.
- */
-const mockParams: { to?: string; name?: string | string[] } = {};
+/** The route's search params. `name` is none the screen reads: only a link would give it. */
+const mockParams: { to?: string; name?: string } = {};
 
 jest.mock('expo-router', () => {
   const React = jest.requireActual('react');
@@ -345,6 +343,7 @@ beforeEach(() => {
   delete mockParams.name;
   mockSession.user = { id: 'user-mara' };
   forgetAllDrafts();
+  forgetHandedOver();
   mockProfileState.profile = courier;
   mockProfileState.isLoading = false;
   mockProfileState.isGone = false;
@@ -449,13 +448,14 @@ describe('ComposeScreen', () => {
       expect(screen.queryByText(/dora/)).toBeNull();
     });
 
-    /** By name as well, so that the route says whom it is for, as "Write back" does. */
+    /** Their id is all the route gets; the name is handed over, as "Write back" does. */
     it('picks a friend by putting them in the route', async () => {
       await renderScreen(<ComposeScreen />);
 
       await fireEvent.press(await screen.findByRole('button', { name: /^Anna Weber/ }));
 
-      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna', name: 'Anna Weber' });
+      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna' });
+      expect(handedOver('name', 'user-anna')).toBe('Anna Weber');
     });
 
     it('cannot pick a friend no bat can find', async () => {
@@ -499,18 +499,18 @@ describe('ComposeScreen', () => {
      * "Write back" on the letter of someone who is no longer a friend opened
      * "You can only write to friends", with the friends who were left, and
      * did not say that the one written back to was not among them. (Found in
-     * the browser.) The letter passes their name with the route, and the
+     * the browser.) The letter hands their name over with the route, and the
      * screen says it plainly.
      */
     it.each([
       ['with friends left to choose', () => [anna, ben, carla, dora], 'Anna Weber'],
       ['with no friend left', () => [carla, dora], null],
     ])(
-      'names someone who is no longer a friend when the route names them, %s',
+      'names someone who is no longer a friend when their name was handed over, %s',
       async (_, list, offered) => {
         serveFriends(list);
         mockParams.to = 'user-bruno';
-        mockParams.name = 'Bruno Kraft';
+        handOver('name', 'Bruno Kraft', 'user-bruno');
         await renderScreen(<ComposeScreen />);
 
         expect(
@@ -529,48 +529,36 @@ describe('ComposeScreen', () => {
     );
 
     /**
-     * The name is the route's, and a link from anywhere can put any text there:
-     * a line break, characters that turn the sentence round, a paragraph. The
-     * screen showed it as it came. A name the display-name rule refuses could
-     * be nobody's, and is not shown: the screen says what it says when the
-     * route gives no name.
+     * The name used to be a parameter of the route: it stood in the page's
+     * address in a browser, and a link from anywhere could put any text there.
+     * Now a link that gives one is not listened to.
      */
-    it.each<[string, string | string[]]>([
-      ['a line break', 'Bruno\nKraft'],
-      ['characters that turn the text round', 'Bruno \u202Eeman'],
-      ['more than a name can hold', 'B'.repeat(41)],
-      ['nothing to see', '\u200B\u200B'],
-      ['two names, from the param given twice', ['Bruno Kraft', 'Someone Else']],
-    ])('names nobody when the route gives what could be nobody’s name: %s', async (_, name) => {
+    it('takes no name from the route', async () => {
       mockParams.to = 'user-bruno';
-      mockParams.name = name;
+      mockParams.name = 'Bruno Kraft';
       await renderScreen(<ComposeScreen />);
 
       expect(
         await screen.findByText('You can only write to friends. Choose one below.'),
       ).toBeOnTheScreen();
-      expect(screen.queryByText(/no longer among your friends/)).toBeNull();
+      expect(screen.queryByText(/Bruno Kraft/)).toBeNull();
     });
 
-    /** As the rule judges a name: without the blank space around it, and up to 40 characters. */
-    it('names them by a name the rule takes, without the blank space around it', async () => {
-      const longest = 'B'.repeat(40);
+    it('names nobody by a name handed over for someone else', async () => {
+      handOver('name', 'Emil Brandt', 'user-emil');
       mockParams.to = 'user-bruno';
-      mockParams.name = `  ${longest}  `;
       await renderScreen(<ComposeScreen />);
 
       expect(
-        await screen.findByText(
-          `${longest} is no longer among your friends, so you cannot write to them.`,
-          { exact: true, normalizer: (text: string) => text },
-        ),
+        await screen.findByText('You can only write to friends. Choose one below.'),
       ).toBeOnTheScreen();
+      expect(screen.queryByText(/Emil Brandt/)).toBeNull();
     });
 
-    /** A friend is written to under their own name, whatever name the route gives. */
-    it('opens the letter to a friend whatever name the route gives', async () => {
+    /** A friend is written to under the name they have now, whatever they were called before. */
+    it('opens the letter to a friend whatever name was handed over', async () => {
       mockParams.to = 'user-anna';
-      mockParams.name = 'Bruno Kraft';
+      handOver('name', 'Bruno Kraft', 'user-anna');
       await renderScreen(<ComposeScreen />);
 
       expect(await screen.findByLabelText('Your letter')).toBeOnTheScreen();
@@ -870,7 +858,7 @@ describe('ComposeScreen', () => {
 
       await fireEvent.press(annaRow);
 
-      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna', name: 'Anna Weber' });
+      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna' });
     });
 
     /**
@@ -1938,7 +1926,7 @@ describe('ComposeScreen', () => {
       expect(mockedFetchSentLetter).toHaveBeenCalledTimes(asked);
 
       await fireEvent.press(annaRow);
-      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna', name: 'Anna Weber' });
+      expect(mockSetParams).toHaveBeenCalledWith({ to: 'user-anna' });
     });
 
     // What may have gone is what was sent, whatever has been written over it

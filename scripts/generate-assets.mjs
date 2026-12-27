@@ -17,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'assets/images');
+/** Copied as they are into the web build: what the browser version is on a home screen. */
+const OUT_WEB = resolve(ROOT, 'public');
 
 /* -------------------------------------------------------------------------- */
 /* Palette — kept in sync by hand with src/constants/theme.ts                   */
@@ -317,8 +319,8 @@ function encodePng(canvas) {
   ]);
 }
 
-function write(name, canvas) {
-  writeFileSync(resolve(OUT, name), encodePng(canvas));
+function write(name, canvas, folder = OUT) {
+  writeFileSync(resolve(folder, name), encodePng(canvas));
   console.log(`  ${name}  ${canvas.width}x${canvas.height}`);
 }
 
@@ -383,7 +385,15 @@ function backgroundCanvas(size) {
   return canvas;
 }
 
+/** The bat on the night sky, for a platform that cuts the icon to a shape of its own. */
+function maskableCanvas(size) {
+  const canvas = backgroundCanvas(size);
+  fill(canvas, place(BAT, size * 0.5, size * 0.5, size * 0.6), MOONLIGHT);
+  return canvas;
+}
+
 mkdirSync(OUT, { recursive: true });
+mkdirSync(OUT_WEB, { recursive: true });
 console.log('Generating Night Courier artwork:');
 
 write('icon.png', markCanvas(1024));
@@ -392,5 +402,10 @@ write('splash-icon.png', batOnlyCanvas(512, MOONLIGHT, 0.88));
 write('android-icon-background.png', backgroundCanvas(1024));
 write('android-icon-foreground.png', batOnlyCanvas(1024, MOONLIGHT, 0.54));
 write('android-icon-monochrome.png', batOnlyCanvas(1024, WHITE, 0.54));
+
+write('apple-touch-icon.png', markCanvas(180), OUT_WEB);
+write('icon-192.png', markCanvas(192), OUT_WEB);
+write('icon-512.png', markCanvas(512), OUT_WEB);
+write('icon-maskable-512.png', maskableCanvas(512), OUT_WEB);
 
 console.log('Done.');

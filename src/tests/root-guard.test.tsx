@@ -14,8 +14,24 @@ const mockStack = {
 };
 /** Where the app is, as expo-router reports it: the route's segments, outermost first. */
 const mockSegments: { current: string[] } = { current: [] };
+/**
+ * The screen in front, as the root stack itself has it - which knows before
+ * expo-router has been told. None until it is drawn.
+ */
+const mockInFront: { current: string | undefined } = { current: undefined };
 
-// Stable, as expo-router's is: the guard runs again whenever the router changes.
+// Both stable, as expo-router's are: the guard runs again whenever they change.
+const mockContainer = {
+  getRootState: () => ({
+    index: 0,
+    routes: [
+      {
+        name: '__root',
+        state: mockInFront.current && { index: 0, routes: [{ name: mockInFront.current }] },
+      },
+    ],
+  }),
+};
 const mockRouter = {
   canDismiss: () => mockStack.canDismiss,
   dismissAll: () => {
@@ -35,6 +51,7 @@ jest.mock('expo-router', () => ({
     mockStack.drawn += 1;
     return null;
   },
+  useNavigationContainerRef: () => mockContainer,
   useRouter: () => mockRouter,
   useSegments: () => mockSegments.current,
 }));
@@ -132,6 +149,7 @@ const renderTheRoot = () =>
  */
 async function openTheAppOn(...segments: string[]) {
   mockSegments.current = segments;
+  mockInFront.current ??= segments[0] ?? 'index';
   await renderTheRoot();
   expect(mockStack.drawn).toBeGreaterThan(0);
 }
@@ -144,6 +162,7 @@ beforeEach(() => {
   mockStack.canDismiss = true;
   mockStack.drawn = 0;
   mockSegments.current = [];
+  mockInFront.current = undefined;
   mockAuth.session = SESSION;
   mockAuth.isRestoring = false;
   mockAuth.isSettingPassword = false;
@@ -220,6 +239,33 @@ describe('the root guard', () => {
       await openTheAppOn('sign-in');
 
       expect(mockNavigation).toEqual(['dismissAll', 'replace /home']);
+    });
+
+    it('takes a courier the app opens for to the roost, from the start', async () => {
+      mockStack.canDismiss = false;
+
+      await openTheAppOn();
+
+      expect(mockNavigation).toEqual(['replace /home']);
+    });
+
+    /**
+     * In a browser. A phone drops a page left in the background and loads it
+     * again when it is looked at; gone back from there, the app is put up anew
+     * on the page before, and for a moment expo-router does not know which that
+     * is and reports no segments, as it does for the start. Taken for the start,
+     * every such "back" ended in the roost. (Found in the browser.)
+     */
+    it('leaves a courier who went back to a page from before the app was loaded again', async () => {
+      mockInFront.current = '(app)';
+      await openTheAppOn();
+      expect(mockNavigation).toEqual([]);
+
+      // expo-router has heard from the stack.
+      mockSegments.current = ['(app)', 'courier', '[id]'];
+      await authChanges({ session: { ...SESSION } });
+
+      expect(mockNavigation).toEqual([]);
     });
 
     it('goes straight to the roost when there is nothing to dismiss', async () => {

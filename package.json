@@ -21,6 +21,7 @@
     "test:compiled": "jest --config jest.compiled.config.js",
     "test:db": "node --test src/tests/db/*.test.mjs",
     "build:pages": "node scripts/build-store-pages.mjs",
+    "build:web-app": "node scripts/build-web-app.mjs",
     "check:build-env": "node scripts/check-build-env.js",
     "test:scripts": "node --test scripts/*.test.mjs",
     "generate:assets": "node scripts/generate-assets.mjs",

@@ -14,6 +14,7 @@ import {
 } from '@/features/friends/friends';
 import type { Profile } from '@/features/profile/use-profile';
 import { blockCourier, type BlockOutcome } from '@/features/safety/safety';
+import { handedOver } from '@/lib/handover';
 import * as renewal from '@/lib/renewal';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
@@ -369,8 +370,9 @@ describe('CourierScreen', () => {
       expect(mockPush).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/compose',
-        params: { to: 'user-anna', name: 'Anna Weber' },
+        params: { to: 'user-anna' },
       });
+      expect(handedOver('name', 'user-anna')).toBe('Anna Weber');
       expect(alertSpy).not.toHaveBeenCalled();
     });
 
@@ -893,8 +895,9 @@ describe('CourierScreen', () => {
       expect(mockPush).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/report',
-        params: { courier: friendship.friend.id, username: friendship.friend.username },
+        params: { courier: friendship.friend.id },
       });
+      expect(handedOver('username', friendship.friend.id)).toBe(friendship.friend.username);
       expect(alertSpy).not.toHaveBeenCalled();
       expect(mockedBlockCourier).not.toHaveBeenCalled();
     });

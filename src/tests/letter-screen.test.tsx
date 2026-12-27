@@ -8,6 +8,7 @@ import { readMessage, type Correspondent, type Letter } from '@/features/message
 import { blockCourier, type BlockOutcome } from '@/features/safety/safety';
 import { describeProgress, flightProgress } from '@/lib/flight';
 import { formatTimestamp } from '@/lib/format';
+import { handedOver } from '@/lib/handover';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
 const mockPush = jest.fn();
@@ -292,8 +293,9 @@ describe('LetterScreen', () => {
 
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/compose',
-        params: { to: 'user-anna', name: 'Anna Weber' },
+        params: { to: 'user-anna' },
       });
+      expect(handedOver('name', 'user-anna')).toBe('Anna Weber');
     });
   });
 
@@ -624,8 +626,9 @@ describe('LetterScreen', () => {
       expect(mockPush).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/report',
-        params: { letter: 'letter-from-anna', courier: 'user-anna', username: 'anna' },
+        params: { letter: 'letter-from-anna', courier: 'user-anna' },
       });
+      expect(handedOver('username', 'user-anna')).toBe('anna');
       // Whether to block as well is asked on the report form itself.
       expect(alertSpy).not.toHaveBeenCalled();
       expect(mockedBlockCourier).not.toHaveBeenCalled();

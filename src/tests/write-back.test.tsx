@@ -9,10 +9,11 @@ import { forgetAllDrafts } from '@/features/messages/drafts';
 import { readMessage, type Letter } from '@/features/messages/messages';
 import type { Profile } from '@/features/profile/use-profile';
 import { fetchRoost } from '@/features/roost/roost';
+import { forgetHandedOver } from '@/lib/handover';
 
 const mockPush = jest.fn();
 /** The route's params: the letter's id, and who a reply on top of it is for. */
-const mockParams: { id: string; to?: string; name?: string } = { id: 'letter-from-anna' };
+const mockParams: { id: string; to?: string } = { id: 'letter-from-anna' };
 
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -136,9 +137,7 @@ async function openReply(view: Rendered) {
   mockPush.mockClear();
   await fireEvent.press(screen.getByRole('button', { name: 'Write back' }));
 
-  const [route] = mockPush.mock.lastCall as [
-    { pathname: string; params: { to: string; name: string } },
-  ];
+  const [route] = mockPush.mock.lastCall as [{ pathname: string; params: { to: string } }];
   expect(route.pathname).toBe('/compose');
   Object.assign(mockParams, route.params);
   await view.rerender(<Stack replyOpen />);
@@ -153,7 +152,6 @@ async function writeBack(view: Rendered) {
 /** The header's arrow, a swipe from the edge, Android's back button. */
 async function goBack(view: Rendered) {
   delete mockParams.to;
-  delete mockParams.name;
   await view.rerender(<Stack replyOpen={false} />);
 }
 
@@ -161,8 +159,8 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
   mockPush.mockReset();
   delete mockParams.to;
-  delete mockParams.name;
   forgetAllDrafts();
+  forgetHandedOver();
   jest.mocked(readMessage).mockReset().mockResolvedValue(fromAnna);
   jest.mocked(fetchFriendships).mockReset().mockResolvedValue([anna]);
   jest

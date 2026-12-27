@@ -16,6 +16,7 @@ import SignUpScreen from '@/app/sign-up';
 import { MINIMUM_AGE, PARENTAL_PERMISSION_UNDER } from '@/constants/config';
 import { AuthProvider, CodeUnanswered, SignedOutUnfinished } from '@/features/auth/auth-context';
 import { announce } from '@/lib/announce';
+import { handedOver } from '@/lib/handover';
 import { openLink } from '@/lib/links';
 
 const mockSignUp = jest.fn();
@@ -755,10 +756,8 @@ describe('SignUpScreen', () => {
         expect(mockedAnnounce).toHaveBeenLastCalledWith(MAY_BE_CONFIRMED);
         await user.press(button('I forgot my password'));
         // With the address the code went to, which the reset would ask for again.
-        expect(mockPush).toHaveBeenCalledWith({
-          pathname: '/reset-password',
-          params: { email: 'anna@example.com' },
-        });
+        expect(mockPush).toHaveBeenCalledWith('/reset-password');
+        expect(handedOver('address')).toBe('anna@example.com');
       });
 
       it('says no more than that the code did not work after one refused outright', async () => {

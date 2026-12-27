@@ -16,7 +16,7 @@ const { expo } = appJson;
 // deliberately leaves out Node's types.
 declare const __dirname: string;
 const { readFileSync } = jest.requireActual<{
-  readFileSync: (path: string, encoding: 'utf8') => string;
+  readFileSync: (path: string, encoding: 'utf8' | 'latin1') => string;
 }>('fs');
 const { join } = jest.requireActual<{ join: (...parts: string[]) => string }>('path');
 
@@ -100,6 +100,56 @@ describe('what a production build leaves out', () => {
     const config = withRouter({ name: expo.name, slug: expo.slug }, options);
 
     expect(config.extra?.router).toEqual({ sitemap: false });
+  });
+});
+
+/**
+ * What the browser version is on a phone's home screen. A browser reads it from
+ * public/manifest.webmanifest, which is published as it stands and so can take
+ * nothing from app.json: this is what keeps the two alike.
+ */
+describe('the browser version on a home screen', () => {
+  const PUBLIC = join(__dirname, '../../public');
+  const manifest = JSON.parse(readFileSync(join(PUBLIC, 'manifest.webmanifest'), 'utf8')) as {
+    name: string;
+    short_name: string;
+    start_url: string;
+    scope: string;
+    background_color: string;
+    theme_color: string;
+    icons: { src: string; sizes: string; purpose?: string }[];
+  };
+
+  /** The width and height a PNG gives for itself, as a manifest writes them. */
+  const sizeOf = (name: string) => {
+    const png = readFileSync(join(PUBLIC, name), 'latin1');
+    const number = (at: number) =>
+      [0, 1, 2, 3].reduce((sum, i) => sum * 256 + png.charCodeAt(at + i), 0);
+    return `${number(16)}x${number(20)}`;
+  };
+
+  it('is called what the app is called, and is as dark', () => {
+    expect([manifest.name, manifest.short_name]).toEqual([expo.name, expo.name]);
+    expect([manifest.background_color, manifest.theme_color]).toEqual([
+      expo.backgroundColor,
+      expo.backgroundColor,
+    ]);
+  });
+
+  /** The folder is not known here, and the site has other pages beside it. */
+  it('opens in the folder it is published in, and is only that', () => {
+    expect([manifest.start_url, manifest.scope]).toEqual(['./', './']);
+  });
+
+  it('has the icons it names, in the sizes it gives', () => {
+    expect(manifest.icons.map(({ src }) => sizeOf(src))).toEqual(
+      manifest.icons.map(({ sizes }) => sizes),
+    );
+    // Android cuts an icon to a shape of its own, and shrinks one onto a white
+    // plate that is not made for it.
+    expect(manifest.icons.some(({ purpose }) => purpose === 'maskable')).toBe(true);
+    // The one an iPhone takes, which does not read the manifest for it.
+    expect(sizeOf('apple-touch-icon.png')).toBe('180x180');
   });
 });
 

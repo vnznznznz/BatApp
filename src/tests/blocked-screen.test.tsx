@@ -5,6 +5,7 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import BlockedScreen from '@/app/(app)/blocked';
 import { fetchBlocked, unblockCourier, type BlockedCourier } from '@/features/safety/safety';
+import { handedOver } from '@/lib/handover';
 import * as renewal from '@/lib/renewal';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
@@ -318,8 +319,9 @@ describe('BlockedScreen', () => {
       expect(mockPush).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/report',
-        params: { courier: 'user-carla', username: 'carla', blocked: '1' },
+        params: { courier: 'user-carla', blocked: '1' },
       });
+      expect(handedOver('username', 'user-carla')).toBe('carla');
       // Reporting asks nothing here, and lifts nothing: the block stays.
       expect(alertSpy).not.toHaveBeenCalled();
       expect(mockedUnblockCourier).not.toHaveBeenCalled();

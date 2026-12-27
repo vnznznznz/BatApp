@@ -13,7 +13,6 @@ import { TextField } from '@/components/text-field';
 import { MESSAGE_MAX_LENGTH } from '@/constants/config';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-context';
-import { validateDisplayName } from '@/features/auth/validation';
 import { cityName, describeCity } from '@/features/cities/search';
 import {
   fetchFriendships,
@@ -46,6 +45,7 @@ import {
   formatFlightEstimate,
   formatTimestamp,
 } from '@/lib/format';
+import { handedOver, handOver } from '@/lib/handover';
 import { REFUSALS } from '@/lib/rpc-error';
 import { useNow } from '@/lib/use-now';
 import { useRefreshAt } from '@/lib/use-refresh-at';
@@ -85,17 +85,12 @@ const HELD_BACK =
  */
 export default function ComposeScreen() {
   const router = useRouter();
-  // Whom the letter is for, and by what name: "Write back" passes both, so
-  // that someone who is no longer a friend can be named here. A param given
-  // twice comes as a list.
-  const { to, name: given } = useLocalSearchParams<{ to?: string; name?: string | string[] }>();
-  // The name is the route's, and a link from anywhere can put any text there:
-  // a line break, characters that turn the sentence round, a paragraph. It is
-  // shown only if the display-name rule takes it - as it takes every name the
-  // app itself puts there, a username with its @ too - and otherwise left out,
-  // as if none had been given. (Found in review.)
-  const named =
-    typeof given === 'string' && validateDisplayName(given) === null ? given.trim() : null;
+  const { to } = useLocalSearchParams<{ to?: string }>();
+  // By what name: "Write back" hands it over with the letter's sender, so that
+  // someone who is no longer a friend can be named here. Not a parameter of the
+  // route: that would put a friend's name into the page's address in a browser
+  // (handover.ts), and any text at all into this screen from a link.
+  const named = to ? handedOver('name', to) : null;
   const { session } = useAuth();
   const courierId = session?.user.id;
   const { profile, error: profileError, isGone, reload: reloadProfile } = useProfile();
@@ -363,14 +358,11 @@ export default function ComposeScreen() {
                 key={friendship.id}
                 friendship={friendship}
                 courierId={courierId}
-                // With the name, as "Write back" gives it: one left in the
-                // route from before would name someone else.
-                onPress={() =>
-                  router.setParams({
-                    to: friendship.friend.id,
-                    name: friendName(friendship.friend),
-                  })
-                }
+                // With the name, as "Write back" gives it.
+                onPress={() => {
+                  handOver('name', friendName(friendship.friend), friendship.friend.id);
+                  router.setParams({ to: friendship.friend.id });
+                }}
               />
             ))}
           </Card>

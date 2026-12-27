@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
 
@@ -26,6 +26,7 @@ import {
   validatePassword,
 } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { handedOver } from '@/lib/handover';
 import { CONTACT_URL, openLink } from '@/lib/links';
 import { useLingering } from '@/lib/use-lingering';
 
@@ -38,13 +39,8 @@ export default function ResetPasswordScreen() {
   const [resumed] = useState(() => (unfinished?.flow === 'reset' ? unfinished : null));
   // The address typed on the form "I forgot my password" was pressed on, so
   // that it is not typed twice. Only where the field starts: it can be changed,
-  // and is checked like any address typed here. A link can name it twice, and
-  // then it is not known which.
-  const { email: brought } = useLocalSearchParams<{ email?: string | string[] }>();
-
-  const [email, setEmail] = useState(
-    resumed?.email ?? (typeof brought === 'string' ? brought : ''),
-  );
+  // and is checked like any address typed here.
+  const [email, setEmail] = useState(() => resumed?.email ?? handedOver('address') ?? '');
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   // The address, as sent, once a code has been asked for.

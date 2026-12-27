@@ -24,12 +24,12 @@ import {
   type ReportReason,
 } from '@/features/safety/safety';
 import { announce } from '@/lib/announce';
+import { handedOver } from '@/lib/handover';
 import { messageOf } from '@/lib/rpc-error';
 
 type Params = {
   /** Who is being reported. */
   courier?: string;
-  username?: string;
   /** The letter, when it is a letter being reported. */
   letter?: string;
   /** '1' when the courier is blocked already: reported from the blocked list. */
@@ -54,9 +54,15 @@ export default function ReportScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const reporterId = session?.user.id;
-  const { courier, username, letter, blocked } = useLocalSearchParams<Params>();
+  const { courier, letter, blocked } = useLocalSearchParams<Params>();
   const alreadyBlocked = blocked === '1';
-  const handle = `@${username}`;
+  // Handed over by the screen the report was begun on, and not a parameter of
+  // the route: that would put it into the page's address in a browser
+  // (handover.ts), and any text at all into this screen from a link. A page
+  // loaded again - a phone does that by itself - no longer has it. The report
+  // goes by the ids alone, so it can still be made.
+  const username = courier ? handedOver('username', courier) : null;
+  const handle = username ? `@${username}` : 'this courier';
 
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState('');
@@ -114,7 +120,7 @@ export default function ReportScreen() {
     }
   }, [sent]);
 
-  if (!courier || !username) {
+  if (!courier) {
     return (
       <Screen center edges={['bottom']} style={styles.screen}>
         <Text variant="body" tone="secondary" center>
@@ -240,11 +246,11 @@ export default function ReportScreen() {
       <Text variant="caption" tone="secondary">
         Report
       </Text>
-      <Text variant="title">{letter ? `A letter from ${handle}` : handle}</Text>
+      <Text variant="title">{letter ? `A letter from ${handle}` : opening(handle)}</Text>
       <Text variant="caption" tone="muted" style={[styles.line, styles.lead]}>
         {letter
-          ? `Your report goes to the person who runs Night Courier, with a copy of the letter. ${handle} is not told who reported them, unless the law requires it - but this letter had only one reader, so if it is acted on, they may guess.`
-          : `Your report goes to the person who runs Night Courier, with ${handle}'s names as they are now. ${handle} is not told who reported them, unless the law requires it.`}
+          ? `Your report goes to the person who runs Night Courier, with a copy of the letter. ${opening(handle)} is not told who reported them, unless the law requires it - but this letter had only one reader, so if it is acted on, they may guess.`
+          : `Your report goes to the person who runs Night Courier, with ${handle}'s names as they are now. ${opening(handle)} is not told who reported them, unless the law requires it.`}
       </Text>
 
       <View style={styles.section}>
@@ -327,6 +333,9 @@ const TITLES: Readonly<Record<ReportOutcome, string>> = {
   limit_reached: 'Not recorded',
 };
 
+/** As a sentence begins: "@ben" stays as it is, "this courier" gets its capital. */
+const opening = (handle: string) => handle.charAt(0).toUpperCase() + handle.slice(1);
+
 /** What happened, in the order it matters. */
 function describeSent(
   sent: Sent,
@@ -355,7 +364,7 @@ function describeSent(
   ];
   if (sent.blockedNow) {
     lines.push(
-      `${handle} is blocked: they cannot write to you or ask to be friends, and their letters are hidden. You can unblock them in your profile.`,
+      `${opening(handle)} is blocked: they cannot write to you or ask to be friends, and their letters are hidden. You can unblock them in your profile.`,
     );
   }
   return lines;

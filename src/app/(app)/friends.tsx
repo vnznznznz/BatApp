@@ -28,6 +28,7 @@ import { useProfile } from '@/features/profile/use-profile';
 import { announce } from '@/lib/announce';
 import { confirmAction, notify } from '@/lib/confirm';
 import { formatTimestamp } from '@/lib/format';
+import { handOver } from '@/lib/handover';
 import { messageOf, RpcError } from '@/lib/rpc-error';
 import { useRemote } from '@/lib/use-remote';
 
@@ -136,10 +137,8 @@ export default function FriendsScreen() {
   // compose has asked who is a friend, compose can say who it is that can no
   // longer be written to. (Found in the browser.)
   function writeTo(friendship: Friendship) {
-    router.push({
-      pathname: '/compose',
-      params: { to: friendship.friend.id, name: friendName(friendship.friend) },
-    });
+    handOver('name', friendName(friendship.friend), friendship.friend.id);
+    router.push({ pathname: '/compose', params: { to: friendship.friend.id } });
   }
 
   /** Their page: more about them, and the way to block or report them. */

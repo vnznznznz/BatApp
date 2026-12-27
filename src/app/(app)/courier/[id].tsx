@@ -22,6 +22,7 @@ import { useProfile } from '@/features/profile/use-profile';
 import { blockCourier } from '@/features/safety/safety';
 import { announce } from '@/lib/announce';
 import { confirmAction } from '@/lib/confirm';
+import { handOver } from '@/lib/handover';
 import { messageOf } from '@/lib/rpc-error';
 import { useRemote } from '@/lib/use-remote';
 
@@ -212,7 +213,10 @@ export default function CourierScreen() {
           <Button
             label="Write a letter"
             disabled={busy !== null || !friendship.route}
-            onPress={() => router.push({ pathname: '/compose', params: { to: friend.id, name } })}
+            onPress={() => {
+              handOver('name', name, friend.id);
+              router.push({ pathname: '/compose', params: { to: friend.id } });
+            }}
           />
         ) : null}
         {noCityOfYourOwn ? (
@@ -279,12 +283,10 @@ export default function CourierScreen() {
           label={`Report ${handle}`}
           variant="ghost"
           disabled={busy !== null}
-          onPress={() =>
-            router.push({
-              pathname: '/report',
-              params: { courier: friend.id, username: friend.username },
-            })
-          }
+          onPress={() => {
+            handOver('username', friend.username, friend.id);
+            router.push({ pathname: '/report', params: { courier: friend.id } });
+          }}
         />
       </View>
     </Screen>

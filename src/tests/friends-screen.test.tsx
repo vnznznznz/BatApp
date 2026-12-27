@@ -24,6 +24,7 @@ import {
 } from '@/features/friends/friends';
 import type { Profile } from '@/features/profile/use-profile';
 import { formatTimestamp } from '@/lib/format';
+import { handedOver } from '@/lib/handover';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
 const mockPush = jest.fn();
@@ -804,8 +805,9 @@ describe('FriendsScreen', () => {
 
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/compose',
-        params: { to: 'user-anna', name: 'Anna Weber' },
+        params: { to: 'user-anna' },
       });
+      expect(handedOver('name', 'user-anna')).toBe('Anna Weber');
       expect(alertSpy).not.toHaveBeenCalled();
     });
 

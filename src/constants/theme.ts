@@ -63,6 +63,15 @@ export const Radius = {
 
 const fonts = Platform.select({
   ios: { sans: 'system-ui', serif: 'ui-serif', mono: 'ui-monospace' },
+  // "normal" is Android's word for its own sans. A browser has no font of that
+  // name and fell back on its default for the whole app, which is Times. (Found
+  // in the browser.) So each is a list here, ending in a name every browser
+  // knows: the device's own fonts, nothing loaded from anywhere.
+  web: {
+    sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    serif: 'ui-serif, Georgia, Cambria, "Times New Roman", serif',
+    mono: 'ui-monospace, Menlo, Consolas, "Roboto Mono", monospace',
+  },
   default: { sans: 'normal', serif: 'serif', mono: 'monospace' },
 })!;
 

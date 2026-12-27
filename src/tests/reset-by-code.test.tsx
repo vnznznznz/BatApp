@@ -9,6 +9,7 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import RootLayout from '@/app/_layout';
 import ResetPasswordScreen from '@/app/reset-password';
 import SignInScreen from '@/app/sign-in';
+import { forgetHandedOver } from '@/lib/handover';
 
 /**
  * A password reset by code, through the app's own root layout, auth context
@@ -125,6 +126,8 @@ const SAME = new AuthApiError(
 const USED_UP = new AuthApiError('Token has expired or is invalid', 403, 'otp_expired');
 
 beforeEach(() => {
+  // Each test is a freshly opened app: the address typed in the one before is gone.
+  forgetHandedOver();
   mockServer.listeners.clear();
   mockServer.verify.mockReset().mockImplementation(async () => codeRight());
   mockServer.passwordChange.mockReset();

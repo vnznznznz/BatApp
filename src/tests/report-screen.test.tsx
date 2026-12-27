@@ -13,6 +13,7 @@ import {
   type ReportOutcome,
 } from '@/features/safety/safety';
 import { announce } from '@/lib/announce';
+import { forgetHandedOver, handOver } from '@/lib/handover';
 import { RpcError } from '@/lib/rpc-error';
 
 /**
@@ -28,7 +29,7 @@ const mockRouter = {
 };
 
 /** The route's search params, as the screen reads them. */
-const mockParams: { courier?: string; username?: string; letter?: string; blocked?: string } = {};
+const mockParams: { courier?: string; letter?: string; blocked?: string } = {};
 
 /** What the confirmation sets on its header through <Stack.Screen>. */
 type HeaderOptions = {
@@ -178,13 +179,15 @@ const renderScreen = (ui: ReactElement) =>
 
 /** Opens the screen as "Report this letter" does, on a letter from Anna. */
 async function reportingTheLetter() {
-  Object.assign(mockParams, { letter: 'letter-from-anna', courier: 'user-anna', username: 'anna' });
+  handOver('username', 'anna', 'user-anna');
+  Object.assign(mockParams, { letter: 'letter-from-anna', courier: 'user-anna' });
   await renderScreen(<ReportScreen />);
 }
 
 /** Opens it as "Report @anna" on Anna's page does: about her, with no letter. */
 async function reportingTheCourier() {
-  Object.assign(mockParams, { courier: 'user-anna', username: 'anna' });
+  handOver('username', 'anna', 'user-anna');
+  Object.assign(mockParams, { courier: 'user-anna' });
   await renderScreen(<ReportScreen />);
 }
 
@@ -194,7 +197,8 @@ async function reportingTheCourier() {
  * this is the one place left to report her from.
  */
 async function reportingFromTheBlockedList() {
-  Object.assign(mockParams, { courier: 'user-anna', username: 'anna', blocked: '1' });
+  handOver('username', 'anna', 'user-anna');
+  Object.assign(mockParams, { courier: 'user-anna', blocked: '1' });
   await renderScreen(<ReportScreen />);
 }
 
@@ -287,12 +291,12 @@ beforeEach(() => {
   mockedAnnounce.mockClear();
   delete mockParams.letter;
   delete mockParams.courier;
-  delete mockParams.username;
   delete mockParams.blocked;
   mockedReportLetter.mockReset().mockResolvedValue('reported');
   mockedReportCourier.mockReset().mockResolvedValue('reported');
   // Each test starts as a courier who has reported nobody yet.
   forgetBlockChoices();
+  forgetHandedOver();
   mockAuth.userId = 'user-mara';
   focusSpy = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
   backListeners = [];
@@ -749,12 +753,13 @@ describe('ReportScreen', () => {
     it.each<[string, Partial<typeof mockParams>]>([
       ['another letter from the same person', { letter: 'another-letter-from-anna' }],
       ['the same person, without a letter', { letter: undefined }],
-      ['someone else', { letter: 'letter-from-ben', courier: 'user-ben', username: 'ben' }],
+      ['someone else', { letter: 'letter-from-ben', courier: 'user-ben' }],
     ])('starts with the block on again for %s', async (_, next) => {
       await reportingTheLetter();
       await sendReport(false);
       await screen.unmount();
 
+      handOver('username', 'ben', 'user-ben');
       Object.assign(mockParams, next);
       await renderScreen(<ReportScreen />);
 
@@ -1417,17 +1422,74 @@ describe('ReportScreen', () => {
     });
   });
 
+  /**
+   * The username is handed over beside the route, so that it does not stand in
+   * the page's address in a browser. A page loaded again no longer has it - a
+   * phone does that by itself with one left in the background - and what is
+   * reported goes by the ids alone.
+   */
+  describe('opened again without the username it was given', () => {
+    const NAMELESS_LETTER =
+      'Your report goes to the person who runs Night Courier, with a copy of the letter. This ' +
+      'courier is not told who reported them, unless the law requires it - but this letter had ' +
+      'only one reader, so if it is acted on, they may guess.';
+
+    it('still reports the letter, and blocks whoever sent it', async () => {
+      Object.assign(mockParams, { letter: 'letter-from-anna', courier: 'user-anna' });
+      await renderScreen(<ReportScreen />);
+      expect(screen.getByText('A letter from this courier')).toBeOnTheScreen();
+      expect(screen.getByText(NAMELESS_LETTER)).toBeOnTheScreen();
+      expect(screen.getByRole('switch', { name: 'Also block this courier' })).toBeChecked();
+
+      await fireEvent.press(reasonChoice('Spam or a scam'));
+      await fireEvent.press(sendButton());
+
+      expect(mockedReportLetter).toHaveBeenCalledWith('letter-from-anna', {
+        reason: 'spam',
+        note: '',
+        alsoBlock: true,
+      });
+      expect(await screen.findByText(/^This courier is blocked: they cannot/)).toBeOnTheScreen();
+      expect(screen.queryByText(/@/)).toBeNull();
+    });
+
+    it('still reports the courier', async () => {
+      Object.assign(mockParams, { courier: 'user-anna' });
+      await renderScreen(<ReportScreen />);
+      expect(screen.getByText('This courier')).toBeOnTheScreen();
+      expect(
+        screen.getByText(/with this courier's names as they are now\. This courier is not told/),
+      ).toBeOnTheScreen();
+
+      await fireEvent.press(reasonChoice('Hate speech'));
+      await fireEvent.press(sendButton());
+
+      expect(mockedReportCourier).toHaveBeenCalledWith('user-anna', {
+        reason: 'hate',
+        note: '',
+        alsoBlock: true,
+      });
+    });
+
+    it('does not name them after someone else whose username was handed over', async () => {
+      handOver('username', 'ben', 'user-ben');
+      Object.assign(mockParams, { courier: 'user-anna' });
+      await renderScreen(<ReportScreen />);
+
+      expect(screen.getByText('This courier')).toBeOnTheScreen();
+      expect(screen.queryByText(/@ben/)).toBeNull();
+    });
+  });
+
   describe('opened without someone to report', () => {
     /**
      * A route can be opened from a link without the params its buttons give
      * it - an address typed by hand, a link cut short. With no one to report
      * there is no report to make, and the screen says so rather than offer a
-     * form that would report "@undefined".
+     * form that would report nobody.
      */
     it.each<[string, typeof mockParams]>([
       ['nothing at all', {}],
-      ['no courier', { username: 'anna' }],
-      ['no username', { courier: 'user-anna' }],
       ['only a letter', { letter: 'letter-from-anna' }],
     ])(
       'says there is nothing to report, and sends nothing, when opened with %s',
@@ -1438,7 +1500,6 @@ describe('ReportScreen', () => {
         expect(screen.getByText(NOTHING_TO_REPORT)).toBeOnTheScreen();
         expect(screen.getByRole('button', { name: 'Back to the roost' })).toBeEnabled();
         expect(screen.queryByText('Report')).toBeNull();
-        expect(screen.queryByText(/@undefined/)).toBeNull();
         expect(screen.queryAllByRole('radio')).toHaveLength(0);
         expect(screen.queryByRole('button', { name: 'Send report' })).toBeNull();
         expect(mockedReportLetter).not.toHaveBeenCalled();

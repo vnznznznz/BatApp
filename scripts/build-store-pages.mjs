@@ -50,15 +50,13 @@
  * document, or a tree without a migration, would do.
  */
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 import { marked } from 'marked';
 
 import { definesFunction, MIGRATIONS as OWN_MIGRATIONS } from './migrations.mjs';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { isInThisRepository, ROOT } from './site-folder.mjs';
 
 const REQUIRED = [
   'OPERATOR_NAME',
@@ -84,27 +82,9 @@ const outArg = option('--out');
 if (!outArg) fail('pass --out <the site repository checkout>');
 const OUT = resolve(outArg);
 
-/**
- * The folder `path` names as the file system has it: through every link, as
- * far as the folders exist, and the rest as written.
- */
-function realFolder(path) {
-  const rest = [];
-  let existing = resolve(path);
-  while (!existsSync(existing)) {
-    rest.unshift(basename(existing));
-    existing = dirname(existing);
-  }
-  return join(realpathSync.native(existing), ...rest);
-}
-
-// The pages carry the operator's name, address and email, and this repository
-// is public: built anywhere inside it - "--out ." for the site's checkout,
-// mistyped - they are one `git add -A` from being published with the code.
-// Asked before anything else, so that nothing is written there. A folder
-// beside it whose name begins as its own does is outside it.
-const fromRoot = relative(realFolder(ROOT), realFolder(OUT));
-if (!(fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)))
+// Asked before anything else, so that nothing is written there: site-folder.mjs
+// says why.
+if (isInThisRepository(OUT))
   fail(
     `--out ${outArg} is inside this repository, which is public, and the pages carry the ` +
       "operator's details. Pass the checkout of the site repository, outside this one",

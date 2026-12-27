@@ -1,10 +1,18 @@
-import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+import {
+  DarkTheme,
+  Stack,
+  ThemeProvider,
+  useNavigationContainerRef,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { PageTitle } from '@/components/page-title';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import type { Unfinished } from '@/features/auth/unfinished';
@@ -33,6 +41,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider value={NavigationTheme}>
           <StatusBar style="light" />
+          <PageTitle />
           <AuthProvider>
             <RootNavigator />
           </AuthProvider>
@@ -45,6 +54,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, isRestoring, isSettingPassword, unfinished } = useAuth();
   const router = useRouter();
+  const navigation = useNavigationContainerRef();
   const segment = useSegments()[0];
   const inApp = segment === '(app)';
   // The house rules are read from the sign-up form and from the profile alike,
@@ -89,9 +99,29 @@ function RootNavigator() {
       return;
     }
     if (inApp || forAnyone) return;
+    // No segment is the start - or a place the router has yet to be told of. In
+    // a browser that is where someone is who goes back to a page from before
+    // the app was loaded again: all of this is put up anew, and the router hears
+    // from the stack below only once this has run. The stack knows already.
+    // Taken for the start, that page was gone, and Back led to the roost from
+    // everywhere. (Found in the browser.) This runs again when the router has
+    // heard, with the segment there is.
+    const stack = navigation.getRootState()?.routes[0]?.state;
+    const front = stack?.routes[stack.index ?? 0]?.name;
+    if (!segment && front && front !== 'index') return;
     if (router.canDismiss()) router.dismissAll();
     router.replace('/home');
-  }, [isRestoring, session, isSettingPassword, holdOn, segment, inApp, forAnyone, router]);
+  }, [
+    isRestoring,
+    session,
+    isSettingPassword,
+    holdOn,
+    segment,
+    inApp,
+    forAnyone,
+    navigation,
+    router,
+  ]);
 
   if (isRestoring) return null;
 

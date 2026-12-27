@@ -79,8 +79,8 @@ jobs:
       - name: Check that the committed artwork matches its source
         run: |
           npm run generate:assets
-          git diff --exit-code -- assets/images \
-            || (echo "::error::assets/images is out of date — run 'npm run generate:assets' and commit the result" && exit 1)
+          git diff --exit-code -- assets/images public \
+            || (echo "::error::assets/images or public is out of date — run 'npm run generate:assets' and commit the result" && exit 1)
 
   # What only the bundler notices: an image that is not there, an import that
   # Jest resolves and Metro does not, a screen that cannot be rendered for the
@@ -93,9 +93,12 @@ jobs:
 
     env:
       # Stand-ins. A production bundle is not built without a Supabase URL and
-      # key (metro.config.js), and nothing in this job ever calls them.
+      # key (metro.config.js), nor the browser version without the two links
+      # (scripts/build-web-app.mjs), and nothing in this job ever calls them.
       EXPO_PUBLIC_SUPABASE_URL: https://night-courier-ci.invalid
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_ci_stand_in
+      EXPO_PUBLIC_CONTACT_URL: https://night-courier-ci.invalid/
+      EXPO_PUBLIC_PRIVACY_POLICY_URL: https://night-courier-ci.invalid/privacy-policy.de.html
       EXPO_NO_TELEMETRY: '1'
 
     steps:
@@ -109,8 +112,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --engine-strict
 
+      # As it is built for the site. The script looks through what Expo made
+      # before it touches anything; its own tests try it on a stand-in, and here
+      # it meets the real thing.
       - name: Bundle for the web
-        run: npx expo export --platform web --output-dir "$RUNNER_TEMP/web"
+        run: npm run build:web-app -- --out "$RUNNER_TEMP/site"
 
       - name: Bundle for iOS
         run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/ios"

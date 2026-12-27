@@ -25,6 +25,7 @@ import { StageHeading, stageWords } from '@/features/auth/stage-heading';
 import { useResendWait } from '@/features/auth/use-resend-wait';
 import { EMAIL_CODE_LENGTH, validateEmailCode, validatePassword } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { handOver } from '@/lib/handover';
 import { CONTACT_URL, openLink } from '@/lib/links';
 import { useLingering } from '@/lib/use-lingering';
 
@@ -453,7 +454,10 @@ export function ConfirmEmail(props: ConfirmEmailProps) {
             variant="secondary"
             disabled={held}
             // With the address the code went to, which the reset would ask for again.
-            onPress={() => router.push({ pathname: '/reset-password', params: { email } })}
+            onPress={() => {
+              handOver('address', email);
+              router.push('/reset-password');
+            }}
           />
         ) : null}
 

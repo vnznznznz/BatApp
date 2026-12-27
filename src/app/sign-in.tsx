@@ -13,6 +13,7 @@ import { ConfirmEmail } from '@/features/auth/confirm-email';
 import { settled, wordsOf } from '@/features/auth/settled';
 import { validateEmail, validatePassword } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { handOver } from '@/lib/handover';
 import { useLingering } from '@/lib/use-lingering';
 
 export default function SignInScreen() {
@@ -158,9 +159,10 @@ export default function SignInScreen() {
           label="I forgot my password"
           variant="ghost"
           // With the address typed here, which the reset would ask for again.
-          onPress={() =>
-            router.push({ pathname: '/reset-password', params: { email: email.trim() } })
-          }
+          onPress={() => {
+            handOver('address', email.trim());
+            router.push('/reset-password');
+          }}
         />
         <Button label="Back" variant="ghost" onPress={() => router.back()} />
       </View>

@@ -115,27 +115,18 @@ function jwtRole(token) {
   }
 }
 
-const HOW_TO_FIX =
-  'Locally these come from .env (copy .env.example and fill it in). An EAS build never sees ' +
-  '.env: set them in the EAS environment. See docs/GO-LIVE.md, "Setting up the hosted project", ' +
-  'step 5.';
-
-module.exports = { cacheVersion, checkBuildEnv, publicValues, HOW_TO_FIX };
-
-if (require.main === module) {
+/**
+ * The values a production build made in `root` gets. Expo reads these files,
+ * and the first one that names a value wins; what is set in the shell wins over
+ * them all.
+ */
+function buildEnv(root, shell = process.env) {
+  // Asked for here and not at the top: Metro loads this file too, and needs
+  // none of it.
   const { readFileSync } = require('node:fs');
-  const { join, resolve } = require('node:path');
+  const { join } = require('node:path');
   const { parseEnv } = require('node:util');
 
-  const option = (name) => {
-    const index = process.argv.indexOf(name);
-    return index === -1 ? undefined : process.argv[index + 1];
-  };
-  const root = resolve(option('--root') ?? join(__dirname, '..'));
-  const forOthers = process.argv.includes('--for-others');
-
-  // The files a production build reads, first one wins, and what is set in the
-  // shell wins over them all - the order Expo itself uses.
   const env = {};
   for (const file of ['.env.production.local', '.env.local', '.env.production', '.env']) {
     let text;
@@ -147,8 +138,27 @@ if (require.main === module) {
     }
     for (const [name, value] of Object.entries(parseEnv(text))) env[name] ??= value;
   }
-  Object.assign(env, process.env);
+  return Object.assign(env, shell);
+}
 
+const HOW_TO_FIX =
+  'Locally these come from .env (copy .env.example and fill it in). An EAS build never sees ' +
+  '.env: set them in the EAS environment. See docs/GO-LIVE.md, "Setting up the hosted project", ' +
+  'step 5.';
+
+module.exports = { buildEnv, cacheVersion, checkBuildEnv, publicValues, HOW_TO_FIX };
+
+if (require.main === module) {
+  const { join, resolve } = require('node:path');
+
+  const option = (name) => {
+    const index = process.argv.indexOf(name);
+    return index === -1 ? undefined : process.argv[index + 1];
+  };
+  const root = resolve(option('--root') ?? join(__dirname, '..'));
+  const forOthers = process.argv.includes('--for-others');
+
+  const env = buildEnv(root);
   const { errors, warnings } = checkBuildEnv(env, { forOthers });
   for (const warning of warnings) console.error(`warning: ${warning}`);
   if (errors.length > 0) {

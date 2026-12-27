@@ -13,6 +13,7 @@ import { fetchBlocked, unblockCourier, type BlockedCourier } from '@/features/sa
 import { announce } from '@/lib/announce';
 import { confirmAction } from '@/lib/confirm';
 import { formatOnDay } from '@/lib/format';
+import { handOver } from '@/lib/handover';
 import { messageOf } from '@/lib/rpc-error';
 import { useRemote } from '@/lib/use-remote';
 
@@ -47,10 +48,8 @@ export default function BlockedScreen() {
   }
 
   function report(courier: BlockedCourier) {
-    router.push({
-      pathname: '/report',
-      params: { courier: courier.id, username: courier.username, blocked: '1' },
-    });
+    handOver('username', courier.username, courier.id);
+    router.push({ pathname: '/report', params: { courier: courier.id, blocked: '1' } });
   }
 
   async function unblock(courier: BlockedCourier) {
