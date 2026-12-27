@@ -1035,10 +1035,10 @@ content.
   data kept.
 - Usernames are first come, and sign-up is open to anyone who has a build, which carries the
   project's address and publishable key - and, since December 2026, to anyone who finds the browser
-  version, unless sign-up is closed on the project (GO-LIVE, "Closing sign-up, and opening it
-  again"). Someone can take the username a relative is expected to choose before the relative joins,
-  and the requests meant for them then reach that someone. With the phone builds, who is given one is
-  the only gate; with the page it is whether sign-up is open.
+  version, which has both on a public page. Someone can take the username a relative is expected to
+  choose before the relative joins, and the requests meant for them then reach that someone. Who was
+  given a build was the only gate; now it is whether sign-up is open on the project (GO-LIVE,
+  "Closing sign-up, and opening it again").
 
 ### A row's text may open it, beside its actions
 
@@ -2203,6 +2203,29 @@ reach, for a screen reader too, and gives the focus back afterwards. The buttons
 as on a phone; the browser's were always OK and Cancel, under the page's address. Going back closes
 it, as a no.
 
+**A tap is one tap.** The question comes up in the middle of the window, and on a small phone its
+"Delete" lay right under the finger that had pressed "Delete my account": two quick taps, and the
+account was gone before a word of the question could be read. Removing a friend, blocking and
+choosing a city were no different. It also goes from under the finger that answers: two quick taps
+on "Keep my account" signed the courier out where "Sign out" was behind it. So the page hears of no
+tap once a question has come up, and once it has been answered, until none has come for half a
+second. (Half a second counted from the question alone let the fourth of a few quick taps through.
+All found in review, by touch in Chromium, and tried again there with this in place, and in WebKit.)
+
+A list that moves does the same. With two people asking at once, two quick taps on "Accept" made a
+friend of the second one too: on a good connection the first had left the list by then, and the next
+row had moved up under the finger. The list is loaded again, or a courier's page left, only half a
+second after the tap, and until then its buttons are off, on a phone too (`tapOver` in
+`src/lib/quiet.ts`). (Found while trying the remedy for the question.)
+
+**An answer is one account's.** When the app left a screen by itself, the question asked on it
+stayed: with another tab of the browser signed in to another account meanwhile, "Delete" deleted
+that one. Every question goes now when the account does (`src/app/_layout.tsx`). A notice, which
+has nothing to answer, stays, since it may be about just that. And the deletion, which nothing
+undoes, looks for itself whether the session stored is still that of the account the courier was
+asked about, on a phone too (`deleteAccount` in `src/features/auth/auth-context.tsx`). (Found in
+review.)
+
 ### What a page may load, and whom it may talk to
 
 In a browser the session is in the browser's storage, where any script on the page can read it.
@@ -2248,10 +2271,17 @@ would take for a condition. Android's client keeps to the header (read in the so
 open the profile and look whether `Cache.db`, in the app's folder, has the answer in it. If so, read
 the profile through a function of the database: that is asked with a POST, whose answer nobody keeps.
 
-**What is typed.** Chromium writes what is typed into a page into the file it restores its tabs
-from, and a letter, sent or not, was still there after signing out and closing the browser. (Found
-in review.) It leaves out a field whose form has `autocomplete="off"`, and in a browser a field of
-several lines - the letter, the note to a report - stands in such a form
+**Cookies.** Cloudflare, which stands before the project, sends one with every answer (`__cf_bm`,
+for half an hour, to tell people from programs; seen on 27 December 2026). A browser takes none from
+another site's answer unless the page asks for it. Expo's fetch, on a phone, takes every one, keeps
+it and sends it back, unless it is told `credentials: 'omit'` - which `platformFetch` tells it, on
+the web too, because the policy says that the app has no cookies. (Read in Expo's source for both
+systems; the first build shows it.)
+
+**What is typed.** Chromium writes what is typed into a field of several lines into the file it
+restores its tabs from, and a letter, sent or not, was still there after signing out and closing the
+browser. (Found in review.) It leaves out a field whose form has `autocomplete="off"`, and in a
+browser a field of several lines - the letter, the note to a report - stands in such a form
 (`src/components/text-field.tsx`). The field does not say it itself: Safari looks only at the form,
 and Chrome on Android would take the keyboard's suggestions away from it (both read in their
 source). Firefox looks only at the field, so it may still keep the words, and the policy says that
@@ -2259,9 +2289,11 @@ not every browser heeds it.
 
 **What the app deletes** from the browser's storage is another matter. Chromium only marks it as
 deleted and clears it out of its files later; no page has a say in that, and the policy says so
-(section 5). The session is over on the server by then, unless the server never heard of the
-sign-out: made without a connection, and the page loaded again before the next sign-in ("Sessions" in
-"The whole-project review").
+(section 5). The session is over on the server by then: what is left cannot be renewed, and its
+access token opens nothing after an hour. Unless the server never heard of the sign-out - one made
+without a connection, and the page loaded again before the next sign-in ("Sessions" in "The
+whole-project review"): that session lasts until the courier signs in and out again, or for 90 days
+unused.
 
 ### One setting for one build
 
@@ -2289,16 +2321,17 @@ builds with it on every push, with stand-ins for the values.
 
 **Known gaps.**
 
-- The two seams with several tabs ("Sessions" in "The whole-project review") reach a person now: the
-  operator.
+- The two seams on the web ("Sessions" in "The whole-project review") reach a person now: the
+  operator. Only the first needs a second tab.
 - A half-written letter is gone when the page is loaded again, as it is when the app is closed on a
   phone. A phone's browser does that more readily, with any page left in the background for long.
   Keeping it in the browser's storage would go against the privacy policy, which says that the app
   keeps nothing on the device but the sign-in and the note of what a code is for (section 5).
 - Safari deletes what a site has stored after seven days of use without a visit to it
   ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)): the courier has
-  to sign in again. The version on an iPhone's home screen counts its own days, and has a storage,
-  and so a sign-in, of its own.
+  to sign in again. The version on an iPhone's home screen is left out of that
+  ([WebKit's source](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp),
+  `domainsExemptFromWebsiteDataDeletion`), and has a storage, and so a sign-in, of its own.
 - Nothing keeps the app for a time without a connection: a page that cannot be loaded is not there.
 
 ## Deferred to later phases

@@ -63,14 +63,14 @@ Notes for the operator - remove before publishing, like every comment in this fi
    src/features/profile/use-profile.ts); an unconfirmed sign-up is deleted 7 days after the last
    code sent to it (20261121180000_tidy_up_ages.sql). If any of that changes, update those sections.
 10. Since 27 December 2026 the app is also a page in the browser, for the operator only to begin
-   with (docs/GO-LIVE.md, "The browser version"). "In short" and sections 3.9 (the browser's label),
-   3.12, 3.13, 5, 6, 7, 8, 11 and 13 speak of it. They follow the code: the session in the browser's
-   localStorage (src/lib/session-store.ts), no copy of an answer of the server's in the browser's
-   cache (platformFetch in src/lib/guarded-fetch.ts), nothing but ids in the addresses of the pages
-   (src/lib/handover.ts, src/tests/addresses.test.ts), scripts only from its own address and
-   requests only to the Supabase project (scripts/build-web-app.mjs). If the browser version is
-   taken down, take these sentences out again in both languages, on the help page too.
--->
+   with (docs/GO-LIVE.md, "The browser version"). "In short" and sections 3.9 (the browser's label,
+   sessions), 3.12, 3.13, 4, 5, 6, 7, 8, 11 and 13 speak of it. They follow the code: the session in
+   the browser's localStorage (src/lib/session-store.ts), no copy of an answer of the server's in
+   the browser's cache (platformFetch in src/lib/guarded-fetch.ts), nothing but ids in the addresses
+   of the pages (src/lib/handover.ts, src/tests/addresses.test.ts), scripts only from its own
+   address and requests only to the Supabase project (scripts/build-web-app.mjs). If the browser
+   version is taken down, take these sentences out again in both languages, on the help page too,
+   and out of the deletion text in google-play.md, which has to say the same. -->
 
 # Privacy policy for Night Courier
 
@@ -466,14 +466,15 @@ or browser (the so-called user agent).
   and 11, in both languages, and likewise off the help page (support-page.md, both halves), out of
   google-play.md, sections 6 (the answers, "Why nothing is shared", the deletion text and the
   paragraph after it) and 8, and out of app-store.md, sections 3, 7 and 8; in
-  scripts/build-store-pages.test.mjs, assert.equal(page.length, 6) then becomes 5 in both places.
-  Supabase then keeps these events only in its server logs. delete_own_account finds the entries by
-  payload->>'actor_id', and so does private.delete_account, the operator's deletion at someone's
-  request. Entries that name a person without that id were seen on the local stack only where the
-  operator had done something to the account through the dashboard or the admin API (user_signedup,
-  user_modified, user_deleted): they name the person in payload->'traits', and go with the statement
-  in gdpr-records.md 5.4, step 3, or else after 30 days. ip_address is empty locally, hence "where
-  recorded"; whether the hosted project fills it in is to be checked once the log is on.
+  scripts/build-store-pages.test.mjs, the number in assert.equal(page.length, …) then goes down by
+  one in both places. Supabase then keeps these events only in its server logs. delete_own_account
+  finds the entries by payload->>'actor_id', and so does private.delete_account, the operator's
+  deletion at someone's request. Entries that name a person without that id were seen on the local
+  stack only where the operator had done something to the account through the dashboard or the admin
+  API (user_signedup, user_modified, user_deleted): they name the person in payload->'traits', and
+  go with the statement in gdpr-records.md 5.4, step 3, or else after 30 days. ip_address is empty
+  locally, hence "where recorded"; whether the hosted project fills it in is to be checked once the
+  log is on.
 - Server logs: the one day is that of the free Supabase plan
   (https://supabase.com/docs/guides/observability/logs, looked up on 26 December 2026;
   gdpr-records.md V8). If the project changes plan, change it here, in sections 9 and 11, on the
@@ -675,12 +676,12 @@ too (section 5).
   sure.
 - **In the Android app** it is encrypted with the Android Keystore. It is excluded from backups and
   from transfer to a new device.
-- **In a browser**, a phone's browser too, it is in the storage the browser gives the page
-  (localStorage), with no encryption of its own: there is no keychain there. So whoever can use your
-  browser is signed in as you. Use the browser version only on a device you trust, and sign out if
-  other people use it too. Every browser has a sign-in of its own, and the page on an iPhone's home
-  screen has one more. The sign-in in Safari is deleted by Safari itself once you have used Safari on
-  seven days without using Night Courier in it; the one on the home screen is not affected.
+- **In a browser**, on a phone too and as a page on the home screen, it is in the storage the
+  browser gives the page (localStorage), with no encryption of its own: there is no keychain there.
+  So whoever can use your browser is signed in as you. Use the browser version only on a device you
+  trust, and sign out if other people use it too. Every browser has a sign-in of its own, and the
+  page on an iPhone's home screen has one more. The one in Safari is deleted by Safari itself once
+  you have used Safari on seven days without using Night Courier in it.
 - While you are using a code (section 3.10), the app also keeps a note beside the session of what
   the code is for: your email address and, when you are signing up, the username and display name
   you typed – never your password. If the app is closed after the code has signed you in but before
@@ -701,27 +702,28 @@ too (section 5).
   your password. A browser keeps the app's files, and in its history the addresses of the pages;
   such an address can hold the random identifier of a letter or a person, but no name, no email
   address and nothing from a letter. It may also remember what you type into a field, such as your
-  email address, so that it can bring the page back after a crash; with a letter and with the note
-  to a report, the app asks it not to, though not every browser heeds that. And what the app deletes
-  from the browser's storage, the browser sometimes removes from your device for good only after a
-  while.
+  email address, so that it can offer it to you again or bring the page back after a crash; with a
+  letter and with the note to a report, the app asks it not to, though not every browser heeds that.
+  And what the app deletes from the browser's storage, the browser sometimes removes from your
+  device for good only after a while.
 
 <!-- TO CHECK: whether keychain entries survive deleting the app (iOS). For the iPhone sentence, see
 note 5 at the top. The note of what a code is for is the entry night-courier.unfinished
 (src/features/auth/unfinished.ts), in the same storage as the session (authStorage in
-src/lib/session-store.ts); it is written before the code is checked. Unsent letters and the
-"also block" choices are kept in memory only (src/features/messages/drafts.ts,
+src/lib/session-store.ts); it is written before the code is checked. Unsent letters and the "also
+block" choices are kept in memory only (src/features/messages/drafts.ts,
 src/features/safety/safety.ts) and forgotten at every sign-out. The session kept in memory after a
 sign-out: letGo in src/features/auth/auth-context.tsx, set when the server had not confirmed the
 sign-out within five seconds and after every account deletion, so that a renewal of that session
 arriving later is ended rather than taken; and owedToServer, a session the server never heard the
-end of, told with scope "local" at the next sign-in (tellServerOwed). Neither is written
-anywhere. "Apart from that, the app stores nothing": the device is not to put an answer of the
-server's into a cache either, and every request tells it so (platformFetch in
-src/lib/guarded-fetch.ts). Looked at in the browser and read in the source for Android; TO CHECK for
-the iPhone, on the first build: whether Cache.db in the app's folder has the answer in it after the
-profile was opened. The letter and the note to a report tell the browser not to remember them
-(src/components/text-field.tsx). -->
+end of, told with scope "local" at the next sign-in (tellServerOwed). Neither is written anywhere.
+"Apart from that, the app stores nothing": the device is not to put an answer of the server's into a
+cache either, and every request tells it so (platformFetch in src/lib/guarded-fetch.ts). Looked at
+in the browser and read in the source for Android; TO CHECK for the iPhone, on the first build:
+whether Cache.db in the app's folder has the answer in it after the profile was opened. Cookies
+(section 3.13): every answer of the server's brings one from Cloudflare; the same place in the code
+leaves it out, on a phone and in the browser. The letter and the note to a report tell the browser
+not to remember them (src/components/text-field.tsx). -->
 
 ## 6. Legal bases at a glance
 

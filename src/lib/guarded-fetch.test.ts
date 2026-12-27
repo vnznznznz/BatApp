@@ -324,6 +324,22 @@ describe('what the platform keeps of an answer', () => {
       expect(headers.has('Cache-Control')).toBe(false);
     },
   );
+
+  // Every answer of the hosted project brings one from Cloudflare, and Expo's
+  // fetch would keep it on the phone.
+  it.each<typeof Platform.OS>(['ios', 'android', 'web'])(
+    'is no cookie either, and none is sent back (%s)',
+    async (os) => {
+      Platform.OS = os;
+
+      await guarded()(PROFILE, {
+        headers: { Authorization: 'Bearer token' },
+        credentials: 'include',
+      });
+
+      expect(platformFetch.mock.calls[0][1]).toMatchObject({ credentials: 'omit' });
+    },
+  );
 });
 
 /**

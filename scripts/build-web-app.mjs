@@ -32,12 +32,14 @@
  * there but the app's. The rule for requests is a second barrier and not a wall:
  * no policy keeps a script from leading the page itself to another address.
  *
- * Refuses to build into this repository; when one of the four values is missing
- * or is a secret key; when what Expo made is not what is expected here - no
- * start page, a page without the app's script or with something from another
- * site, a bundle that does not name the Supabase project it was built for, a
- * secret key anywhere in it; and to clear a folder that is not an earlier build
- * of this script.
+ * Refuses to build into this repository, and into anything but the site, which
+ * it knows by its help page, night-courier/index.html; when one of the four
+ * values is missing or is a secret key, or the project's address is not that of
+ * the hosted one alone; when what Expo made is not what is expected here - no
+ * start page, a page without a title, without the app's script or with something
+ * from another site, a bundle that does not name the Supabase project it was
+ * built for, a secret key anywhere in it; and to clear a folder that is not an
+ * earlier build of this script.
  *
  * --exported <folder> takes what `expo export` made from there instead of
  * running it. The tests use it.

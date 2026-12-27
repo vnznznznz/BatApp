@@ -23,6 +23,7 @@ import { blockCourier } from '@/features/safety/safety';
 import { announce } from '@/lib/announce';
 import { confirmAction } from '@/lib/confirm';
 import { handOver } from '@/lib/handover';
+import { tapOver } from '@/lib/quiet';
 import { messageOf } from '@/lib/rpc-error';
 import { useRemote } from '@/lib/use-remote';
 
@@ -95,11 +96,16 @@ export default function CourierScreen() {
 
   /** Runs an action; `leaves` when the friendship will be gone afterwards. */
   async function run(action: Busy, work: () => Promise<unknown>, said: string, leaves: boolean) {
+    // What comes after it - the list, or other buttons here - is not for the
+    // second half of a double tap: two quick taps on Accept opened a letter to
+    // them. (Found in the browser.)
+    const over = tapOver();
     setBusy(action);
     setError(null);
     try {
       await work();
       announce(said);
+      await over;
       // To the list by name rather than one step back, and only if this page is
       // still in front: by now the courier may have gone on somewhere else -
       // back to the roost, even, where `/friends` is no longer in the stack.
@@ -109,6 +115,7 @@ export default function CourierScreen() {
       const problem = messageOf(caught);
       setError(problem);
       announce(problem);
+      await over;
       await reload();
     } finally {
       setBusy(null);

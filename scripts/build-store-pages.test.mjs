@@ -573,11 +573,11 @@ describe('the launch notice', () => {
 
     assert.match(
       read(out, 'privacy-policy.de.html'),
-      /<\/nav>\n<p class="notice" role="note"><strong>Night Courier ist noch nicht gestartet\.<\/strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht\. Bis dahin probiere nur ich sie aus, mit eigenen Konten; für andere ist sie noch nicht gedacht\. Meldest du dich trotzdem an oder registrierst dich, verarbeitet sie deine Daten schon jetzt so, wie es hier steht\.<\/p>\n<h1>/,
+      /<\/nav>\n<p class="notice" role="note"><strong>Night Courier ist noch nicht gestartet\.<\/strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht\. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht\. Meldest du dich trotzdem an oder registrierst dich, verarbeitet sie deine Daten schon jetzt so, wie es hier steht\. Ein solches Konto kann ich jederzeit wieder löschen\.<\/p>\n<h1>/,
     );
     assert.match(
       read(out, 'privacy-policy.en.html'),
-      /<\/nav>\n<p class="notice" role="note"><strong>Night Courier has not started yet\.<\/strong> This policy describes how the app will handle your data from the day it starts\. Until then only I try it out, with accounts of my own; it is not meant for anyone else yet\. If you sign in or sign up all the same, it already handles your data as described here\.<\/p>\n<h1>/,
+      /<\/nav>\n<p class="notice" role="note"><strong>Night Courier has not started yet\.<\/strong> This policy describes how the app will handle your data from the day it starts\. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet\. If you sign in or sign up all the same, it already handles your data as described here\. I may delete such an account again at any time\.<\/p>\n<h1>/,
     );
     assert.doesNotMatch(read(out, 'privacy-policy.de.html'), ENGLISH);
     assert.doesNotMatch(read(out, 'privacy-policy.en.html'), GERMAN);
@@ -589,11 +589,11 @@ describe('the launch notice', () => {
 
     assert.match(
       html,
-      /<main>\n<p class="notice" role="note"><strong>Night Courier has not started yet\.<\/strong> What this page says about the app and your data holds from the day it starts\. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet\. If you sign in or sign up all the same, it holds already\.<\/p>\n<h1>Night Courier – help and contact<\/h1>/,
+      /<main>\n<p class="notice" role="note"><strong>Night Courier has not started yet\.<\/strong> What this page says about the app and your data holds from the day it starts\. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet\. If you sign in or sign up all the same, it holds already\. I may delete such an account again at any time\.<\/p>\n<h1>Night Courier – help and contact<\/h1>/,
     );
     assert.match(
       html,
-      /<div lang="de" id="night-courier--hilfe-und-kontakt">\n<p class="notice" role="note"><strong>Night Courier ist noch nicht gestartet\.<\/strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start\. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht\. Meldest du dich trotzdem an oder registrierst dich, gilt es schon jetzt\.<\/p>\n<h1>Night Courier – Hilfe und Kontakt<\/h1>/,
+      /<div lang="de" id="night-courier--hilfe-und-kontakt">\n<p class="notice" role="note"><strong>Night Courier ist noch nicht gestartet\.<\/strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start\. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht\. Meldest du dich trotzdem an oder registrierst dich, gilt es schon jetzt\. Ein solches Konto kann ich jederzeit wieder löschen\.<\/p>\n<h1>Night Courier – Hilfe und Kontakt<\/h1>/,
     );
     assert.equal(html.match(/class="notice"/g).length, 2);
   });

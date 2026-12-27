@@ -69,6 +69,14 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: jest.fn(() => Promise.resolve(true)),
 }));
 
+/** How often the questions open in the page of a browser were taken down. */
+const mockQuestions = { closed: 0 };
+jest.mock('@/lib/page-dialog', () => ({
+  closeQuestions: () => {
+    mockQuestions.closed += 1;
+  },
+}));
+
 type MockAuth = {
   session: object | null;
   isRestoring: boolean;
@@ -170,6 +178,25 @@ beforeEach(() => {
 });
 
 describe('the root guard', () => {
+  /**
+   * A question in the page of a browser outlives the screen it was asked on.
+   * Another tab can sign in to another account under it, or the session end, and
+   * the answer was then taken for whoever was signed in. (Found in review.)
+   */
+  it('takes down whatever the account before was being asked', async () => {
+    await openTheAppOn('(app)', 'profile');
+    mockQuestions.closed = 0;
+
+    await authChanges({ session: { ...SESSION, access_token: 'renewed' } });
+    expect(mockQuestions.closed).toBe(0);
+
+    await authChanges({ session: { user: { id: 'user-anna' } } });
+    expect(mockQuestions.closed).toBe(1);
+
+    await authChanges({ session: null });
+    expect(mockQuestions.closed).toBe(2);
+  });
+
   /**
    * Whether anyone is signed in is read from the keychain, which takes a
    * moment. Until then the splash screen stays and nothing is drawn or decided

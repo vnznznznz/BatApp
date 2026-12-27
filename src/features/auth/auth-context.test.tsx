@@ -1772,6 +1772,55 @@ describe('deleting the account', () => {
     expect(mockKeychain.size).toBe(0);
   });
 
+  /**
+   * "Delete your account?" can stand open while another tab of the browser signs
+   * in to another account, or out: the yes was then taken for the account signed
+   * in to by the time it came. (Found in review.)
+   */
+  it('deletes no other account than the one the courier was asked about', async () => {
+    await signedIn();
+    const { deleteAccount } = auth;
+    const mine = sessionOf(NEW_TOKEN, 'refresh-new', 3600);
+    const theirs = { ...mine, user: { ...mine.user, id: '22222222-2222-4222-8222-222222222222' } };
+    await anotherTabSignsIn(supabase!, theirs);
+
+    expect(await outcomeOf(asked(() => deleteAccount()))).toBe(
+      'You are no longer signed in to the account this was about. Nothing has been deleted.',
+    );
+
+    expect(sent.filter(isDeletion)).toEqual([]);
+    expect(state()).toBe('signed in');
+    expect(await kept()).toEqual(theirs);
+  });
+
+  it('asks for no deletion once nobody is signed in, and says so', async () => {
+    await signedIn();
+    const { deleteAccount } = auth;
+    await secureStorage.removeItem(SESSION_KEY);
+
+    expect(await outcomeOf(asked(() => deleteAccount()))).toBe(
+      'You are no longer signed in to the account this was about. Nothing has been deleted.',
+    );
+
+    expect(sent.filter(isDeletion)).toEqual([]);
+  });
+
+  it('deletes it all the same when the session has been renewed meanwhile', async () => {
+    network = (request) =>
+      isDeletion(request) ? new Response(null, { status: 204 }) : json(200, []);
+    await signedIn();
+    const { deleteAccount } = auth;
+    await anotherTabSignsIn(
+      supabase!,
+      sessionOf(NEW_TOKEN, 'refresh-new', 3600),
+      'TOKEN_REFRESHED',
+    );
+
+    expect(await outcomeOf(asked(() => deleteAccount()))).toBe('done');
+
+    expect(sent.filter(isDeletion).map(({ bearer }) => bearer)).toEqual([NEW_TOKEN]);
+  });
+
   /** The welcome screen says what happened: it said nothing. (Found in the browser.) */
   it('leaves word for the welcome screen that the account has been deleted', async () => {
     network = (request) =>
@@ -1783,6 +1832,24 @@ describe('deleting the account', () => {
     await asked(() => auth.deleteAccount());
 
     expect(farewell.isFarewellDue()).toBe(true);
+  });
+
+  /**
+   * Said by the welcome screen as it opens, and it can be open already: another
+   * tab of the browser signed out while the account was being deleted. The word
+   * was then said to whoever signed in and out next. (Found in review.)
+   */
+  it('leaves that word to nobody who signs in after it', async () => {
+    network = (request) =>
+      isDeletion(request) ? new Response(null, { status: 204 }) : json(200, []);
+    await signedIn();
+    const farewell = jest.requireActual<typeof import('@/lib/farewell')>('@/lib/farewell');
+    await asked(() => auth.deleteAccount());
+    expect(farewell.farewellDue()).toBe('deleted');
+
+    await anotherTabSignsIn(supabase!, sessionOf(NEW_TOKEN, 'refresh-new', 3600));
+
+    expect(farewell.farewellDue()).toBeNull();
   });
 
   it('leaves no such word when the account could not be deleted', async () => {
@@ -1922,6 +1989,33 @@ describe('deleting the account', () => {
       'Your account may or may not have been deleted - no answer came back. ' +
         'Check again once you are online.',
     );
+  });
+
+  /**
+   * That the session is over can turn out only now, as the client renews it for
+   * the request. "No answer came back" was not true then: the request had been
+   * refused, with nobody signed in. (Found in review.)
+   */
+  it('says how to find out when the session turns out to be over', async () => {
+    network = offline;
+    await keep(sessionOf(OLD_TOKEN, 'refresh-old', -600));
+    await launch();
+    await passes(A_MOMENT);
+    expect(state()).toBe('signed in');
+    network = (request) => {
+      if (isRenewal(request)) {
+        return authRefusal(400, 'refresh_token_not_found', 'Invalid Refresh Token');
+      }
+      return json(401, { code: '42501', message: 'permission denied for function' });
+    };
+
+    expect(await outcomeOf(asked(() => auth.deleteAccount()))).toBe(
+      'You were signed out before it was done. If you can still sign in, your account is still ' +
+        'there.',
+    );
+
+    expect(state()).toBe('signed out');
+    expect(await kept()).toBeNull();
   });
 
   it('looks whether the account is still there after an error from the server, too', async () => {

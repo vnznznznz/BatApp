@@ -74,7 +74,9 @@ const { uri: BAT } = require('@/assets/images/splash-icon.png') as { uri: string
 /**
  * The night behind everything, from the first moment and past every edge the
  * page is dragged beyond. The bat stands on it like the launch screen of a
- * phone, until the first screen, which is opaque, is drawn over it.
+ * phone, until the first screen, which is opaque, is drawn over it. Only for the
+ * words at the bottom it makes room in a small window, which large text makes of
+ * any: they reached up to it there, and are as light as it is. (Found in review.)
  */
 const NIGHT = `
 html { background: ${Colors.background}; }
@@ -82,6 +84,7 @@ body { background: ${Colors.background} url("${BAT}") center / 180px no-repeat; 
 noscript, #unfetched { position: absolute; inset: auto 0 0; padding: 24px; color: ${Colors.text}; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
 #unfetched { display: none; }
 .unfetched #unfetched { display: block; }
+@media (max-width: 300px), (max-height: 300px) { .unfetched body { background-image: none; } }
 #again { min-height: 50px; padding: 0 24px; border: 0; border-radius: ${Radius.md}px; background: ${Colors.accent}; color: ${Colors.onAccent}; font: inherit; font-weight: 600; }
 `;
 

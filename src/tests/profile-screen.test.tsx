@@ -707,6 +707,36 @@ describe('ProfileScreen', () => {
       await answered;
     });
 
+    /**
+     * Signed out in the middle of it - by the second of two quick taps on Delete,
+     * with Sign out right behind the question - the courier was on the welcome
+     * screen before the account was gone, and never told that it was. (Found in
+     * review.)
+     */
+    it('does not sign out while the account is being deleted, nor the other way round', async () => {
+      let finish: () => void = () => {};
+      const running = () => new Promise<void>((resolve) => (finish = resolve));
+      mockDeleteAccount.mockImplementation(running);
+      mockSignOut.mockImplementation(running);
+      await renderScreen(<ProfileScreen />);
+
+      await fireEvent.press(button('Delete my account'));
+      const answered = answerAlert('Delete');
+      await waitFor(() => expect(button('Sign out')).toBeDisabled());
+      expect(button('Sign out')).not.toBeBusy();
+      await act(async () => finish());
+      await answered;
+      await waitFor(() => expect(button('Sign out')).toBeEnabled());
+
+      // Not awaited yet: a press is only over once the sign-out it started is.
+      const pressed = fireEvent.press(button('Sign out'));
+      await waitFor(() => expect(button('Delete my account')).toBeDisabled());
+      expect(button('Delete my account')).not.toBeBusy();
+      await act(async () => finish());
+      await pressed;
+      await waitFor(() => expect(button('Delete my account')).toBeEnabled());
+    });
+
     it('says why the account could not be deleted, and lets the courier try again', async () => {
       mockDeleteAccount.mockRejectedValue(
         new Error('Your account could not be deleted. Please try again.'),

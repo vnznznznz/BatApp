@@ -34,7 +34,7 @@ import {
   normaliseUsername,
   PASSWORD_TOO_LONG,
 } from '@/features/auth/validation';
-import { forgetSessionEnded, noteAccountDeleted } from '@/lib/farewell';
+import { forgetFarewell, forgetSessionEnded, noteAccountDeleted } from '@/lib/farewell';
 import { CONTACT_URL } from '@/lib/links';
 import { REFUSALS, toRpcError } from '@/lib/rpc-error';
 import { clearStoredSession, isSessionStored, readStoredSession } from '@/lib/session-store';
@@ -410,6 +410,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // renewal, ended elsewhere meanwhile. They signed out themselves: the
       // welcome screen is not to say that they were signed out (farewell.ts).
       if (event === 'SIGNED_OUT' && isSignOutUnderWay()) forgetSessionEnded();
+      // What was left to be said was for whoever was signed in before. Unsaid,
+      // it told the next one to sign out that their account had been deleted.
+      // (Found in review.)
+      if (event === 'SIGNED_IN') forgetFarewell();
       if (!active) return;
       announcements += 1;
       // Nothing is finished without the session a code brought. Every sign-out
@@ -532,6 +536,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .getUser()
           .catch(() => ({ data: { user: null }, error: null }));
         if (data.user) throw new Error(COULD_NOT_DELETE, { cause: error });
+        // The session has turned out to be over. The deletion was refused for
+        // want of anyone signed in, most likely, and it was not true that no
+        // answer had come. (Found in review.) But if one was lost, the session
+        // may be over because the account is gone.
+        if (isAuthSessionMissingError(unanswered)) {
+          throw new Error(SIGNED_OUT_MEANWHILE, { cause: error });
+        }
         if (!isAccountGone(unanswered)) {
           throw new Error(
             'Your account may or may not have been deleted - no answer came back. ' +
@@ -549,8 +560,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signOutHere(() => setSession(null), false);
     }
 
-    /** The deletion the courier asks for. */
-    const deleteAccount = () => removeAccount(true);
+    /**
+     * The deletion the courier asks for: of the account signed in to when they
+     * were asked, which is the one this was made for. Until they answer, another
+     * tab of the browser can sign in to another account, or this session end,
+     * and the request goes out for whoever is signed in by then. (Found in
+     * review.)
+     */
+    async function deleteAccount() {
+      const held = await readStoredSession();
+      if (held?.user.id !== session?.user.id) throw new Error(NOT_THAT_ACCOUNT);
+      await removeAccount(true);
+    }
 
     /**
      * Checks a code from an email after which a password is set, for `left`.
@@ -990,6 +1011,10 @@ export function useAuth(): AuthContextValue {
 }
 
 const COULD_NOT_DELETE = 'Your account could not be deleted. Please try again.';
+const NOT_THAT_ACCOUNT =
+  'You are no longer signed in to the account this was about. Nothing has been deleted.';
+const SIGNED_OUT_MEANWHILE =
+  'You were signed out before it was done. If you can still sign in, your account is still there.';
 
 /**
  * Whether the auth server has said that the account asked about does not

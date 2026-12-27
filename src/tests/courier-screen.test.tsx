@@ -15,6 +15,7 @@ import {
 import type { Profile } from '@/features/profile/use-profile';
 import { blockCourier, type BlockOutcome } from '@/features/safety/safety';
 import { handedOver } from '@/lib/handover';
+import { QUIET_MS } from '@/lib/quiet';
 import * as renewal from '@/lib/renewal';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
@@ -581,6 +582,44 @@ describe('CourierScreen', () => {
       expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
       expect(button('Write a letter')).toBeEnabled();
       expect(button('Remove friend')).toBeEnabled();
+    });
+
+    /**
+     * Where Accept was, "Write a letter" is once they are a friend: two quick
+     * taps on Accept opened a letter to them. (Found in the browser.)
+     */
+    it('takes the second half of a double tap on Accept for nothing else', async () => {
+      const accepted: Friendship = {
+        ...carla,
+        status: 'accepted',
+        acceptedAt: new Date(NOW),
+        friend: { ...carla.friend, city: { name: 'Seville', countryCode: 'ES' } },
+        route: { distanceKm: 1_743.1, flightSeconds: 78_440 },
+      };
+      mockedAcceptFriend.mockImplementation(async () => {
+        serve(() => [anna, ben, accepted, dora]);
+      });
+      await openPageOf(carla);
+
+      await fireEvent.press(button('Accept'));
+      await act(() => jest.advanceTimersByTimeAsync(QUIET_MS - 1));
+
+      expect(screen.queryByRole('button', { name: 'Write a letter' })).toBeNull();
+      expect(button('Accept')).toBeDisabled();
+      await waitFor(() => expect(button('Write a letter')).toBeEnabled());
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('goes to the friends list only when a double tap on Decline is over', async () => {
+      await openPageOf(carla);
+
+      await fireEvent.press(button('Decline'));
+      await act(() => jest.advanceTimersByTimeAsync(QUIET_MS - 1));
+
+      expect(announced()).toEqual(['Declined @carla.']);
+      expect(mockDismissTo).not.toHaveBeenCalled();
+      expect(button('Decline')).toBeDisabled();
+      await expectWentToFriends();
     });
 
     // As on the friends list: a request declined can be made again.

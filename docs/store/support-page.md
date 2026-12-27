@@ -168,8 +168,8 @@ bats, your friendships and friend requests, your blocks, and every letter you ha
 - If you test the Android version: your Google account's email address on my tester list in
   Google Play Console, until you tell me you have stopped testing. Asking me to delete your account
   counts. What Google itself keeps follows Google's own terms.
-- What GitHub logged when you opened the browser version of the app or this page: your IP address,
-  for as long as GitHub's own privacy statement says.
+- What GitHub logged when you opened the browser version of the app: your IP address. How long it
+  keeps that is set by its own privacy statement.
 
 **Deleting only some of your data:** write to {{CONTACT_EMAIL}} and say what you would like
 deleted. I will tell you what I can delete while your account stays, and why, if something cannot
@@ -306,8 +306,8 @@ bei dir.
   Testerliste in der Google Play Console, bis du mir schreibst, dass du nicht mehr testest. Die
   Bitte, dein Konto zu löschen, zählt dazu. Was Google selbst speichert, regeln Googles eigene
   Bestimmungen.
-- Was GitHub protokolliert hat, als du die Version der App für den Browser oder diese Seite geöffnet
-  hast: deine IP-Adresse, so lange, wie GitHubs eigene Datenschutzbestimmungen es vorsehen.
+- Was GitHub protokolliert hat, als du die Version der App für den Browser geöffnet hast: deine
+  IP-Adresse. Wie lange es sie aufbewahrt, regeln seine eigenen Datenschutzbestimmungen.
 
 **Nur einen Teil deiner Daten löschen:** Schreib an {{CONTACT_EMAIL}}, was gelöscht werden soll.
 Ich sage dir, was ich löschen kann, während dein Konto bleibt, und warum, wenn etwas nicht gehen

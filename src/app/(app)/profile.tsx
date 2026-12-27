@@ -227,7 +227,15 @@ export default function ProfileScreen() {
         <Text variant="caption" tone="secondary" accessibilityRole="header">
           Account
         </Text>
-        <Button label="Sign out" variant="secondary" loading={signingOut} onPress={leave} />
+        {/* One at a time: signed out while the account was still being deleted,
+            the courier was never told that it had been. (Found in review.) */}
+        <Button
+          label="Sign out"
+          variant="secondary"
+          loading={signingOut}
+          disabled={deleting}
+          onPress={leave}
+        />
         {/* Nothing is left to delete of an account that is gone - and for one
             that was removed, deleting would take away what the removal kept. */}
         {isGone ? null : (
@@ -235,6 +243,7 @@ export default function ProfileScreen() {
             label="Delete my account"
             variant="danger"
             loading={deleting}
+            disabled={signingOut}
             onPress={confirmDelete}
           />
         )}

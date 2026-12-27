@@ -25,6 +25,7 @@ import {
 import type { Profile } from '@/features/profile/use-profile';
 import { formatTimestamp } from '@/lib/format';
 import { handedOver } from '@/lib/handover';
+import { QUIET_MS } from '@/lib/quiet';
 import { REFUSALS, RpcError } from '@/lib/rpc-error';
 
 const mockPush = jest.fn();
@@ -465,6 +466,40 @@ describe('FriendsScreen', () => {
   });
 
   describe('requests waiting for the courier', () => {
+    /**
+     * Once one is answered, the next moves up under the finger. On a good
+     * connection that took less than a double tap does, and two quick taps on
+     * Accept made a friend of somebody else as well. (Found in the browser.)
+     */
+    it.each([
+      ['Accept', mockedAcceptFriend],
+      ['Decline', mockedDeclineRequest],
+    ])('answers one of them with a double tap on %s, and not the next', async (label, answer) => {
+      const emil: Friendship = {
+        ...carla,
+        id: 'friendship-emil',
+        friend: { id: 'user-emil', username: 'emil', displayName: 'Emil Roth', city: null },
+      };
+      serve(() => [carla, emil]);
+      answer.mockImplementation(async (id) => {
+        serve(() => [carla, emil].filter((asking) => asking.id !== id));
+      });
+      await renderScreen(<FriendsScreen />);
+      await listLoaded();
+      const first = () => screen.getAllByRole('button', { name: label })[0]!;
+
+      await fireEvent.press(first());
+      await act(() => jest.advanceTimersByTimeAsync(QUIET_MS - 1));
+      // Nothing has moved yet, and nothing takes the second tap.
+      expect(screen.getByText('Carla Ruiz')).toBeOnTheScreen();
+      await fireEvent.press(first());
+
+      await waitFor(() => expect(screen.queryByText('Carla Ruiz')).toBeNull());
+      await waitFor(() => expect(first()).toBeEnabled());
+      expect(screen.getByText('Emil Roth')).toBeOnTheScreen();
+      expect(answer.mock.calls).toEqual([['friendship-carla']]);
+    });
+
     it('lists someone who asked, by name, with when they asked', async () => {
       serve(() => [carla]);
       await renderScreen(<FriendsScreen />);
@@ -1019,7 +1054,7 @@ describe('FriendsScreen', () => {
       expect(await screen.findByText(failed)).toBeOnTheScreen();
       expect(announced()).toEqual([failed]);
       expect(alertSpy).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: 'Withdraw' })).toBeEnabled();
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Withdraw' })).toBeEnabled());
     });
   });
 

@@ -249,14 +249,18 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
     zurück auf den Bildschirm, der nach dem Code fragte, statt ins Konto. Antworten des Servers soll
     das Gerät nicht aufheben: Jede Anfrage trägt `Cache-Control: no-store` (`platformFetch` in
     `src/lib/guarded-fetch.ts`). Android hält sich daran (im Quelltext von OkHttp nachgelesen); ob
-    auch das iPhone, ist zu prüfen (6.14).
+    auch das iPhone, ist zu prüfen (6.14). Cookies nimmt die App nicht an und schickt keine
+    (`credentials: 'omit'`, an derselben Stelle): Mit jeder Antwort des Projekts kommt eines von
+    Cloudflare (`__cf_bm`, eine halbe Stunde gültig; am 27. Dezember 2026 gesehen), und das `fetch`
+    von Expo würde es sonst auf dem Handy behalten (im Quelltext nachgelesen).
   - Im Browser (V13): dieselben zwei Einträge im `localStorage` der Adresse
     `https://vnznznznz.github.io`, im Klartext (4.1, Lücke L10), und nur im Arbeitsspeicher, wo der
     Browser den Speicher verweigert (`browserStorage` in `src/lib/session-store.ts`). Sonst nichts:
     Antworten des Servers behält der Browser nicht (`cache: 'no-store'`, an derselben Stelle;
     vorher, in den Versuchen bis zum 27. Dezember 2026, lag dort das eigene Profil, auch nach dem
-    Abmelden). Was jemand in ein Feld tippt, schreibt Chromium selbst in die Datei, aus der es seine
-    Tabs wiederherstellt; ein Brief und die Notiz einer Meldung bleiben ihr fern
+    Abmelden). Was jemand in ein mehrzeiliges Feld tippt, schreibt Chromium selbst in die Datei, aus
+    der es seine Tabs wiederherstellt (die einzeiligen standen in den Versuchen nicht darin: Name,
+    E-Mail-Adresse, Passwort); ein Brief und die Notiz einer Meldung bleiben ihr fern
     (`autocomplete="off"` am Formular um das Feld, `src/components/text-field.tsx`; vorher lagen
     Briefe dort, gesendet oder nicht, auch nach dem Abmelden). Firefox achtet nur auf das Feld
     selbst und behält sie womöglich (im Quelltext nachgelesen, nicht ausprobiert). In den Adressen
@@ -265,9 +269,9 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
     löscht, steht in den Dateien von Chromium noch, bis es sie selbst aufräumt (am 27. Dezember 2026
     gesehen: Sitzung mit E-Mail-Adresse und Namen im Protokoll seines Speichers); verhindern kann
     das keine Webseite. Hat der Server von der Abmeldung gehört, ist die Sitzung dort beendet; sonst
-    gilt sie, bis `tidy_up` sie nach 90 Tagen ohne Benutzung löscht. Löscht dagegen die Person die
-    Daten der Seite oder der Browser von selbst, erfährt der Server nichts: Die Sitzung bleibt dort
-    bis zu 90 Tage (4.5).
+    gilt sie längstens, bis `tidy_up` sie nach 90 Tagen ohne Benutzung löscht. Löscht dagegen die
+    Person die Daten der Seite oder der Browser von selbst, erfährt der Server nichts: Die Sitzung
+    bleibt dort bis zu 90 Tage (4.5).
   - **Nicht** erhoben: das Alter. Der Schalter „I am 13 or older“ bleibt im Formular und wird nie
     gesendet.
 - **Empfänger:** Supabase. Keine Funktion gibt einem anderen Nutzer die E-Mail-Adresse heraus.
@@ -841,10 +845,10 @@ fehlt, steht in 4.8.
   Klartext, lesbar für jedes Skript derselben Adresse und für jeden, der den Browser benutzen kann
   (Lücke L10). Dagegen steht in jeder Seite der App eine Inhaltsregel (CSP, von
   `scripts/build-web-app.mjs` eingesetzt): Skripte nur von der eigenen Adresse, Verbindungen nur zum
-  Supabase-Projekt. Die Adresse gehört dem Betreiber allein (`github.io` steht auf der Public
-  Suffix List, andere Seiten dort teilen den Speicher nicht). Auf der Hilfeseite und der
-  Datenschutzerklärung läuft kein Skript, auf der 404-Seite der Adresse nur ein kurzes eigenes, das
-  entscheidet, ob sie die App ist, und dann das der App.
+  Supabase-Projekt. Die Adresse gehört dem Betreiber allein (`github.io` steht auf der Public Suffix
+  List, andere Seiten dort teilen den Speicher nicht). Auf der Hilfeseite und der
+  Datenschutzerklärung läuft kein Skript, auf der 404-Seite der Adresse nur kurze, die in der Seite
+  selbst stehen und die ihre Inhaltsregel einzeln nennt, und dann das der App.
 - **Bewusst nicht:** Ende-zu-Ende-Verschlüsselung der Briefe. Das ist offen gelegt
   (Datenschutzerklärung 3.4, Store-Texte).
 
@@ -1497,11 +1501,14 @@ Sonderfälle, die die Datenschutzerklärung zusagt, jeweils mit den Schritten 2 
 Sperre**: Hat ein Kind unter 16 ohne Erlaubnis ein Konto, wird es auf Bitte der Eltern gelöscht,
 nachdem geklärt ist, dass die Bitte von ihnen kommt (Datenschutzerklärung 10). Hat jemand eine
 fremde E-Mail-Adresse registriert, wird das Konto auf Bitte des Inhabers der Adresse gelöscht
-(3.10). Erfährt der Betreiber, dass jemand jünger als 13 ist, löscht er das Konto
-(Datenschutzerklärung 10), ebenfalls mit `select private.delete_account('<Nutzer-ID>');` und
-Schritt 3, oder die Person löscht es selbst. Nicht mit `private.remove_account`: Dessen Sperre
-gilt nur für Konten, die wegen Regelverstößen entfernt werden (V7, Datenschutzerklärung 3.8), und
-hielte die E-Mail-Adresse eines Kindes zwei Jahre gespeichert.
+(3.10). Hat sich vor dem Start jemand anderes als der Betreiber registriert, darf dessen Konto weg:
+So steht es im Hinweis oben auf den Seiten. Die Nutzer-ID genügt dafür, die Adresse wird nicht
+nachgesehen (GO-LIVE, „Closing sign-up, and opening it again“). Erfährt der Betreiber, dass jemand
+jünger als 13 ist, löscht er das Konto (Datenschutzerklärung 10), ebenfalls mit `select
+private.delete_account('<Nutzer-ID>');` und Schritt 3, oder die Person löscht es selbst. Nicht mit
+`private.remove_account`: Dessen Sperre gilt nur für Konten, die wegen Regelverstößen entfernt
+werden (V7, Datenschutzerklärung 3.8), und hielte die E-Mail-Adresse eines Kindes zwei Jahre
+gespeichert.
 
 Die anderen Rechte: **Berichtigung** (Art. 32 Abs. 1 DSG, Art. 16 DSGVO) – Anzeigename und Stadt
 ändert die Person selbst; die E-Mail-Adresse ändert der Betreiber im Dashboard (Weg zu prüfen).
@@ -1749,7 +1756,7 @@ Betreiber noch selbst tut:
 14. iOS, am ersten Build: ob Schlüsselbund-Einträge die Deinstallation überleben; dass die gebaute
     Info.plist keinen Face-ID-Hinweis mehr enthält; ob das iPhone die Antwort mit dem eigenen Profil
     trotz `Cache-Control: no-store` aufhebt (`Cache.db` im Ordner der App, V1). Wenn ja, das Profil
-    über eine Datenbankfunktion lesen.
+    über eine Datenbankfunktion lesen. Und dass dort kein Cookie von Cloudflare liegt (V1).
 15. Wie nach dem Zurückspielen einer Sicherung erkannt wird, welche Konten erneut zu löschen sind.
 16. Der Weg im Dashboard, um die E-Mail-Adresse zu berichtigen; und ob es dem Recht auf
     Berichtigung genügt, dass sich Benutzernamen nicht ändern lassen (5.4).

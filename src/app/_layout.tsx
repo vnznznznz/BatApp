@@ -16,6 +16,7 @@ import { PageTitle } from '@/components/page-title';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import type { Unfinished } from '@/features/auth/unfinished';
+import { closeQuestions } from '@/lib/page-dialog';
 
 // Both splash calls reject if the splash screen has already been dismissed —
 // on a fast reload, for instance. That is harmless, but an uncaught rejection
@@ -80,6 +81,11 @@ function RootNavigator() {
     // the welcome screen flashing in front of an already signed-in user.
     if (!isRestoring) SplashScreen.hideAsync().catch(() => {});
   }, [isRestoring]);
+
+  // A question in the page of a browser belongs to the account it was asked
+  // of, and goes when that account does.
+  const account = session?.user.id;
+  useEffect(() => closeQuestions, [account]);
 
   // The way in. A session can appear while the user is on any screen outside
   // the app - restored at launch on the welcome screen, or created by the

@@ -29,6 +29,7 @@ import { announce } from '@/lib/announce';
 import { confirmAction, notify } from '@/lib/confirm';
 import { formatTimestamp } from '@/lib/format';
 import { handOver } from '@/lib/handover';
+import { tapOver } from '@/lib/quiet';
 import { messageOf, RpcError } from '@/lib/rpc-error';
 import { useRemote } from '@/lib/use-remote';
 
@@ -94,13 +95,13 @@ export default function FriendsScreen() {
   }
 
   async function act(friendship: Friendship, action: FriendAction, withdrawing = false) {
+    const over = tapOver();
     setBusy({ id: friendship.id, action });
     setActionError(null);
     // Likewise a request's "sent" left beside this action's refusal.
     setOutcome(null);
     try {
       await action(friendship.id);
-      await reload();
     } catch (caught) {
       const problem = messageOf(caught);
       if (withdrawing && caught instanceof RpcError && caught.reason === 'request_not_found') {
@@ -113,11 +114,13 @@ export default function FriendsScreen() {
         setActionError(problem);
         announce(problem);
       }
-      // Whatever went wrong, the list on screen may be out of date now.
-      await reload();
-    } finally {
-      setBusy(null);
     }
+    // Whatever came of it, the list on screen may be out of date now. Once it is
+    // new, the row below has moved up under the finger: two quick taps on Accept
+    // accepted the next one asking as well. (Found in the browser.)
+    await over;
+    await reload();
+    setBusy(null);
   }
 
   function confirmRemove(friendship: Friendship) {

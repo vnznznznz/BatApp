@@ -1,4 +1,5 @@
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { QUIET_MS } from '@/lib/quiet';
 
 /**
  * A question or a notice drawn into the page: what `Alert` is on a phone, for
@@ -19,6 +20,41 @@ export type PageButton = {
 };
 
 let shown = 0;
+
+/** What answers each question that is open with a no. */
+const questions = new Set<() => void>();
+
+/**
+ * Answers every open question with a no: for when the account changes. The
+ * screen it was asked on goes away by itself then, and the question stayed. With
+ * another tab signed in to another account meanwhile, a yes to "Delete your
+ * account?" deleted that one. (Found in review.) A notice stays: it changes
+ * nothing, and what it tells may be why the account is gone.
+ */
+export function closeQuestions(): void {
+  for (const leave of [...questions]) leave();
+}
+
+/**
+ * Takes no tap, for anything in the page, until none has come for half a second:
+ * once a dialog has come up, and once it has been answered. It comes up with a
+ * button right under the finger that asked for it, and goes from under the one
+ * that answers. On an iPhone's screen, two quick taps on Delete my account
+ * deleted it before anything could be read, and two on Keep my account signed
+ * the courier out. (Found in review.)
+ */
+function waitForQuiet() {
+  const listenAgain = () => globalThis.removeEventListener('click', ignore, true);
+  let quiet = setTimeout(listenAgain, QUIET_MS);
+  function ignore(event: Event) {
+    event.stopPropagation();
+    event.preventDefault();
+    clearTimeout(quiet);
+    quiet = setTimeout(listenAgain, QUIET_MS);
+  }
+  // On the window's way down, before anything in the page hears of it.
+  globalThis.addEventListener('click', ignore, true);
+}
 
 /**
  * Shows it, over everything else and with nothing else to be reached, until a
@@ -49,12 +85,13 @@ export function showPageDialog(title: string, message: string, buttons: PageButt
   words.textContent = message;
   Object.assign(words.style, typeset('body'), { margin: '0', color: Colors.textSecondary });
 
-  // Closed once, by whichever comes first: a button, the browser, or the
-  // courier leaving the screen the question was about.
+  // Closed once, by whichever comes first: a button, the browser, the courier
+  // leaving the screen it was about, or a question's account changing.
   let open = true;
   function close(then?: () => void) {
     if (!open) return;
     open = false;
+    questions.delete(leave);
     globalThis.removeEventListener('popstate', leave);
     // Gives the focus back to the button that asked.
     dialog?.close();
@@ -68,7 +105,10 @@ export function showPageDialog(title: string, message: string, buttons: PageButt
     button.type = 'button';
     button.textContent = label;
     Object.assign(button.style, typeset('label'), BUTTON, KINDS[kind]);
-    button.addEventListener('click', () => close(onPress));
+    button.addEventListener('click', () => {
+      waitForQuiet();
+      close(onPress);
+    });
     return button;
   });
 
@@ -80,6 +120,8 @@ export function showPageDialog(title: string, message: string, buttons: PageButt
 
   dialog.addEventListener('close', leave);
   globalThis.addEventListener('popstate', leave);
+  if (buttons.some(({ onPress }) => onPress)) questions.add(leave);
+  waitForQuiet();
   dialog.showModal();
   // Without going there: in a low window the question is to be read from its
   // beginning, and not from its buttons.
@@ -120,6 +162,8 @@ const CARD = {
   // Deleting an account takes many words: in a low window they scroll.
   maxHeight: '100%',
   overflow: 'auto',
+  // A username is one word, and with large text wider than a phone.
+  overflowWrap: 'anywhere',
   boxSizing: 'border-box',
   padding: `${Spacing.lg}px`,
   border: `1px solid ${Colors.borderStrong}`,

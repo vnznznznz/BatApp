@@ -246,18 +246,18 @@ const NOTICE_STYLE = `.notice { margin: 0 0 1.5rem; padding: .7rem .9rem; border
  * that there were no accounts and that nothing was processed. Since then the
  * app itself is on the same site, for the operator to try, and its address is
  * public (docs/GO-LIVE.md, "The browser version"): whoever signs in or signs up
- * all the same is to read that the page holds for them already. Opening the
- * page itself is another matter (GitHub logs the visit), and the policy's
- * section on the web pages covers that already.
+ * all the same is to read that the page holds for them already, and that the
+ * account may go again. Opening the page itself is another matter (GitHub logs
+ * the visit), and the policy's section on the web pages covers that already.
  */
 const NOTICES = {
   policy: {
-    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht. Bis dahin probiere nur ich sie aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, verarbeitet sie deine Daten schon jetzt so, wie es hier steht.',
-    en: '<strong>Night Courier has not started yet.</strong> This policy describes how the app will handle your data from the day it starts. Until then only I try it out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it already handles your data as described here.',
+    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, verarbeitet sie deine Daten schon jetzt so, wie es hier steht. Ein solches Konto kann ich jederzeit wieder löschen.',
+    en: '<strong>Night Courier has not started yet.</strong> This policy describes how the app will handle your data from the day it starts. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it already handles your data as described here. I may delete such an account again at any time.',
   },
   help: {
-    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, gilt es schon jetzt.',
-    en: '<strong>Night Courier has not started yet.</strong> What this page says about the app and your data holds from the day it starts. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it holds already.',
+    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, gilt es schon jetzt. Ein solches Konto kann ich jederzeit wieder löschen.',
+    en: '<strong>Night Courier has not started yet.</strong> What this page says about the app and your data holds from the day it starts. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it holds already. I may delete such an account again at any time.',
   },
 };
 

@@ -322,6 +322,12 @@ describe('what is refused', () => {
     refused({}, /notes\.txt has a secret key in it/);
   });
 
+  // Put together here: written out, GitHub would take it for a real one and refuse the push.
+  it("an access token of the operator's in what is published", () => {
+    put('notes.txt', `sbp_${'0123456789'.repeat(4)}`);
+    refused({}, /notes\.txt has a secret key in it/);
+  });
+
   it('the older kind of secret key too', () => {
     const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
     const key = `${part({ alg: 'HS256' })}.${part({ role: 'service_role' })}.c2lnbmF0dXJl`;

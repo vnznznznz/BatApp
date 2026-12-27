@@ -204,7 +204,7 @@ Recorded where the work is, not only here:
    their password, who can make them a code ("A forgotten password, while there is no email"); and
    to open no link, should an email with one come. Custom SMTP and confirmation come before anyone
    outside that circle signs up. The first of those is Apple's reviewer, who may make an account
-   (step 8).
+   (step 8) - or, with the browser version, whoever finds it while sign-up is open.
 5. ~~Phase 10 push.~~ Dropped.
 6. ~~Phase 13a, which App Review will check.~~ Done, and so is Phase 12. Phases 13 and 14 remain.
 7. Privacy policy and support page on the GitHub Pages site. Live since 10 November 2026, built with
@@ -216,6 +216,8 @@ Recorded where the work is, not only here:
    C (the store answers in `docs/store/`) goes in when the accounts exist.
 8. `eas.json`, first build, TestFlight, invite the circle. The first build for testers outside the
    operator's own App Store Connect team goes through Beta App Review, so step 4 comes before it.
+   Sign-up has to be open by then, if it was closed for the browser version ("Closing sign-up, and
+   opening it again"): the demo accounts, the reviewer and the circle all sign up in the app.
 
 ---
 
@@ -1118,11 +1120,11 @@ What to expect of it:
 
 - A letter needs two accounts that are friends, and flies for 20 minutes at least, even between two
   couriers in one city.
-- Every browser has a sign-in of its own, and so has the version on an iPhone's home screen. That is
-  how one person can be two couriers: one on the phone, the other on a computer.
+- Every browser has a sign-in of its own, and so has the version on an iPhone's home screen. (On
+  Android the one on the home screen shares Chrome's.) That is how one person can be two couriers:
+  one on the phone, the other on a computer.
 - Safari deletes what a site has stored after seven days of use without a visit to it, the sign-in
-  with it: sign in again. The version on the home screen counts its own days, and so stays signed in
-  as long as it is used.
+  with it: sign in again. The version on an iPhone's home screen is left out of that.
 - No email brings a code for a forgotten password yet, so keep the passwords somewhere ("A forgotten
   password, while there is no email").
 - A letter half written is gone when the page is loaded again, which a phone does by itself with a
@@ -1149,10 +1151,11 @@ nothing on the site has changed. The third must list nothing outside `night-cour
 
 **The web pages belong to it.** The app's own Privacy policy button leads to the policy on the site,
 not to the Markdown here. So whenever the texts of the policy or of the help page have changed since
-the pages were last built, rebuild them in the same go ("Where the web pages live" has the command):
-as `before-launch` until others use the app, with the day's date. The first time they had: the pages
-of 21 November 2026 knew nothing of a browser version. Then commit and push all of it in the site's
-repository; GitHub publishes within a minute or two.
+the pages went up, rebuild them in the same go ("Where the web pages live" has the command, and the
+`git log` that shows whether they have). The first time they had: the pages of 21 November 2026 knew
+nothing of a browser version. The site's README says what is there and how it is built: see that it
+still does. Then commit and push all of it in the site's repository; GitHub publishes within a
+minute or two.
 
 What is published has the project's address and its publishable key in it, as every build of the app
 has. Both are public by design: they open nothing that the database's rules do not.
@@ -1162,9 +1165,10 @@ Two things guard the sign-in of everyone who uses it, and neither is in the code
 - Whoever can push to the site's repository can change the app, and so read what is typed into it. So
   the GitHub account needs two-factor sign-in, like the accounts in `docs/store/gdpr-records.md`,
   section 5.2.
-- Every page at `https://vnznznznz.github.io` can read what the app stores in the browser, the sign-in
-  included. So nothing else is published there: not in the site's repository, and not as the Pages of
-  another repository of the account, which would appear at the same address, in a folder of its name.
+- A script on any page at `https://vnznznznz.github.io` can read what the app stores in the browser,
+  the sign-in included. So nothing else that runs a script is published there: not in the site's
+  repository, and not as the Pages of another repository of the account, which would appear at the
+  same address, in a folder of its name.
 
 **Check that it arrived,** a few minutes after the push:
 
@@ -1177,11 +1181,12 @@ curl -s "$site/night-courier/app/letters/1" | grep -o 'web/entry-[0-9a-f]*\.js' 
 
 All three name the same file. The last is asked without `-f`: the address of a letter is no file,
 GitHub answers it with the site's 404 page and the status 404, and below `night-courier/app/` that
-page is the app. If it names another file, or none, `404.html` was not pushed with the rest, and a
-screen loaded again says that the app could not be loaded. Then open the app in a browser and load it
-again on some screen other than the first. A browser keeps a page for ten minutes, so one that had
-the app open just before may still show the old version, or say that it could not be loaded until it
-is loaded again.
+page is the app. If it names another file, the old `404.html` is still there, and a screen loaded
+again says that the app could not be loaded. If it names none, there is no `404.html`, and such a
+screen shows GitHub's own "not found" page. Then open the app in a browser and load it again on some
+screen other than the first. A browser keeps a page for ten minutes, so one that had the app open
+just before may still show the old version, or say that it could not be loaded until it is loaded
+again.
 
 ### Closing sign-up, and opening it again
 
@@ -1217,23 +1222,32 @@ npx supabase@3.2.0 db query --remote --read-only "select count(*) from auth.user
 
 It must say as many as the operator has made. One more is somebody who found the page. Then what the
 web pages say about the accounts is no longer true: either everything under "Before anyone else uses
-it" is due at once, or that account goes (`docs/store/gdpr-records.md`, section 5.4).
+it" is due at once, or that account goes, as the notice on the pages says it may. Which one it is,
+`select id, created_at from auth.users order by created_at` shows, in the same command and without a
+look at anybody's address; the id is all that `docs/store/gdpr-records.md`, section 5.4, step 2,
+needs to delete it.
 
 To open it again, push the copy that step makes, `/tmp/night-courier-push`, whose file says `true`;
-give it a quarter of a minute. **Every push of the settings opens it again,** unless it is made from a
-copy that says `false`. So while sign-up is to stay closed, make the copy above for any other change
-of the settings too.
+give it a quarter of a minute. **Every push of the settings opens it again,** unless it is made from
+a copy that says `false`. So while sign-up is to stay closed, make the copy above for any other
+change of the settings too - but not for the emails' texts, which it leaves out ("Before a second
+person can sign up", step 2): push those with the whole file, and close sign-up again right after.
 
 ### Before anyone else uses it
 
 As a page it could also be a way for friends to have the app at no cost, before there is an iOS or
 Android build. That is for the operator to decide; by the day the first of them has an account:
 
-- the operator has decided about a sentence in GitHub's documentation: Pages sites
-  ["shouldn't be used for sensitive transactions like sending passwords"](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
-  The app asks for one. It goes to Supabase and never to GitHub, but the page that asks for it comes
-  from there. The files can lie on any server that serves files; one that sends headers of ours
-  could also keep other sites from showing the app in a frame;
+- the operator has decided about a sentence of GitHub's: Pages sites ["shouldn't be used for
+  sensitive transactions like sending
+  passwords"](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits#usage-limits).
+  It stands among the usage limits that [GitHub's
+  terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#pages)
+  hold a site to. The app's password goes to Supabase and never to GitHub, but the page that asks
+  for it comes from there; whether that is meant is **to check**. What GitHub could take down for it
+  is the whole site, the help page and the privacy policy with it. It holds for the operator's own
+  trial, too, which began knowing it. The files can lie on any server that serves files; one that
+  sends headers of ours could also keep other sites from showing the app in a frame;
 - the web pages are rebuilt as `live`, with everything that "Where the web pages live" asks for by
   then. Until then they say that only the operator tries the app out;
 - what is open under "The shortest path to friends using it", steps 1 and 4, is settled: the
@@ -1247,9 +1261,10 @@ Android build. That is for the operator to decide; by the day the first of them 
 
 ### Taking it down
 
-Delete the accounts in the app first, while it is there (Your profile → Delete my account). They stay
-on the project otherwise, with their letters, and only `docs/store/gdpr-records.md`, section 5.4, gets
-at them. Then:
+If nobody is to go on using the accounts, delete them in the app first, while it is there (Your
+profile → Delete my account). Otherwise they stay on the project, with their letters, for a phone
+build to sign in to; without one, only `docs/store/gdpr-records.md`, section 5.4, gets at them.
+Then:
 
 ```bash
 git -C ../vnznznznz.github.io rm -r -q night-courier/app 404.html
@@ -1257,11 +1272,18 @@ git -C ../vnznznznz.github.io commit -m "Take the browser version down"
 git -C ../vnznznznz.github.io push
 ```
 
-Then take out of the privacy policy, in both languages, and of the help page what they say about the
-browser version (note 10 at the top of each policy names the sections), and rebuild them ("Where the
-web pages live"). Leave sign-up closed. A browser that had the page may show it for ten minutes more,
-and an icon on a home screen then leads to GitHub's "not found" page. The build stays readable in the
-history of the site's repository; there is no secret in it.
+Then take it out of the texts as well. A search for "browser" in `docs/store/` and `README.md` finds
+them: both policies (note 10 at the top of each names the sections), the help page, the texts for
+the two stores, the records of processing. Under "What is kept", on the help page and in
+`docs/store/google-play.md`, the point about GitHub's log goes, in both languages, and with it one
+from the number in `scripts/build-store-pages.test.mjs`, in both places. Rebuild the pages ("Where
+the web pages live"), and take the app out of the README of the site's repository in the same push.
+
+A browser that had the page may show it for ten minutes more, and an icon on a home screen then
+leads to GitHub's "not found" page. The build stays readable in the history of the site's
+repository, the project's address and its publishable key with it; there is no secret in it, but
+whoever has the two can sign up for as long as sign-up is open. So leave it closed until friends get
+a phone build.
 
 ---
 
@@ -1339,10 +1361,11 @@ USD a year) is the cleaner foundation.
 
 **Put off by the operator on 26 December 2026,** for want of a domain ("The shortest path to friends
 using it", step 4): friends may sign up before this, with confirmation off, once they have been told
-what that means for them. It has to be done before anyone outside that circle signs up. The first of
-those is Apple's reviewer, who may make an account (`docs/store/app-store.md`, section 7): so it
-comes before the first build goes to Beta App Review, and with that before friends can install the
-app on an iPhone through TestFlight.
+what that means for them. It has to be done before anyone outside that circle signs up: whoever
+finds the browser version, if sign-up stays open there ("Before anyone else uses it"), and otherwise
+Apple's reviewer first, who may make an account (`docs/store/app-store.md`, section 7). So it comes
+before the first build goes to Beta App Review, and with that before friends can install the app on
+an iPhone through TestFlight.
 
 What Supabase's built-in email service sends has a link and **no code**, and a project as new as
 this one cannot give it the app's emails on the free plan ("Setting up the hosted project", step 2).
@@ -1444,7 +1467,8 @@ this order:
    server here has both on.
 
    Push the change - the whole file, as in step 2 here, not the copy made before there was custom
-   SMTP; it, too, opens sign-up if that was closed - and check it, again without `--workdir`:
+   SMTP - and check it, again without `--workdir` (it opens sign-up too, if that was closed: close
+   it again once step 5 is done):
    `npx supabase@3.2.0 config diff --output-format json` must have `"update":0` and
    `"local_only":0`, and `npx supabase@3.2.0 config push --yes` once more must find nothing
    (`"service":"auth","status":"up_to_date"`). Not the first two checks of "Setting up the hosted
@@ -1650,8 +1674,9 @@ transits it, so a content-free push keeps message text out of a US processor.
   on to the day of the rebuild whenever the policy's content changes, and tell users of an
   important change (policy section 15). The build refuses a date that is still to come, so a
   change announced in advance goes up on the day it takes effect, not before with that day's
-  date. What has changed since the pages that are up,
-  `git log --since=<their date> -- docs/store/privacy-policy.*.md docs/store/support-page.md` lists.
+  date. What has changed since the pages that are up, this lists (the notice below stands in the
+  script):
+  `git log --since=<their date> -- docs/store/{privacy-policy,support-page}*.md scripts/build-store-pages.mjs`.
 
   **`LAUNCH_STATE` says whether Night Courier has started,** and nothing is built without it. The
   policy speaks in the present tense - a database in Zurich, a processing agreement with Supabase,
@@ -1661,14 +1686,14 @@ transits it, so a content-free push keeps message text out of a US processor.
     each policy, and at the top of each half of the help page, in the page's language. It says that
     Night Courier has not started yet, that the page describes how the app will handle data from its
     start, that until then only the operator tries it out, with accounts of their own, and that
-    whoever signs in or signs up all the same has their data handled as the page says. Every rebuild
-    uses this, whatever its reason, until Night Courier starts. (The pages of 10 November 2026 had
-    no such notice; those of 21 November said that there were no accounts at all, which held until
-    the browser version was published.)
+    whoever signs in or signs up all the same has their data handled as the page says, in an account
+    that may be deleted again. Every rebuild uses this, whatever its reason, until Night Courier
+    starts. (The pages of 10 November 2026 had no such notice; those of 21 November said that there
+    were no accounts at all, which held until the browser version was published.)
   - `LAUNCH_STATE=live` builds the pages without the notice. Use it, together with a new
     `EFFECTIVE_DATE`, just before anyone but the operator gets an account - a friend, or a reviewer
-    of Apple's or Google's - and not earlier: from that day "only I try it out" is the sentence that
-    is not true. The two things it was held back for are there: the project in `eu-central-2`
+    of Apple's or Google's - and not earlier: from that day "only I try the app out" is the sentence
+    that is not true. The two things it was held back for are there: the project in `eu-central-2`
     (Zurich), the region the policy names, since 26 December 2026; and the processing agreement with
     Supabase, its DPA. That is part of Supabase's Terms of Service and needs no signature, and it
     has demonstrably applied since 25 November 2026, when the operator saw the dashboard say so
@@ -1688,10 +1713,10 @@ transits it, so a content-free push keeps message text out of a US processor.
     - the operator has decided on the promise to read letters only when they are reported
       (`gdpr-records.md`, L6);
     - section 3.12 names only the ways to the app that exist for others on that day, as its comment
-      asks. On 27 December 2026 there was the browser version alone, and only for the operator. While
-      friends have nothing else, TestFlight and Google Play come out of it, and with them what
-      sections 7, 8, 9 and 11, the help page and the texts for Google Play say of the two and of the
-      list of testers;
+      asks. On 27 December 2026 there was the browser version alone, and only for the operator.
+      While friends have nothing else, TestFlight and Google Play come out of it, and with them what
+      sections 3.13, 6 to 9 and 11, the help page and the texts for Google Play say of the two, of
+      their stores and of the list of testers;
     - the tidy-up has been seen to run by itself (it was, on 27 December 2026: "Setting up the hosted
       project", step 4), and the operator has decided what to do about pausing ("Traps to diarise"):
       the deletion periods rest on both.

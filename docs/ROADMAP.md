@@ -531,13 +531,18 @@ version"; the decisions are in [`ARCHITECTURE.md`](ARCHITECTURE.md), "The browse
   longer leads to the roost from everywhere, and from a form it leads somewhere.
 - **Questions the page asks itself,** before a city is chosen and before anything is deleted, blocked
   or removed: Safari on an iPhone stops showing a page's own questions once someone has gone back,
-  and answers them with no.
+  and answers them with no. They go when the account they were asked of does.
+- **A quick second tap does nothing else:** it answers no question before it can be read, hits
+  nothing behind one, and accepts nobody else's request. (Two quick taps on "Delete my account"
+  deleted it.)
 - **Room for the cities found** on a small phone with the keyboard up, which no longer closes in the
   middle of a word.
 - **A content security policy on every page:** no script but the app's, and no requests but to the
   Supabase project.
-- **Nothing left behind but the sign-in:** no copy of the server's answers in the browser's files,
-  and no letter, sent or half written. (Both were there, and stayed after signing out.)
+- **Nothing left behind but the sign-in:** no copy of the server's answers in the browser's files, no
+  cookie, and no letter, sent or half written. (The answers and the letters were there, and stayed
+  after signing out. Seen in Chromium; Firefox may still keep what is typed: ARCHITECTURE, "What the
+  device is told not to keep".)
 - **Words, and a button, for when the app does not come,** because the connection went or an update
   took the file away that a kept page asks for.
 

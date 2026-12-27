@@ -80,7 +80,7 @@ const abortError = () =>
   Object.assign(new Error('The request was called off'), { name: 'AbortError' });
 
 /**
- * The platform's fetch, told to keep no copy.
+ * The platform's fetch, told to keep no copy, and to take no cookie.
  *
  * A browser writes the answer to a plain read to its disk, and nothing the app
  * does takes it away again: the profile, with its names and its city, was still
@@ -93,12 +93,18 @@ const abortError = () =>
  * no such word, and React Native's, which it stands in for, took it for a change
  * to the address, which the database would read as a condition. There the
  * request says it itself, which Android's client goes by.
+ *
+ * Cloudflare, which stands before the project, sends a cookie with every
+ * answer. A browser takes none from another site unless it is asked to; Expo's
+ * fetch takes every one, keeps it on the phone and sends it back. The app needs
+ * none, and its policy says that it has none.
  */
 const platformFetch: typeof fetch = (input, init) => {
-  if (Platform.OS === 'web') return fetch(input, { ...init, cache: 'no-store' });
+  const plain: RequestInit = { ...init, credentials: 'omit' };
+  if (Platform.OS === 'web') return fetch(input, { ...plain, cache: 'no-store' });
   const headers = new Headers(init?.headers);
   headers.set('Cache-Control', 'no-store');
-  return fetch(input, { ...init, headers });
+  return fetch(input, { ...plain, headers });
 };
 
 type Answer = { response: Response; body: string };

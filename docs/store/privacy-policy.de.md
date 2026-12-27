@@ -69,14 +69,14 @@ Hinweise für den Betreiber - vor dem Veröffentlichen entfernen, wie alle Komme
    (20261121180000_tidy_up_ages.sql). Ändert sich daran etwas, diese Abschnitte anpassen.
 10. Seit dem 27. Dezember 2026 gibt es die App auch als Seite im Browser, zunächst nur für den
    Betreiber (docs/GO-LIVE.md, "The browser version"). Davon handeln "Kurz gesagt" und die
-   Abschnitte 3.9 (Kennung des Browsers), 3.12, 3.13, 5, 6, 7, 8, 11 und 13. Sie folgen dem Code: die
-   Sitzung im localStorage des Browsers (src/lib/session-store.ts), keine Kopie einer Antwort des
-   Servers im Zwischenspeicher des Browsers (platformFetch in src/lib/guarded-fetch.ts), in den
-   Adressen der Seiten nur Kennungen (src/lib/handover.ts, src/tests/addresses.test.ts), Skripte nur
-   von der eigenen Adresse und Anfragen nur an das Supabase-Projekt (scripts/build-web-app.mjs).
-   Wird die Browser-Version abgeschaltet, diese Sätze in beiden Sprachen wieder herausnehmen, auch
-   auf der Hilfeseite.
--->
+   Abschnitte 3.9 (Kennung des Browsers, Sitzungen), 3.12, 3.13, 4, 5, 6, 7, 8, 11 und 13. Sie
+   folgen dem Code: die Sitzung im localStorage des Browsers (src/lib/session-store.ts), keine Kopie
+   einer Antwort des Servers im Zwischenspeicher des Browsers (platformFetch in
+   src/lib/guarded-fetch.ts), in den Adressen der Seiten nur Kennungen (src/lib/handover.ts,
+   src/tests/addresses.test.ts), Skripte nur von der eigenen Adresse und Anfragen nur an das
+   Supabase-Projekt (scripts/build-web-app.mjs). Wird die Browser-Version abgeschaltet, diese Sätze
+   in beiden Sprachen wieder herausnehmen, auch auf der Hilfeseite und im Löschtext von
+   google-play.md, der dasselbe sagen muss. -->
 
 # Datenschutzerklärung für Night Courier
 
@@ -508,16 +508,15 @@ Betriebssystems oder Browsers (den sogenannten User-Agent).
   Drohung an die Polizei gehen kann), 3.8 und 11 streichen, in beiden Sprachen, ebenso auf der
   Hilfeseite (support-page.md, beide Hälften), in google-play.md, Abschnitte 6 (Antworten, "Why
   nothing is shared", Löschtext und der Absatz danach) und 8, und in app-store.md, Abschnitte 3, 7
-  und 8; in scripts/build-store-pages.test.mjs wird dann aus assert.equal(page.length, 6) an beiden
-  Stellen 5. Supabase behält diese Ereignisse dann nur in seinen Server-Protokollen.
-  delete_own_account erkennt die Einträge an payload->>'actor_id', und
-  ebenso private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die
-  eine Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das
-  Dashboard oder die Admin-API etwas an dem Konto getan hatte (user_signedup, user_modified,
-  user_deleted): Sie nennen die Person in payload->'traits' und gehen mit der Anweisung in
-  gdpr-records.md 5.4, Schritt 3, sonst erst nach 30 Tagen. ip_address ist lokal leer, darum
-  "gegebenenfalls IP-Adresse"; ob das gehostete Projekt sie füllt, ist nach dem Einschalten zu
-  prüfen.
+  und 8; in scripts/build-store-pages.test.mjs wird die Zahl in assert.equal(page.length, …) dann an
+  beiden Stellen um eins kleiner. Supabase behält diese Ereignisse dann nur in seinen
+  Server-Protokollen. delete_own_account erkennt die Einträge an payload->>'actor_id', und ebenso
+  private.delete_account, das Löschen durch den Betreiber auf jemandes Bitte. Einträge, die eine
+  Person ohne diese ID nennen, gab es am lokalen Stack nur dort, wo der Betreiber über das Dashboard
+  oder die Admin-API etwas an dem Konto getan hatte (user_signedup, user_modified, user_deleted):
+  Sie nennen die Person in payload->'traits' und gehen mit der Anweisung in gdpr-records.md 5.4,
+  Schritt 3, sonst erst nach 30 Tagen. ip_address ist lokal leer, darum "gegebenenfalls IP-Adresse";
+  ob das gehostete Projekt sie füllt, ist nach dem Einschalten zu prüfen.
 - Server-Protokolle: Der eine Tag gilt für den kostenlosen Supabase-Tarif
   (https://supabase.com/docs/guides/observability/logs, nachgesehen am 26. Dezember 2026;
   gdpr-records.md V8). Wechselt das Projekt den Tarif, ihn hier, in den Abschnitten 9 und 11, auf
@@ -744,13 +743,13 @@ Adresse mancher Seiten und damit auch in seinem Verlauf (Abschnitt 5).
   dem Löschen der App im Schlüsselbund bleibt – melde dich vorher ab, wenn du sichergehen willst.
 - **In der App für Android** liegt sie verschlüsselt mit dem Android-Keystore. Sie ist von Backups
   und von der Übertragung auf ein neues Gerät ausgenommen.
-- **Im Browser**, auch im Browser eines Handys, liegt sie in dem Speicher, den er der Seite gibt
-  (localStorage), ohne eigene Verschlüsselung: Einen Schlüsselbund gibt es dort nicht. Wer deinen
-  Browser benutzen kann, ist damit als du angemeldet. Benutz die Browser-Version deshalb nur auf
-  einem Gerät, dem du vertraust, und melde dich ab, wenn auch andere es benutzen. Jeder Browser hat
-  seine eigene Anmeldung, und die Seite auf dem Home-Bildschirm eines iPhones noch einmal eine. Die
-  Anmeldung in Safari löscht Safari von selbst, wenn du es an sieben Tagen benutzt hast, ohne Night
-  Courier darin zu benutzen; die auf dem Home-Bildschirm betrifft das nicht.
+- **Im Browser**, auch auf dem Handy und als Seite auf dem Home-Bildschirm, liegt sie in dem
+  Speicher, den der Browser der Seite gibt (localStorage), ohne eigene Verschlüsselung: Einen
+  Schlüsselbund gibt es dort nicht. Wer deinen Browser benutzen kann, ist damit als du angemeldet.
+  Benutz die Browser-Version deshalb nur auf einem Gerät, dem du vertraust, und melde dich ab, wenn
+  auch andere es benutzen. Jeder Browser hat seine eigene Anmeldung, und die Seite auf dem
+  Home-Bildschirm eines iPhones noch einmal eine. Die in Safari löscht Safari von selbst, wenn du es
+  an sieben Tagen benutzt hast, ohne Night Courier darin zu benutzen.
 - Während du einen Code benutzt (Abschnitt 3.10), hält die App neben der Sitzung in einer Notiz
   fest, wofür der Code ist: deine E-Mail-Adresse und, wenn du dich registrierst, den Benutzernamen
   und den Anzeigenamen, die du eingegeben hast – nie dein Passwort. Wird die App geschlossen,
@@ -772,27 +771,29 @@ Adresse mancher Seiten und damit auch in seinem Verlauf (Abschnitt 5).
   kann anbieten, dein Passwort zu speichern. Ein Browser behält die Dateien der App und in seinem
   Verlauf die Adressen der Seiten; in einer solchen Adresse kann die zufällige Kennung eines Briefs
   oder einer Person stehen, aber kein Name, keine E-Mail-Adresse und nichts aus einem Brief. Er kann
-  sich auch merken, was du in ein Feld tippst, etwa deine E-Mail-Adresse, um die Seite nach einem
-  Absturz wiederherzustellen; bei einem Brief und bei der Notiz zu einer Meldung bittet die App ihn,
-  das nicht zu tun, doch nicht jeder Browser hält sich daran. Und was die App aus dem Speicher des
-  Browsers löscht, entfernt er manchmal erst nach einer Weile ganz von deinem Gerät.
+  sich auch merken, was du in ein Feld tippst, etwa deine E-Mail-Adresse, um es dir wieder
+  anzubieten oder die Seite nach einem Absturz wiederherzustellen; bei einem Brief und bei der Notiz
+  zu einer Meldung bittet die App ihn, das nicht zu tun, doch nicht jeder Browser hält sich daran.
+  Und was die App aus dem Speicher des Browsers löscht, entfernt er manchmal erst nach einer Weile
+  ganz von deinem Gerät.
 
 <!-- PRÜFEN: ob Schlüsselbund-Einträge das Löschen der App überleben (iOS). Zum iPhone-Satz siehe
 Hinweis 5 oben. Die Notiz, wofür ein Code ist, ist der Eintrag night-courier.unfinished
 (src/features/auth/unfinished.ts), im selben Speicher wie die Sitzung (authStorage in
-src/lib/session-store.ts); sie wird geschrieben, bevor der Code geprüft wird. Ungesendete Briefe
-und die Wahl bei „auch blockieren“ liegen nur im Arbeitsspeicher (src/features/messages/drafts.ts,
+src/lib/session-store.ts); sie wird geschrieben, bevor der Code geprüft wird. Ungesendete Briefe und
+die Wahl bei „auch blockieren“ liegen nur im Arbeitsspeicher (src/features/messages/drafts.ts,
 src/features/safety/safety.ts) und werden bei jedem Abmelden vergessen. Die Sitzung im
 Arbeitsspeicher nach dem Abmelden: letGo in src/features/auth/auth-context.tsx, gesetzt, wenn der
-Server die Abmeldung nicht binnen fünf Sekunden bestätigte, und nach jeder Kontolöschung, damit
-eine Erneuerung dieser Sitzung, die danach noch ankommt, beendet statt übernommen wird; und
-owedToServer, eine Sitzung, deren Ende der Server nie gehört hat, ihm mit scope "local" bei der
-nächsten Anmeldung gesagt (tellServerOwed). Keine von beiden wird irgendwo geschrieben.
-„Sonst speichert die App nichts“: Das Gerät soll auch keine Antwort des Servers in einen
-Zwischenspeicher legen; jede Anfrage sagt ihm das (platformFetch in src/lib/guarded-fetch.ts).
-Im Browser nachgesehen, für Android im Quelltext nachgelesen, für das iPhone PRÜFEN, am ersten
-Build: ob Cache.db im Ordner der App nach dem Öffnen des Profils dessen Antwort enthält. Der Brief
-und die Notiz einer Meldung sagen dem Browser, dass er sie sich nicht merken soll
+Server die Abmeldung nicht binnen fünf Sekunden bestätigte, und nach jeder Kontolöschung, damit eine
+Erneuerung dieser Sitzung, die danach noch ankommt, beendet statt übernommen wird; und owedToServer,
+eine Sitzung, deren Ende der Server nie gehört hat, ihm mit scope "local" bei der nächsten Anmeldung
+gesagt (tellServerOwed). Keine von beiden wird irgendwo geschrieben. „Sonst speichert die App
+nichts“: Das Gerät soll auch keine Antwort des Servers in einen Zwischenspeicher legen; jede Anfrage
+sagt ihm das (platformFetch in src/lib/guarded-fetch.ts). Im Browser nachgesehen, für Android im
+Quelltext nachgelesen, für das iPhone PRÜFEN, am ersten Build: ob Cache.db im Ordner der App nach
+dem Öffnen des Profils dessen Antwort enthält. Cookies (Abschnitt 3.13): Mit jeder Antwort des
+Servers kommt eines von Cloudflare; dieselbe Stelle im Code lässt es weg, auf dem Handy wie im
+Browser. Der Brief und die Notiz einer Meldung sagen dem Browser, dass er sie sich nicht merken soll
 (src/components/text-field.tsx). -->
 
 ## 6. Rechtsgrundlagen im Überblick

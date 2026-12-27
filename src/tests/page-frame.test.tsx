@@ -105,5 +105,10 @@ describe('a page whose script does not come', () => {
     expect(reload).not.toHaveBeenCalled();
     expect(html).toContain('#unfetched { display: none; }');
     expect(html).toContain('.unfetched #unfetched { display: block; }');
+    // The bat makes room where the words would reach up to it, and nowhere else.
+    expect(html).toContain(
+      '@media (max-width: 300px), (max-height: 300px) ' +
+        '{ .unfetched body { background-image: none; } }',
+    );
   });
 });

@@ -801,8 +801,8 @@ Collected from above, so none is lost:
    reasons, with an eye on the prebuilt Hermes framework (section 7 says what to do if one comes);
    that the built app's privacy manifest holds the merged list, and that it opens in a text editor
    as section 7 describes; that the built Info.plist really has no Face ID usage string; and that
-   the iPhone keeps no copy of the courier's profile (`Cache.db`; `docs/ARCHITECTURE.md`, "What the
-   device is told not to keep").
+   the iPhone keeps no copy of the courier's profile (`Cache.db`) and no cookie of Cloudflare's
+   (`docs/ARCHITECTURE.md`, "What the device is told not to keep").
 7. That a free app needs no Paid Apps agreement or banking and tax forms, and what the membership
    costs in Switzerland (CHF 99 a year expected).
 8. Whether the Support URL page must also publish a telephone number, and whether a link from it
