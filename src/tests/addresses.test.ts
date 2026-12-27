@@ -57,4 +57,44 @@ describe('the address of a screen', () => {
     );
     expect(byHand).toEqual([]);
   });
+
+  /**
+   * What the two above cannot read, they pass over without a word: an object
+   * with another in it, `params` from a variable, a name under an id's key, a
+   * <Link>. So every way to another screen is written out where it is taken, in
+   * one of the shapes read here.
+   */
+  it('is written out where a screen is opened: a plain path, or a path and ids', () => {
+    const id = String.raw`\w+: (?:[\w.!]+\.(?:id|messageId)|'1')`;
+    const ids = String.raw`\{ ${id}(?:, ${id})*,? \}`;
+    const written = new RegExp(
+      String.raw`^(?:'[^'?]*'|${ids}|\{ pathname: '[^'?]*', params: ${ids},? \})\)`,
+    );
+    const opened = files.flatMap(({ name, text }) => {
+      const line = text.replace(/\s+/g, ' ');
+      return [
+        ...line.matchAll(
+          /\b(?:router|navigation)\.(?:push|replace|navigate|dismissTo|prefetch|setParams)\(\s*/g,
+        ),
+      ].map((call) => ({ name, to: line.slice(call.index + call[0].length) }));
+    });
+    const unread = opened.filter(({ to }) => !written.test(to));
+
+    expect(opened.length).toBeGreaterThan(30);
+    expect(unread.map(({ name, to }) => `${name}: ${to.slice(0, 40)}`)).toEqual([
+      // One of three plain paths, from the root layout's own table of them.
+      expect.stringMatching(/^app.{1,2}_layout\.tsx: holdOn\);/),
+    ]);
+  });
+
+  it('is given in no other way: by a router taken apart, or a <Link>', () => {
+    const others = files.flatMap(({ name, text }) =>
+      [
+        ...text.matchAll(
+          /\{[^{}]*\}\s*=\s*(?:useRouter|useNavigation|router|navigation)\b|<(?:Link|Redirect)\b[^>]*?\shref=(?!"[^"?]*")/g,
+        ),
+      ].map(([found]) => `${name}: ${found}`),
+    );
+    expect(others).toEqual([]);
+  });
 });

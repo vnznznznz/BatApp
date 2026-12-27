@@ -17,9 +17,10 @@
  * Supabase - and the pages have been public since before that existed. They
  * stay before-launch until just before anyone but the operator gets an
  * account. With before-launch, every page says at its top that the app has not
- * started and that nothing is processed yet; with live, the pages stand as
- * written. There is no default: docs/GO-LIVE.md, "Where the web pages live",
- * lists what has to be true for live.
+ * started, that until then only the operator tries it out, and that the page
+ * holds already for whoever signs in or signs up all the same; with live, the
+ * pages stand as written. There is no default: docs/GO-LIVE.md, "Where the web
+ * pages live", lists what has to be true for live.
  *
  * A live build also needs DPA_SINCE=YYYY-MM-DD, the date from which the
  * processing agreement with Supabase demonstrably applies, as it is written
@@ -241,20 +242,22 @@ const NOTICE_STYLE = `.notice { margin: 0 0 1.5rem; padding: .7rem .9rem; border
 
 /**
  * What every page says at its top until Night Courier has started. Each is
- * true until anyone but the operator gets an account: the hosted project has
- * been there since 26 December 2026, but with nobody on it there is nothing
- * the app could process. Opening the page itself is another matter (GitHub
- * logs the visit), and the policy's section on the web pages covers that
- * already.
+ * true until the operator lets anyone else in. Until 27 December 2026 they said
+ * that there were no accounts and that nothing was processed. Since then the
+ * app itself is on the same site, for the operator to try, and its address is
+ * public (docs/GO-LIVE.md, "The browser version"): whoever signs in or signs up
+ * all the same is to read that the page holds for them already. Opening the
+ * page itself is another matter (GitHub logs the visit), and the policy's
+ * section on the web pages covers that already.
  */
 const NOTICES = {
   policy: {
-    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht. Bis dahin gibt es keine Konten, und die App verarbeitet keine personenbezogenen Daten.',
-    en: '<strong>Night Courier has not started yet.</strong> This policy describes how the app will handle your data from the day it starts. Until then there are no accounts, and the app processes no personal data.',
+    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Diese Erklärung beschreibt, wie die App ab ihrem Start mit deinen Daten umgeht. Bis dahin probiere nur ich sie aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, verarbeitet sie deine Daten schon jetzt so, wie es hier steht.',
+    en: '<strong>Night Courier has not started yet.</strong> This policy describes how the app will handle your data from the day it starts. Until then only I try it out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it already handles your data as described here.',
   },
   help: {
-    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start. Bis dahin gibt es keine Konten, und die App verarbeitet keine personenbezogenen Daten.',
-    en: '<strong>Night Courier has not started yet.</strong> What this page says about the app and your data holds from the day it starts. Until then there are no accounts, and the app processes no personal data.',
+    de: '<strong>Night Courier ist noch nicht gestartet.</strong> Was diese Seite über die App und deine Daten sagt, gilt ab ihrem Start. Bis dahin probiere nur ich die App aus, mit eigenen Konten; für andere ist sie noch nicht gedacht. Meldest du dich trotzdem an oder registrierst dich, gilt es schon jetzt.',
+    en: '<strong>Night Courier has not started yet.</strong> What this page says about the app and your data holds from the day it starts. Until then only I try the app out, with accounts of my own; it is not meant for anyone else yet. If you sign in or sign up all the same, it holds already.',
   },
 };
 

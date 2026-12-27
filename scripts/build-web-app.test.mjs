@@ -147,6 +147,31 @@ describe('the browser version, built for the site', () => {
       }
     });
 
+    /**
+     * The rest of it, word for word. Too little, and the app comes up without
+     * its styles or its pictures; too much, and a picture's or a form's address
+     * is a way to send the session somewhere.
+     */
+    it('says what else a page may load, and that it sends nothing anywhere else', () => {
+      assert.equal(build().status, 0);
+      for (const html of pagesOnSite())
+        assert.deepEqual(
+          policyOf(html)
+            .split('; ')
+            .filter((rule) => !rule.startsWith('script-src ')),
+          [
+            "default-src 'none'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data:",
+            "font-src 'self'",
+            "manifest-src 'self'",
+            `connect-src ${PROJECT}`,
+            "base-uri 'none'",
+            "form-action 'none'",
+          ],
+        );
+    });
+
     /** Unsafe-inline or unsafe-eval would let run whatever found a way into the page. */
     it('lets run what is on the page by its hash, and nothing merely because it is there', () => {
       assert.equal(build().status, 0);
@@ -184,15 +209,19 @@ describe('the browser version, built for the site', () => {
       const html = readFileSync(join(site, '404.html'), 'utf8');
       const loaded = [];
       const classes = [];
+      const whenRead = [];
       const document = {
         title: 'Night Courier',
         documentElement: { classList: { add: (name) => classes.push(name) } },
-        addEventListener: (event, run) => event === 'DOMContentLoaded' && run(),
+        addEventListener: (event, run) => event === 'DOMContentLoaded' && whenRead.push(run),
         createElement: (tag) => ({ tag }),
-        body: { appendChild: (element) => loaded.push(element) },
+        // These scripts stand in the head: when they run there is no body yet.
+        body: null,
       };
       for (const text of inlineScripts(html))
         runInNewContext(text, { location: { pathname }, document });
+      document.body = { appendChild: (element) => loaded.push(element) };
+      for (const run of whenRead) run();
       return { html, loaded, classes, title: document.title };
     }
 
@@ -216,6 +245,14 @@ describe('the browser version, built for the site', () => {
         assert.match(html, /<a href="\/night-courier\/">/);
         assert.doesNotMatch(html, /<script src=/);
       });
+
+    /** Both stand in the page, the app's empty frame and these words; the class says which is seen. */
+    it('shows the app or these words, never both and never neither', () => {
+      const { html } = openedAt('/anything');
+      assert.match(html, /\n#nowhere \{ display: none;/);
+      assert.match(html, /\nhtml:not\(\.app\) #nowhere \{ display: block; \}/);
+      assert.match(html, /\nhtml:not\(\.app\) #root, [^{}]* \{ display: none; \}/);
+    });
   });
 });
 
@@ -237,8 +274,35 @@ describe('what is refused', () => {
 
   it('to build into a repository beside this one is not refused for its name', () => {
     const beside = join(scratch, `${basename(ROOT)}-site`);
+    mkdirSync(join(beside, 'night-courier'), { recursive: true });
+    writeFileSync(join(beside, 'night-courier', 'index.html'), 'the help page');
     assert.equal(build({ out: beside }).status, 0);
     assert.ok(existsSync(join(beside, 'night-courier', 'app', 'index.html')));
+  });
+
+  // Each was built into without a word, with "Commit and push in ..." at the
+  // end: the app lay where no address leads to it, and in a folder that is no
+  // site at all a 404.html of its own was replaced. (Found in review.)
+  it('to build anywhere but into the site itself', () => {
+    for (const out of [
+      join(site, 'night-courier'),
+      join(site, 'night-courier', 'app'),
+      join(scratch, 'siet'),
+    ])
+      refused({ out }, /is not the checkout of the site/);
+    assert.equal(existsSync(join(scratch, 'siet')), false);
+  });
+
+  // The values come from .env, where a developer has the stack on their own
+  // machine. On a phone that address is the phone. (Found in review.)
+  it('a project the reader’s phone cannot reach, or an address with a path in it', () => {
+    for (const url of [
+      'http://127.0.0.1:54321',
+      'http://192.168.1.20:54321',
+      `${PROJECT}/rest/v1/`,
+      'https://supabase.com/dashboard/project/abcdefghijklmnopqrst',
+    ])
+      refused({ values: { ...VALUES, EXPO_PUBLIC_SUPABASE_URL: url } }, /by its address alone/);
   });
 
   for (const name of Object.keys(VALUES))
@@ -275,6 +339,11 @@ describe('what is refused', () => {
     refused({}, /home\.html loads https:\/\/fonts\.example\/css, which is not the app's/);
   });
 
+  it('a page that runs a script from another site', () => {
+    put('home.html', page('<script src="https://cdn.example/a.js" async></script>'));
+    refused({}, /home\.html loads https:\/\/cdn\.example\/a\.js, which is not the app's/);
+  });
+
   /** Built without the folder, every link would lead to the root of the site. */
   it('a build made for another folder', () => {
     put('home.html', page().replaceAll('/night-courier/app/', '/'));
@@ -301,6 +370,17 @@ describe('what is refused', () => {
     assert.equal(build().status, 0);
     put('home.html', page().replace('<meta charSet="utf-8"/>', ''));
     refused({}, /no character set/);
+  });
+
+  it('a start page the 404 page cannot be made from', () => {
+    put('index.html', page().replace('<body>', '<body class="night">'));
+    refused({}, /the 404 page cannot be made from it/);
+  });
+
+  /** Expo puts an empty one on a page that names none, and the browser shows the address instead. */
+  it('a page without a title', () => {
+    put('home.html', page().replace('>Night Courier</title>', '></title>'));
+    refused({}, /home\.html has no title/);
   });
 
   it('a build without a start page', () => {

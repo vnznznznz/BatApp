@@ -270,12 +270,11 @@ Enforcement practice adds a EULA with a zero-tolerance clause for objectionable 
 first external TestFlight build of each version goes through Beta App Review against the App
 Review Guidelines, and 1.2 is exactly what reviewers check on a messaging app.
 
-Night Courier's design helps here: it is handed only to friends, one-to-one, and
-friendship-gated, so "block" largely already exists as "remove friend". (Handed, not invite-only:
-sign-up is open to anyone who has a build, and usernames are first come - "Known gaps already
-logged".) But report, block-as-a-distinct-action and a contact route have to be built. **A new
-phase is needed** — see the roadmap change below.
-_(Built: Phase 13a.)_
+Night Courier's design helps here: it is meant for friends only, one-to-one, and friendship-gated,
+so "block" largely already exists as "remove friend". (Meant for, not invite-only: sign-up is open
+to anyone who has a build or finds the browser version, unless it is closed, and usernames are first
+come - "Known gaps already logged".) But report, block-as-a-distinct-action and a contact route have
+to be built. **A new phase is needed** — see the roadmap change below. _(Built: Phase 13a.)_
 
 ---
 
@@ -566,8 +565,9 @@ from a session that only HTTPS gets out of, and each step below says what that s
 could not show is still marked **not yet tried on a real project**; go slowly there, and correct
 this page when you know more.
 
-The project's `<ref>` is not written here: `projects list` shows it (step 1's check). It is no secret,
-since every build of the app will carry it, but until there is one nobody needs to find it.
+The project's `<ref>` is not written here: `projects list` shows it (step 1's check). It is no
+secret - every build of the app carries it, and anyone can read it in the browser version - but this
+repository has no need to name it.
 
 1. **Create the project:** name `night-courier`, region **`eu-central-2` (Zurich)**, free plan, in
    the operator's organisation, with a generated database password that is written neither into
@@ -679,7 +679,10 @@ since every build of the app will carry it, but until there is one nobody needs 
    answers a request to change it with 200 and changes nothing. **Still to do.**
 
    **Check:** these settings decide whether a friend can sign up at all, and nothing in step 4
-   looks at them.
+   looks at them. While sign-up is closed ("The browser version", "Closing sign-up, and opening it
+   again") they read otherwise: make the first two with the copy in `/tmp/night-courier-closed`, and
+   expect `"disable_signup":true` from the project itself. With the copy named here the second is no
+   check at all, but the push that opens it again.
 
    - `npx supabase@3.2.0 config diff --workdir /tmp/night-courier-push --output-format json` now ends
      in a line whose `"counts"` has `"update":0` and `"local_only":0`. (Not `--exit-code`: that
@@ -1115,11 +1118,13 @@ What to expect of it:
 
 - A letter needs two accounts that are friends, and flies for 20 minutes at least, even between two
   couriers in one city.
-- Every browser has a sign-in of its own, and so has the version on the home screen. That is how one
-  person can be two couriers: one on the phone, the other on a computer.
+- Every browser has a sign-in of its own, and so has the version on an iPhone's home screen. That is
+  how one person can be two couriers: one on the phone, the other on a computer.
 - Safari deletes what a site has stored after seven days of use without a visit to it, the sign-in
-  with it: sign in again. No email brings a code for a forgotten password yet, so keep the passwords
-  somewhere ("A forgotten password, while there is no email").
+  with it: sign in again. The version on the home screen counts its own days, and so stays signed in
+  as long as it is used.
+- No email brings a code for a forgotten password yet, so keep the passwords somewhere ("A forgotten
+  password, while there is no email").
 - A letter half written is gone when the page is loaded again, which a phone does by itself with a
   page that was in the background for long.
 - Without a connection it does not open at all.
@@ -1127,7 +1132,8 @@ What to expect of it:
 ### Building and publishing it
 
 It needs the four values of "Setting up the hosted project", step 5, in `.env` or in front of the
-command, and a checkout of the site's repository beside this one:
+command - the hosted project's address, and not that of a stack on this machine - and a checkout of
+the site's repository beside this one:
 
 ```bash
 git -C ../vnznznznz.github.io pull --ff-only
@@ -1139,26 +1145,43 @@ Build it from a commit whose tests passed and whose migrations are on the projec
 command puts the app into `night-courier/app/` in place of the version that was there, and writes
 the site's `404.html`; it stops with the reason when something is not as it should be, and then
 nothing on the site has changed. The third must list nothing outside `night-courier/app/` but
-`404.html` (and `.nojekyll`, the first time, if it was not there). Then commit and push in the site's
+`404.html` (and `.nojekyll`, the first time, if it was not there).
+
+**The web pages belong to it.** The app's own Privacy policy button leads to the policy on the site,
+not to the Markdown here. So whenever the texts of the policy or of the help page have changed since
+the pages were last built, rebuild them in the same go ("Where the web pages live" has the command):
+as `before-launch` until others use the app, with the day's date. The first time they had: the pages
+of 21 November 2026 knew nothing of a browser version. Then commit and push all of it in the site's
 repository; GitHub publishes within a minute or two.
 
 What is published has the project's address and its publishable key in it, as every build of the app
 has. Both are public by design: they open nothing that the database's rules do not.
 
+Two things guard the sign-in of everyone who uses it, and neither is in the code:
+
+- Whoever can push to the site's repository can change the app, and so read what is typed into it. So
+  the GitHub account needs two-factor sign-in, like the accounts in `docs/store/gdpr-records.md`,
+  section 5.2.
+- Every page at `https://vnznznznz.github.io` can read what the app stores in the browser, the sign-in
+  included. So nothing else is published there: not in the site's repository, and not as the Pages of
+  another repository of the account, which would appear at the same address, in a folder of its name.
+
 **Check that it arrived,** a few minutes after the push:
 
 ```bash
 site=https://vnznznznz.github.io
-curl -fsS "$site/night-courier/app/" | grep -o 'web/entry-[0-9a-f]*\.js' | head -1
 ls ../vnznznznz.github.io/night-courier/app/_expo/static/js/web/
-curl -s -o /dev/null -w '%{http_code}\n' "$site/night-courier/app/letters/1"
+curl -fsS "$site/night-courier/app/" | grep -o 'web/entry-[0-9a-f]*\.js' | head -1
+curl -s "$site/night-courier/app/letters/1" | grep -o 'web/entry-[0-9a-f]*\.js' | head -1
 ```
 
-The first two name the same file. The last prints 404, and that is right: the address of a letter is
-no file, GitHub answers it with the site's 404 page, and below `night-courier/app/` that page is the
-app. Then open the app in a browser and load it again on some screen other than the first. A browser
-keeps a page for ten minutes, so one that had the app open just before may still show the old
-version.
+All three name the same file. The last is asked without `-f`: the address of a letter is no file,
+GitHub answers it with the site's 404 page and the status 404, and below `night-courier/app/` that
+page is the app. If it names another file, or none, `404.html` was not pushed with the rest, and a
+screen loaded again says that the app could not be loaded. Then open the app in a browser and load it
+again on some screen other than the first. A browser keeps a page for ten minutes, so one that had
+the app open just before may still show the old version, or say that it could not be loaded until it
+is loaded again.
 
 ### Closing sign-up, and opening it again
 
@@ -1175,14 +1198,26 @@ npx supabase@3.2.0 config diff --workdir /tmp/night-courier-closed
 npx supabase@3.2.0 config push --yes --workdir /tmp/night-courier-closed
 ```
 
-The checkout has to be linked to the project ("Setting up the hosted project", step 2, which also
-says why the emails' texts are left out). `config diff` must list `enable_signup` as the one
-`update`. A few seconds after the push the settings, asked for with the `curl` of that step's check,
-say `"disable_signup":true`.
+The checkout has to be linked to the project, and the commands need the operator's access token
+(both in "Setting up the hosted project": the token at its start, the link in step 2, which also
+says why the emails' texts are left out). So do not revoke the token before sign-up is closed, or
+make a new one first. `config diff` must list `enable_signup` as the one `update`. A few seconds
+after the push the settings, asked for with the `curl` of that step's check, say
+`"disable_signup":true`.
 
 The app then answers whoever tries to sign up "New accounts cannot be created at the moment."
 Accounts that exist sign in and work as before. (Tried on 27 December 2026: closed for less than a
 minute, a new account refused, one that existed signed in.)
+
+**Then see that nobody else came in** while it was open:
+
+```bash
+npx supabase@3.2.0 db query --remote --read-only "select count(*) from auth.users"
+```
+
+It must say as many as the operator has made. One more is somebody who found the page. Then what the
+web pages say about the accounts is no longer true: either everything under "Before anyone else uses
+it" is due at once, or that account goes (`docs/store/gdpr-records.md`, section 5.4).
 
 To open it again, push the copy that step makes, `/tmp/night-courier-push`, whose file says `true`;
 give it a quarter of a minute. **Every push of the settings opens it again,** unless it is made from a
@@ -1194,15 +1229,27 @@ of the settings too.
 As a page it could also be a way for friends to have the app at no cost, before there is an iOS or
 Android build. That is for the operator to decide; by the day the first of them has an account:
 
+- the operator has decided about a sentence in GitHub's documentation: Pages sites
+  ["shouldn't be used for sensitive transactions like sending passwords"](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+  The app asks for one. It goes to Supabase and never to GitHub, but the page that asks for it comes
+  from there. The files can lie on any server that serves files; one that sends headers of ours
+  could also keep other sites from showing the app in a frame;
 - the web pages are rebuilt as `live`, with everything that "Where the web pages live" asks for by
-  then. Until then they say that there are no accounts;
+  then. Until then they say that only the operator tries the app out;
 - what is open under "The shortest path to friends using it", steps 1 and 4, is settled: the
   decision about pausing, the switch for the sign-in log, and the three things to tell each of them
   about passwords and emails;
-- sign-up is open again;
+- sign-up is open again, and only while they make their accounts: on a public page it is open to
+  anyone who finds it, and custom SMTP and email confirmation have to come before anyone outside the
+  circle signs up ("The shortest path to friends using it", step 4). Close it again as soon as they
+  are in, and count;
 - they know what to expect of a browser, as above.
 
 ### Taking it down
+
+Delete the accounts in the app first, while it is there (Your profile → Delete my account). They stay
+on the project otherwise, with their letters, and only `docs/store/gdpr-records.md`, section 5.4, gets
+at them. Then:
 
 ```bash
 git -C ../vnznznznz.github.io rm -r -q night-courier/app 404.html
@@ -1210,9 +1257,11 @@ git -C ../vnznznznz.github.io commit -m "Take the browser version down"
 git -C ../vnznznznz.github.io push
 ```
 
-The help page and the policy stay as they are. The accounts stay too, with their letters, on the
-project: delete them in the app first (Your profile → Delete account), or see
-`docs/store/gdpr-records.md`, section 5.4.
+Then take out of the privacy policy, in both languages, and of the help page what they say about the
+browser version (note 10 at the top of each policy names the sections), and rebuild them ("Where the
+web pages live"). Leave sign-up closed. A browser that had the page may show it for ten minutes more,
+and an icon on a home screen then leads to GitHub's "not found" page. The build stays readable in the
+history of the site's repository; there is no secret in it.
 
 ---
 
@@ -1349,8 +1398,10 @@ this order:
 
    The first line does away with the copy that had no emails, so that nothing pushes it again: this
    is the whole of `supabase/config.toml`, the six emails included, and from now on it always is.
-   `config diff` must list only the six subjects as `update`; the texts it leaves out, since
-   this version of the CLI does not compare them there. The push does compare them, and sends them.
+   `config diff` must list only the six subjects as `update` - and `enable_signup`, if sign-up is
+   closed: the push then opens it, so close it again right afterwards ("The browser version",
+   "Closing sign-up, and opening it again"). The texts it leaves out, since this version of the CLI
+   does not compare them there. The push does compare them, and sends them.
    The second push sends only what still differs from the files, and must find nothing:
    `"service":"auth","status":"up_to_date"`. A text that had not arrived is named under
    `"changes"` instead - as `["auth","email","template","recovery","content"]`, say - and sent;
@@ -1393,7 +1444,7 @@ this order:
    server here has both on.
 
    Push the change - the whole file, as in step 2 here, not the copy made before there was custom
-   SMTP - and check it, again without `--workdir`:
+   SMTP; it, too, opens sign-up if that was closed - and check it, again without `--workdir`:
    `npx supabase@3.2.0 config diff --output-format json` must have `"update":0` and
    `"local_only":0`, and `npx supabase@3.2.0 config push --yes` once more must find nothing
    (`"service":"auth","status":"up_to_date"`). Not the first two checks of "Setting up the hosted
@@ -1606,16 +1657,18 @@ transits it, so a content-free push keeps message text out of a US processor.
   policy speaks in the present tense - a database in Zurich, a processing agreement with Supabase,
   standard contractual clauses a reader can ask for a copy of - and the pages have been public
   since 10 November 2026, before the project existed or anyone had made sure of the agreement. So:
-  - `LAUNCH_STATE=before-launch` puts a short notice on every page: directly under the navigation
-    of each policy, and at the top of each half of the help page, in the page's language. It says
-    that Night Courier has not started yet, that the page describes how the app will handle data
-    from its start, and that until then there are no accounts and the app processes no personal
-    data. Every rebuild uses this, whatever its reason, until Night Courier starts. (The pages of
-    10 November 2026 had no such notice; those of 21 November do.)
+  - `LAUNCH_STATE=before-launch` puts a short notice on every page: directly under the navigation of
+    each policy, and at the top of each half of the help page, in the page's language. It says that
+    Night Courier has not started yet, that the page describes how the app will handle data from its
+    start, that until then only the operator tries it out, with accounts of their own, and that
+    whoever signs in or signs up all the same has their data handled as the page says. Every rebuild
+    uses this, whatever its reason, until Night Courier starts. (The pages of 10 November 2026 had
+    no such notice; those of 21 November said that there were no accounts at all, which held until
+    the browser version was published.)
   - `LAUNCH_STATE=live` builds the pages without the notice. Use it, together with a new
     `EFFECTIVE_DATE`, just before anyone but the operator gets an account - a friend, or a reviewer
-    of Apple's or Google's - and not earlier: from that day "there are no accounts" is the sentence
-    that is not true. The two things it was held back for are there: the project in `eu-central-2`
+    of Apple's or Google's - and not earlier: from that day "only I try it out" is the sentence that
+    is not true. The two things it was held back for are there: the project in `eu-central-2`
     (Zurich), the region the policy names, since 26 December 2026; and the processing agreement with
     Supabase, its DPA. That is part of Supabase's Terms of Service and needs no signature, and it
     has demonstrably applied since 25 November 2026, when the operator saw the dashboard say so
@@ -1634,6 +1687,11 @@ transits it, so a content-free push keeps message text out of a US processor.
       and offers a copy of, have been found in Supabase's contract itself (`gdpr-records.md`, 5.1);
     - the operator has decided on the promise to read letters only when they are reported
       (`gdpr-records.md`, L6);
+    - section 3.12 names only the ways to the app that exist for others on that day, as its comment
+      asks. On 27 December 2026 there was the browser version alone, and only for the operator. While
+      friends have nothing else, TestFlight and Google Play come out of it, and with them what
+      sections 7, 8, 9 and 11, the help page and the texts for Google Play say of the two and of the
+      list of testers;
     - the tidy-up has been seen to run by itself (it was, on 27 December 2026: "Setting up the hosted
       project", step 4), and the operator has decided what to do about pausing ("Traps to diarise"):
       the deletion periods rest on both.

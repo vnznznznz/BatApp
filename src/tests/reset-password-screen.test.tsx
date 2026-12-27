@@ -23,6 +23,8 @@ const mockSignOut = jest.fn();
 const mockRemoveUnfinishedAccount = jest.fn();
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
+/** Whether there is a screen behind the form; none once a browser has loaded it again. */
+const mockBehind = { screen: true };
 
 /**
  * Every set of options the screen has given itself through <Stack.Screen>, in
@@ -33,7 +35,12 @@ const mockScreenOptions = jest.fn<void, [{ gestureEnabled?: boolean }]>();
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   return {
-    useRouter: () => ({ push: jest.fn(), back: mockBack, replace: mockReplace }),
+    useRouter: () => ({
+      push: jest.fn(),
+      back: mockBack,
+      replace: mockReplace,
+      canGoBack: () => mockBehind.screen,
+    }),
     // There is no navigator here, so being mounted stands in for being focused.
     useFocusEffect: (effect: () => void | (() => void)) =>
       React.useEffect(() => effect(), [effect]),
@@ -226,6 +233,7 @@ beforeEach(() => {
   });
   mockReplace.mockReset();
   mockBack.mockReset();
+  mockBehind.screen = true;
   mockedAnnounce.mockReset();
   mockLinks.contact = null;
   mockedOpenLink.mockReset().mockResolvedValue(undefined);
@@ -410,6 +418,23 @@ describe('ResetPasswordScreen', () => {
   });
 
   describe('asking for a code', () => {
+    /**
+     * A phone loads a page it had in the background again, and there is nothing
+     * behind the form then: Back did nothing at all, and on the home screen there
+     * is no other way off. (Found in review.)
+     */
+    it('goes back to signing in, or to the start where there is nothing to go back to', async () => {
+      await renderScreen(<ResetPasswordScreen />);
+      await user.press(button('Back'));
+      expect(mockBack).toHaveBeenCalledTimes(1);
+      expect(mockReplace).not.toHaveBeenCalled();
+
+      mockBehind.screen = false;
+      await user.press(button('Back'));
+      expect(mockBack).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith('/');
+    });
+
     it('sends a code, not a link, to the address as typed', async () => {
       await renderScreen(<ResetPasswordScreen />);
       expect(screen.getByText('We will send a code to your email address.')).toBeOnTheScreen();

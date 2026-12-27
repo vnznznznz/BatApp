@@ -8,9 +8,11 @@
  * nothing, and there Expo would take it out of every link that opens the app.
  *
  * Expo has no other way to be told: neither a flag nor a variable of its own.
- * Expo's tools still write into app.json, `eas init` the project's id for one:
- * they look whether what they wrote comes out of this file, and it does, because
- * this file starts from `config`.
+ * With this file beside it, app.json is still written to by `eas init`, for the
+ * project's id: it looks whether what it wrote comes out of this file, and it
+ * does, because this file starts from `config`. `npx expo install` is stricter.
+ * A package that brings a plugin is installed, and then the command ends with an
+ * error and prints the lines: they go into app.json by hand.
  */
 module.exports = ({ config }) => {
   const folder = process.env.NIGHT_COURIER_WEB_FOLDER;

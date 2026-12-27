@@ -114,9 +114,13 @@ jobs:
 
       # As it is built for the site. The script looks through what Expo made
       # before it touches anything; its own tests try it on a stand-in, and here
-      # it meets the real thing.
+      # it meets the real thing. It builds into the site and nowhere else, and
+      # knows it by its help page.
       - name: Bundle for the web
-        run: npm run build:web-app -- --out "$RUNNER_TEMP/site"
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/night-courier"
+          touch "$RUNNER_TEMP/site/night-courier/index.html"
+          npm run build:web-app -- --out "$RUNNER_TEMP/site"
 
       - name: Bundle for iOS
         run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/ios"

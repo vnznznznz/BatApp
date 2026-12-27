@@ -28,6 +28,8 @@ const mockSignOut = jest.fn();
 const mockRemoveUnfinishedAccount = jest.fn();
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
+/** Whether there is a screen behind the form; none once a browser has loaded it again. */
+const mockBehind = { screen: true };
 
 /**
  * Every set of options the screen has given itself through <Stack.Screen>, in
@@ -38,7 +40,12 @@ const mockScreenOptions = jest.fn<void, [{ gestureEnabled?: boolean }]>();
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   return {
-    useRouter: () => ({ push: mockPush, back: jest.fn(), replace: mockReplace }),
+    useRouter: () => ({
+      push: mockPush,
+      back: jest.fn(),
+      replace: mockReplace,
+      canGoBack: () => mockBehind.screen,
+    }),
     // There is no navigator here, so being mounted stands in for being focused.
     useFocusEffect: (effect: () => void | (() => void)) =>
       React.useEffect(() => effect(), [effect]),
@@ -251,6 +258,7 @@ beforeEach(() => {
   mockResendConfirmationCode.mockReset();
   mockPush.mockReset();
   mockReplace.mockReset();
+  mockBehind.screen = true;
   mockLinks.contact = null;
   mockLinks.privacyPolicy = null;
   mockedOpenLink.mockReset().mockResolvedValue(undefined);
@@ -344,6 +352,20 @@ describe('SignUpScreen', () => {
       email: 'anna@example.com',
       password: 'a-good-password',
     });
+  });
+
+  /**
+   * A phone loads a page it had in the background again, and there is nothing
+   * behind the form then: Back did nothing at all, and on the home screen there
+   * is no other way off. (Found in review.)
+   */
+  it('goes to the start where there is nothing to go back to', async () => {
+    mockBehind.screen = false;
+    await renderScreen(<SignUpScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+
+    expect(mockReplace).toHaveBeenCalledWith('/');
   });
 
   /**

@@ -482,9 +482,10 @@ Still open:
   operator.
 - **The hour's emails can be used up on purpose**, by asking for codes again and again; new
   couriers then get no code until the hour is over. A CAPTCHA would stop it.
-- **Usernames are first come, and no name is kept back.** Anyone with a build can take the
-  username a relative is expected to choose, or call themselves "Night Courier Team" or `admin` and
-  pass for the operator; reports are the remedy meanwhile.
+- **Usernames are first come, and no name is kept back.** Anyone with a build, or who finds the
+  browser version while sign-up is open, can take the username a relative is expected to choose, or
+  call themselves "Night Courier Team" or `admin` and pass for the operator; reports are the remedy
+  meanwhile.
 - **Two friends with the same display name look alike** on compose and in the letters, which show
   the username only where there is no name.
 - **A request to an unconfirmed sign-up** is taken, and vanishes with the account when its week is
@@ -526,14 +527,25 @@ version"; the decisions are in [`ARCHITECTURE.md`](ARCHITECTURE.md), "The browse
   screen to screen in memory.
 - **A page made for a phone:** the night from the first moment, icons and a manifest for the home
   screen, no translator taking the page apart, fonts that a browser knows.
-- **A screen loaded again opens again,** although the site has no file for it, and Back after that
-  no longer leads to the roost from everywhere.
+- **A screen loaded again opens again,** although the site has no file for it. Back after that no
+  longer leads to the roost from everywhere, and from a form it leads somewhere.
+- **Questions the page asks itself,** before a city is chosen and before anything is deleted, blocked
+  or removed: Safari on an iPhone stops showing a page's own questions once someone has gone back,
+  and answers them with no.
+- **Room for the cities found** on a small phone with the keyboard up, which no longer closes in the
+  middle of a word.
 - **A content security policy on every page:** no script but the app's, and no requests but to the
   Supabase project.
+- **Nothing left behind but the sign-in:** no copy of the server's answers in the browser's files,
+  and no letter, sent or half written. (Both were there, and stayed after signing out.)
+- **Words, and a button, for when the app does not come,** because the connection went or an update
+  took the file away that a kept page asks for.
 
 Still open:
 
 - To be seen on a phone, in Safari and from the home screen.
+- To look, on the first iOS build, whether an iPhone keeps a copy of the server's answers all the
+  same (ARCHITECTURE, "What the device is told not to keep").
 - To close sign-up once the operator's accounts are there (GO-LIVE, "Closing sign-up").
 - Whether friends get the app this way first. What has to be true by then is in GO-LIVE, "Before
   anyone else uses it".

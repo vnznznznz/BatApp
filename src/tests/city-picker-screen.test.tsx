@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { Alert } from 'react-native';
+import { Alert, FlatList, Keyboard, Platform } from 'react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import CityPickerScreen from '@/app/(app)/city-picker';
@@ -413,7 +413,78 @@ describe('CityPickerScreen', () => {
       expect(lists).toHaveLength(1);
       expect(lists[0]).toHaveProp('automaticallyAdjustKeyboardInsets', true);
       expect(lists[0]).toHaveProp('keyboardDismissMode', 'on-drag');
+      expect(lists[0]?.props.onTouchMove).toBeUndefined();
     });
+
+    /**
+     * React Native Web closes the keyboard at every scrolling of the list, and
+     * the list scrolls by itself, too: back to its beginning, when the next
+     * letter typed leaves it shorter. "Friedberg" ended after "frie". (Found in
+     * review.)
+     */
+    it('goes by the finger in a browser, not by the list, to put it away', async () => {
+      const os = Platform.OS;
+      const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+      Platform.OS = 'web';
+      try {
+        await renderScreen(<CityPickerScreen />);
+
+        const [list] = screen.container.queryAll((node) => node.type === 'RCTScrollView');
+        expect(list).toHaveProp('keyboardDismissMode', 'none');
+        expect(dismiss).not.toHaveBeenCalled();
+        await fireEvent(list!, 'touchMove');
+        expect(dismiss).toHaveBeenCalledTimes(1);
+      } finally {
+        Platform.OS = os;
+        dismiss.mockRestore();
+      }
+    });
+
+    /**
+     * What the city means stood above the field, and with the keyboard up a
+     * small phone had no room left for the cities found. (Found in review.)
+     */
+    it('has nothing but the title above the field, and what the city means below the cities', async () => {
+      await renderScreen(<CityPickerScreen />);
+      await type('Ham');
+      await pause();
+
+      // Every line of words, and the field, from the top of the screen down.
+      const shown = screen.container
+        .queryAll((node) => node.type === 'Text' || node.type === 'TextInput')
+        .map((node) => (node.type === 'TextInput' ? 'the field' : node.children.join('')));
+      expect(shown.slice(0, 4)).toEqual([
+        'Where is your roost?',
+        'City',
+        'the field',
+        expect.stringMatching(/^Hamburg/),
+      ]);
+      expect(shown.slice(-2)).toEqual([
+        expect.stringMatching(/^Your city decides how long/),
+        CITY_DATA_CREDIT,
+      ]);
+    });
+  });
+
+  /**
+   * Dragged down and then typed on, the list stayed where it was, and showed
+   * what stands below the cities while those found were above its edge. (Found
+   * in the browser.)
+   */
+  it('starts the list from its beginning with every change of the words', async () => {
+    const toTheStart = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation();
+    try {
+      await renderScreen(<CityPickerScreen />);
+      expect(toTheStart).not.toHaveBeenCalled();
+
+      await type('Ham');
+      expect(toTheStart).toHaveBeenLastCalledWith({ offset: 0, animated: false });
+      await pause();
+      await type('Hamb');
+      expect(toTheStart).toHaveBeenCalledTimes(2);
+    } finally {
+      toTheStart.mockRestore();
+    }
   });
 
   describe('the credit', () => {

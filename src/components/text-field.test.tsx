@@ -123,3 +123,48 @@ describe('TextField and the focus', () => {
     expect(field.current?.props).toMatchObject({ accessibilityLabel: 'Password' });
   });
 });
+
+describe('TextField in a browser', () => {
+  const OS = Platform.OS;
+
+  afterEach(() => {
+    Platform.OS = OS;
+  });
+
+  /** The forms drawn, with the labels of the fields in each. */
+  const forms = () =>
+    screen.container
+      .queryAll((node) => node.type === 'form')
+      .map((form) => ({
+        autoComplete: form.props.autoComplete,
+        fields: form
+          .queryAll((node) => node.type === 'TextInput')
+          .map((field) => field.props.accessibilityLabel),
+      }));
+
+  /**
+   * Chromium writes what is typed into a page to its disk, to restore its tabs
+   * with, and a letter was still there after signing out. It leaves out a field
+   * whose form asks it to. Asked for on the field itself, Chrome on Android
+   * would take the keyboard's suggestions away from a letter. (Found in review.)
+   */
+  it('asks the browser not to keep a letter, and leaves single lines to be filled in', async () => {
+    Platform.OS = 'web';
+    await render(
+      <>
+        <TextField label="Your letter" value="Dear Ben," multiline />
+        <TextField label="Email" value="ada@example.com" autoComplete="email" />
+      </>,
+    );
+
+    expect(forms()).toEqual([{ autoComplete: 'off', fields: ['Your letter'] }]);
+    expect(screen.getByLabelText('Your letter').props.autoComplete).toBeUndefined();
+    expect(screen.getByLabelText('Email').props.autoComplete).toBe('email');
+  });
+
+  it('draws no form on a phone, which has none', async () => {
+    await render(<TextField label="Your letter" value="Dear Ben," multiline />);
+
+    expect(forms()).toEqual([]);
+  });
+});

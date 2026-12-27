@@ -260,8 +260,9 @@ describe('an answer', () => {
 /**
  * A browser writes the answer to a plain read to its disk, and the profile's -
  * names, city - was still there after signing out and after the account was
- * deleted. Only the app's own fetch can tell it not to: the client is given no
- * word in the matter, and the database's answers say nothing.
+ * deleted. A phone's network layer keeps one too. Only the app's own fetch can
+ * tell them not to: the client is given no word in the matter, and the
+ * database's answers say nothing.
  */
 describe('what the platform keeps of an answer', () => {
   const platformOs = Platform.OS;
@@ -302,12 +303,27 @@ describe('what the platform keeps of an answer', () => {
     expect(init).toMatchObject({ cache: 'no-store', headers: { Authorization: 'Bearer token' } });
   });
 
-  it('is not asked about on a phone, whose fetch would change the address for it', async () => {
-    await guarded()(PROFILE, { headers: { Authorization: 'Bearer token' } });
+  // `cache` is no word for a phone: Expo's fetch does not know it, and React
+  // Native's added a parameter to the address for it.
+  it.each<typeof Platform.OS>(['ios', 'android'])(
+    'is nothing on a phone (%s), where the request itself says so',
+    async (os) => {
+      Platform.OS = os;
+      const headers = new Headers({ Authorization: 'Bearer token' });
 
-    expect(platformFetch.mock.calls[0][0]).toBe(PROFILE);
-    expect(platformFetch.mock.calls[0][1]).not.toHaveProperty('cache');
-  });
+      await guarded()(PROFILE, { headers });
+
+      const [sentTo, init] = platformFetch.mock.calls[0];
+      expect(sentTo).toBe(PROFILE);
+      expect(init).not.toHaveProperty('cache');
+      expect(Object.fromEntries(init.headers)).toEqual({
+        authorization: 'Bearer token',
+        'cache-control': 'no-store',
+      });
+      // The caller's own are left as they were.
+      expect(headers.has('Cache-Control')).toBe(false);
+    },
+  );
 });
 
 /**

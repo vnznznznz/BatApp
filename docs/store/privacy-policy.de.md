@@ -440,18 +440,21 @@ Betriebssystems oder Browsers (den sogenannten User-Agent).
 
 - **Sitzungen.** Für jede Anmeldung entsteht eine Sitzung mit IP-Adresse, User-Agent und
   Zeitpunkten. Wenn du dich abmeldest („Sign out“), bittet die App den Server, deine Sitzungen zu
-  löschen, und zwar für alle deine Geräte, und meldet dich auf diesem Gerät innerhalb weniger
-  Sekunden ab, ob der Server bis dahin geantwortet hat oder nicht. Ein anderes Gerät, das noch
-  angemeldet ist, funktioniert weiter, bis seine Anmeldung das nächste Mal erneuert werden müsste –
-  höchstens eine Stunde –, und muss sich dann neu anmelden. Mit deinem Konto werden die Sitzungen
-  ebenfalls gelöscht. Eine Sitzung, die **90 Tage** nicht benutzt wurde – auf einem Gerät, auf dem
-  du die App so lange nicht geöffnet hast –, löscht ein täglicher Auftrag; dort meldest du dich dann
-  neu an. Erfährt der Server nichts von deiner Abmeldung, etwa ohne Netz, bleiben deine Sitzungen
-  dort, bis dieser Auftrag sie löscht; die dieses Geräts nur, bis du dich darauf wieder anmeldest,
-  wenn du die App dazwischen nicht geschlossen hast, denn dann sagt die App es dem Server. Willst du
-  sie alle früher beenden, melde dich einmal an und wieder ab. Wenn du ein Handy verlierst, melde
-  dich auf einem anderen Gerät an und ab – die Anmeldung auf dem verlorenen Handy funktioniert dann
-  spätestens nach einer Stunde nicht mehr – oder schreib mir.
+  löschen, und zwar für alle deine Geräte, und meldet dich auf diesem Gerät – in der
+  Browser-Version: in diesem Browser – innerhalb weniger Sekunden ab, ob der Server bis dahin
+  geantwortet hat oder nicht. Ein anderes Gerät oder ein anderer Browser, der noch angemeldet ist,
+  funktioniert weiter, bis seine Anmeldung das nächste Mal erneuert werden müsste – höchstens eine
+  Stunde –, und muss sich dann neu anmelden. Mit deinem Konto werden die Sitzungen ebenfalls
+  gelöscht. Eine Sitzung, die **90 Tage** nicht benutzt wurde – auf einem Gerät, auf dem du die App
+  so lange nicht geöffnet hast –, löscht ein täglicher Auftrag; dort meldest du dich dann neu an.
+  Erfährt der Server nichts von deiner Abmeldung, etwa ohne Netz, bleiben deine Sitzungen dort, bis
+  dieser Auftrag sie löscht; die dieses Geräts nur, bis du dich darauf wieder anmeldest, wenn du die
+  App dazwischen nicht geschlossen hast, denn dann sagt die App es dem Server. Löschst du im Browser
+  die Daten der Seite, oder tut er es von selbst (Abschnitt 5), erfährt der Server auch davon
+  nichts, und die Sitzung bleibt dort, bis der Auftrag sie löscht. Willst du sie alle früher
+  beenden, melde dich einmal an und wieder ab. Wenn du ein Handy verlierst, melde dich auf einem
+  anderen Gerät an und ab – die Anmeldung auf dem verlorenen Handy funktioniert dann spätestens nach
+  einer Stunde nicht mehr – oder schreib mir.
 - **Anmelde-Token.** Während die App geöffnet ist, wird deine Anmeldung etwa einmal pro Stunde
   erneuert. Dabei entsteht jedes Mal ein neues Token, und das alte wird ungültig. Gespeichert bleiben
   die Token höchstens so lange wie die Sitzung, zu der sie gehören.
@@ -726,7 +729,8 @@ Contacts) und google-play.md (Location → Approximate location, Contacts). -->
 
 Deine zufällige Nutzer-ID bekommt außerdem die App aller, die mit dir befreundet sind, dir eine
 Anfrage geschickt oder von dir eine bekommen haben, mit dir Briefe geschrieben oder dich blockiert
-haben; in der App angezeigt wird sie nicht.
+haben. In den Apps für iPhone und Android wird sie nicht angezeigt; im Browser steht sie in der
+Adresse mancher Seiten und damit auch in seinem Verlauf (Abschnitt 5).
 
 ## 5. Was auf deinem Gerät gespeichert wird
 
@@ -734,18 +738,19 @@ haben; in der App angezeigt wird sie nicht.
   Zugangs-Token mit deiner Nutzer-ID und deiner E-Mail-Adresse, ein Token zum Erneuern der Anmeldung
   und einige Angaben zu deinem Konto. Bis die Kopie deiner Namen von der Registrierung gelöscht ist
   (Abschnitt 3.1) und deine Anmeldung danach einmal erneuert wurde, stehen auch diese Namen darin.
-- **Auf dem iPhone** liegt sie im Schlüsselbund (Keychain) von iOS, lesbar nur, solange das iPhone
-  entsperrt ist, und nur auf diesem Gerät: Auf ein neues iPhone wird sie nicht mitgenommen, auch
-  nicht mit einem Backup; dort meldest du dich neu an. Es kann sein, dass sie nach dem Löschen der
-  App im Schlüsselbund bleibt – melde dich vorher ab, wenn du sichergehen willst.
-- **Auf Android** liegt sie verschlüsselt mit dem Android-Keystore. Sie ist von Backups und von der
-  Übertragung auf ein neues Gerät ausgenommen.
-- **Im Browser** liegt sie in dem Speicher, den der Browser der Seite gibt (localStorage), ohne
-  eigene Verschlüsselung: Einen Schlüsselbund gibt es dort nicht. Wer deinen Browser benutzen kann,
-  ist damit als du angemeldet. Benutz die Browser-Version deshalb nur auf einem Gerät, dem du
-  vertraust, und melde dich ab, wenn auch andere es benutzen. Jeder Browser hat seine eigene
-  Anmeldung, und die Seite auf dem Home-Bildschirm eines iPhones noch einmal eine. Safari löscht
-  sie von selbst, wenn du es an sieben Tagen benutzt hast, ohne Night Courier zu öffnen.
+- **In der App für das iPhone** liegt sie im Schlüsselbund (Keychain) von iOS, lesbar nur, solange
+  das iPhone entsperrt ist, und nur auf diesem Gerät: Auf ein neues iPhone wird sie nicht
+  mitgenommen, auch nicht mit einem Backup; dort meldest du dich neu an. Es kann sein, dass sie nach
+  dem Löschen der App im Schlüsselbund bleibt – melde dich vorher ab, wenn du sichergehen willst.
+- **In der App für Android** liegt sie verschlüsselt mit dem Android-Keystore. Sie ist von Backups
+  und von der Übertragung auf ein neues Gerät ausgenommen.
+- **Im Browser**, auch im Browser eines Handys, liegt sie in dem Speicher, den er der Seite gibt
+  (localStorage), ohne eigene Verschlüsselung: Einen Schlüsselbund gibt es dort nicht. Wer deinen
+  Browser benutzen kann, ist damit als du angemeldet. Benutz die Browser-Version deshalb nur auf
+  einem Gerät, dem du vertraust, und melde dich ab, wenn auch andere es benutzen. Jeder Browser hat
+  seine eigene Anmeldung, und die Seite auf dem Home-Bildschirm eines iPhones noch einmal eine. Die
+  Anmeldung in Safari löscht Safari von selbst, wenn du es an sieben Tagen benutzt hast, ohne Night
+  Courier darin zu benutzen; die auf dem Home-Bildschirm betrifft das nicht.
 - Während du einen Code benutzt (Abschnitt 3.10), hält die App neben der Sitzung in einer Notiz
   fest, wofür der Code ist: deine E-Mail-Adresse und, wenn du dich registrierst, den Benutzernamen
   und den Anzeigenamen, die du eingegeben hast – nie dein Passwort. Wird die App geschlossen,
@@ -765,9 +770,12 @@ haben; in der App angezeigt wird sie nicht.
 - Was dein Gerät selbst tut, liegt außerhalb der App: Die App-Übersicht kann zum Beispiel ein Bild
   eines geöffneten Briefs zeigen, die Tastatur lernt Wörter, die du tippst, und ein Passwort-Manager
   kann anbieten, dein Passwort zu speichern. Ein Browser behält die Dateien der App und in seinem
-  Verlauf die Adressen ihrer Seiten; darin kann die zufällige Kennung eines Briefs oder einer Person
-  stehen, aber kein Name, keine E-Mail-Adresse und nichts aus einem Brief. Und was die App aus dem
-  Speicher des Browsers löscht, entfernt er manchmal erst nach einer Weile ganz von deinem Gerät.
+  Verlauf die Adressen der Seiten; in einer solchen Adresse kann die zufällige Kennung eines Briefs
+  oder einer Person stehen, aber kein Name, keine E-Mail-Adresse und nichts aus einem Brief. Er kann
+  sich auch merken, was du in ein Feld tippst, etwa deine E-Mail-Adresse, um die Seite nach einem
+  Absturz wiederherzustellen; bei einem Brief und bei der Notiz zu einer Meldung bittet die App ihn,
+  das nicht zu tun, doch nicht jeder Browser hält sich daran. Und was die App aus dem Speicher des
+  Browsers löscht, entfernt er manchmal erst nach einer Weile ganz von deinem Gerät.
 
 <!-- PRÜFEN: ob Schlüsselbund-Einträge das Löschen der App überleben (iOS). Zum iPhone-Satz siehe
 Hinweis 5 oben. Die Notiz, wofür ein Code ist, ist der Eintrag night-courier.unfinished
@@ -779,7 +787,13 @@ Arbeitsspeicher nach dem Abmelden: letGo in src/features/auth/auth-context.tsx, 
 Server die Abmeldung nicht binnen fünf Sekunden bestätigte, und nach jeder Kontolöschung, damit
 eine Erneuerung dieser Sitzung, die danach noch ankommt, beendet statt übernommen wird; und
 owedToServer, eine Sitzung, deren Ende der Server nie gehört hat, ihm mit scope "local" bei der
-nächsten Anmeldung gesagt (tellServerOwed). Keine von beiden wird irgendwo geschrieben. -->
+nächsten Anmeldung gesagt (tellServerOwed). Keine von beiden wird irgendwo geschrieben.
+„Sonst speichert die App nichts“: Das Gerät soll auch keine Antwort des Servers in einen
+Zwischenspeicher legen; jede Anfrage sagt ihm das (platformFetch in src/lib/guarded-fetch.ts).
+Im Browser nachgesehen, für Android im Quelltext nachgelesen, für das iPhone PRÜFEN, am ersten
+Build: ob Cache.db im Ordner der App nach dem Öffnen des Profils dessen Antwort enthält. Der Brief
+und die Notiz einer Meldung sagen dem Browser, dass er sie sich nicht merken soll
+(src/components/text-field.tsx). -->
 
 ## 6. Rechtsgrundlagen im Überblick
 
@@ -833,7 +847,8 @@ Ich verkaufe keine Daten und gebe sie nicht für Werbung weiter. Empfänger sind
   Webserver deine IP-Adresse, deinen User-Agent und die Adresse der Seite und speichert deine
   IP-Adresse in Protokollen, für die Sicherheit und den Betrieb des Dienstes (Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO – ohne diese Daten lässt sich eine Webseite nicht ausliefern). Bei der
-  Browser-Version geschieht das, wenn du sie öffnest oder neu lädst, nicht bei jedem Schritt darin.
+  Browser-Version geschieht das, wenn du sie öffnest oder neu lädst und wenn sie danach ein Bild
+  nachlädt, nicht bei jedem Schritt darin.
   In der Adresse kann dann die zufällige Kennung eines Briefs oder einer Person stehen, aber kein
   Name und keine E-Mail-Adresse. Deine Anmeldung, dein Profil und deine Briefe gehen nicht an
   GitHub: Die holt dein Browser direkt beim Server von Night Courier. Keine dieser Seiten setzt
@@ -1077,9 +1092,10 @@ selbst, als Mensch.
   kommt nur an ihre eigenen Daten und an das, was Abschnitt 4 beschreibt.
 - Die App enthält nur einen öffentlichen Zugangsschlüssel, der ohne Anmeldung keine persönlichen
   Daten öffnet; den Verwaltungsschlüssel enthält sie nie.
-- Auf dem Handy liegt deine Anmeldung im Schlüsselbund bzw. Keystore. Im Browser gibt es so einen
-  Ort nicht (Abschnitt 5); dort laufen auf den Seiten der App nur ihre eigenen Programmteile, und sie
-  können sich nur mit dem Server von Night Courier verbinden.
+- In den Apps für iPhone und Android liegt deine Anmeldung im Schlüsselbund bzw. Keystore. Ein
+  Browser, auch der auf dem Handy, hat so einen Ort nicht (Abschnitt 5); dort laufen auf den Seiten
+  der App nur ihre eigenen Programmteile, und sie verbinden sich nur mit dem Server von Night
+  Courier.
 - Verwaltungszugang zur Datenbank habe nur ich (und Supabase als technischer Dienstleister).
 - Eine Ende-zu-Ende-Verschlüsselung der Briefe gibt es nicht (Abschnitt 3.4).
 

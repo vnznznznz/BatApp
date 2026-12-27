@@ -26,6 +26,7 @@ import {
   validatePassword,
 } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { goBack } from '@/lib/go-back';
 import { handedOver } from '@/lib/handover';
 import { CONTACT_URL, openLink } from '@/lib/links';
 import { useLingering } from '@/lib/use-lingering';
@@ -107,7 +108,7 @@ export default function ResetPasswordScreen() {
         ) : null}
 
         <Button label="Send the code" loading={busy} onPress={submit} />
-        <Button label="Back" variant="ghost" onPress={() => router.back()} />
+        <Button label="Back" variant="ghost" onPress={() => goBack(router)} />
       </View>
     </Screen>
   );

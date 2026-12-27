@@ -99,4 +99,25 @@ describe('announce', () => {
     jest.advanceTimersByTime(100);
     expect(page.body.children[0]?.textContent).toBe('That did not go through. Try again.');
   });
+
+  /**
+   * The region is part of the page for as long as the page is open: "Your bat is
+   * on its way to Ben" could still be read there after signing out.
+   */
+  it('does not leave the words standing, and gives the latest its full time', () => {
+    jest.useFakeTimers();
+    Platform.OS = 'web';
+    const page = fakePage();
+    (globalThis as { document?: unknown }).document = page;
+    const said = () => page.body.children[0]?.textContent;
+
+    announce('Your bat is on its way to Ben.');
+    jest.advanceTimersByTime(4000);
+    announce('@cleo is blocked.');
+    jest.advanceTimersByTime(4000);
+    expect(said()).toBe('@cleo is blocked.');
+
+    jest.advanceTimersByTime(2000);
+    expect(said()).toBe('');
+  });
 });

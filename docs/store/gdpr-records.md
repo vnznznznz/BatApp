@@ -16,7 +16,7 @@ das deutsche BDSG stehen nur noch als „zu prüfen“: Sie waren für einen Bet
 geschrieben, und ob das BDSG für einen Verantwortlichen in der Schweiz überhaupt gilt (§ 1 Abs. 4
 BDSG), ist eine Frage für rechtlichen Rat (6.21).
 
-**Stand:** 26. Dezember 2026 (erste Fassung vom 4. November 2026). **Grundlage:** der Datenbestand,
+**Stand:** 27. Dezember 2026 (erste Fassung vom 4. November 2026). **Grundlage:** der Datenbestand,
 wie ihn der Code ergibt – die Migrationen unter `supabase/migrations`, die App unter `src/`,
 `supabase/config.toml` – geprüft am lokalen Stack (Postgres 17, GoTrue v2.197.0). Die Kontolöschung
 wurde dort in einer Transaktion getestet, die anschließend zurückgerollt wurde. Eingeschlossen ist
@@ -246,16 +246,28 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
     Anmeldung oder neues Passwort), die E-Mail-Adresse und nach einer Registrierung Benutzername und
     Anzeigename, wie eingegeben; nie das Passwort. Hat der Code die Person angemeldet und wird die
     App geschlossen, bevor getan ist, wofür er war, führt der Merkzettel sie beim nächsten Start
-    zurück auf den Bildschirm, der nach dem Code fragte, statt ins Konto.
+    zurück auf den Bildschirm, der nach dem Code fragte, statt ins Konto. Antworten des Servers soll
+    das Gerät nicht aufheben: Jede Anfrage trägt `Cache-Control: no-store` (`platformFetch` in
+    `src/lib/guarded-fetch.ts`). Android hält sich daran (im Quelltext von OkHttp nachgelesen); ob
+    auch das iPhone, ist zu prüfen (6.14).
   - Im Browser (V13): dieselben zwei Einträge im `localStorage` der Adresse
     `https://vnznznznz.github.io`, im Klartext (4.1, Lücke L10), und nur im Arbeitsspeicher, wo der
     Browser den Speicher verweigert (`browserStorage` in `src/lib/session-store.ts`). Sonst nichts:
-    Antworten des Servers behält der Browser nicht (`cache: 'no-store'`, `platformFetch` in
-    `src/lib/guarded-fetch.ts`; bis zum 27. Dezember 2026 lag dort das eigene Profil, auch nach dem
-    Abmelden), und in den Adressen der Seiten, also auch im Verlauf, stehen nur Kennungen von
-    Briefen und Personen (`src/lib/handover.ts`, geprüft in `src/tests/addresses.test.ts`). Was die
-    App beim Abmelden löscht, steht in den Dateien von Chromium noch, bis es sie selbst aufräumt (am 27. Dezember 2026 gesehen: Sitzung mit E-Mail-Adresse und Namen im Protokoll seines Speichers);
-    verhindern kann das keine Webseite, und die Sitzung ist auf dem Server dann beendet.
+    Antworten des Servers behält der Browser nicht (`cache: 'no-store'`, an derselben Stelle;
+    vorher, in den Versuchen bis zum 27. Dezember 2026, lag dort das eigene Profil, auch nach dem
+    Abmelden). Was jemand in ein Feld tippt, schreibt Chromium selbst in die Datei, aus der es seine
+    Tabs wiederherstellt; ein Brief und die Notiz einer Meldung bleiben ihr fern
+    (`autocomplete="off"` am Formular um das Feld, `src/components/text-field.tsx`; vorher lagen
+    Briefe dort, gesendet oder nicht, auch nach dem Abmelden). Firefox achtet nur auf das Feld
+    selbst und behält sie womöglich (im Quelltext nachgelesen, nicht ausprobiert). In den Adressen
+    der Seiten, also auch im Verlauf, stehen nur Kennungen von Briefen und Personen
+    (`src/lib/handover.ts`, geprüft in `src/tests/addresses.test.ts`). Was die App beim Abmelden
+    löscht, steht in den Dateien von Chromium noch, bis es sie selbst aufräumt (am 27. Dezember 2026
+    gesehen: Sitzung mit E-Mail-Adresse und Namen im Protokoll seines Speichers); verhindern kann
+    das keine Webseite. Hat der Server von der Abmeldung gehört, ist die Sitzung dort beendet; sonst
+    gilt sie, bis `tidy_up` sie nach 90 Tagen ohne Benutzung löscht. Löscht dagegen die Person die
+    Daten der Seite oder der Browser von selbst, erfährt der Server nichts: Die Sitzung bleibt dort
+    bis zu 90 Tage (4.5).
   - **Nicht** erhoben: das Alter. Der Schalter „I am 13 or older“ bleibt im Formular und wird nie
     gesendet.
 - **Empfänger:** Supabase. Keine Funktion gibt einem anderen Nutzer die E-Mail-Adresse heraus.
@@ -779,8 +791,10 @@ Für alle Einträge gilt, sofern nicht anders angegeben:
   Repository (`scripts/build-store-pages.mjs`; GO-LIVE, „Where the web pages live“). Bei der
   Browser-Version erfährt GitHub beim Öffnen und beim Neuladen die Adresse der Seite, in der die
   zufällige Kennung eines Briefs oder einer Person stehen kann, nie ein Name; Schritte innerhalb der
-  App fragen nur Supabase. Auch sie setzt keine Cookies und lädt nichts von anderswo; das erzwingt
-  die Inhaltsregel in jeder Seite (4.1). Was der Browser speichert: V1.
+  App fragen nur Supabase, bis auf ein Bild, das der erste Bildschirm mit einem Zurück-Pfeil von
+  GitHub nachlädt, ohne die Adresse der Seite zu nennen. Auch sie setzt keine Cookies, und sie lädt
+  nichts von anderswo; das Zweite erzwingt die Inhaltsregel in jeder Seite (4.1). Was der Browser
+  speichert: V1.
 - **Empfänger:** GitHub, Inc. (USA). Ob GitHub für GitHub Pages eigener Verantwortlicher oder
   Auftragsbearbeiter ist und es dafür einen Vertrag gibt, wie lange GitHub die IP-Adressen
   aufbewahrt und ob GitHub nach dem Swiss-US bzw. EU-US Data Privacy Framework zertifiziert ist: zu
@@ -828,8 +842,9 @@ fehlt, steht in 4.8.
   (Lücke L10). Dagegen steht in jeder Seite der App eine Inhaltsregel (CSP, von
   `scripts/build-web-app.mjs` eingesetzt): Skripte nur von der eigenen Adresse, Verbindungen nur zum
   Supabase-Projekt. Die Adresse gehört dem Betreiber allein (`github.io` steht auf der Public
-  Suffix List, andere Seiten dort teilen den Speicher nicht); auf den übrigen Seiten der Adresse
-  läuft kein Skript.
+  Suffix List, andere Seiten dort teilen den Speicher nicht). Auf der Hilfeseite und der
+  Datenschutzerklärung läuft kein Skript, auf der 404-Seite der Adresse nur ein kurzes eigenes, das
+  entscheidet, ob sie die App ist, und dann das der App.
 - **Bewusst nicht:** Ende-zu-Ende-Verschlüsselung der Briefe. Das ist offen gelegt
   (Datenschutzerklärung 3.4, Store-Texte).
 
@@ -908,10 +923,11 @@ fehlt, steht in 4.8.
   Anzeigenamen der blockierten Person nicht mehr.
 - Auf dem Gerät nur die Sitzung und, solange ein Code aus einer E-Mail nicht getan hat, wofür er
   war, der Merkzettel dazu (V1). Briefe, angefangene Briefe, Freundeslisten, Notizen zu Meldungen
-  und die zuletzt gewählte Einstellung von „Also block“ sind nur im Speicher und mit dem Schließen
-  der App weg; angefangene Briefe und „Also block“ je angemeldeter Person, und beim Abmelden
-  ebenso. Nur im Speicher ist auch eine Sitzung, die beim Abmelden losgelassen wurde, ohne dass
-  der Server die Abmeldung rechtzeitig bestätigte, und die eines gelöschten Kontos (V1).
+  und die zuletzt gewählte Einstellung von „Also block“ hält die App nur im Speicher, und mit dem
+  Schließen der App sind sie weg (was ein Browser von getipptem Text selbst behält: V1); angefangene
+  Briefe und „Also block“ je angemeldeter Person, und beim Abmelden ebenso. Nur im Speicher ist auch
+  eine Sitzung, die beim Abmelden losgelassen wurde, ohne dass der Server die Abmeldung rechtzeitig
+  bestätigte, und die eines gelöschten Kontos (V1).
 - Was eine Registrierung an Angaben mitschicken kann, begrenzt die Datenbank auf 4.096 Bytes (V1).
 - Inhalte in POST-Bodies statt in URLs, keine Parameter in den Postgres-Protokollen (V8). Auch die
   Adressen der Seiten im Browser tragen nur Kennungen, keine Namen und keine E-Mail-Adresse (V1,
@@ -1163,9 +1179,9 @@ Laufprotokoll.
 - [ ] Den Meldeweg des EDÖB für Datenpannen nachsehen und im privaten Exemplar eintragen
       (Abschnitt 1, 5.5).
 - [ ] Ein ausgefülltes Exemplar dieses Verzeichnisses privat ablegen, mit Datum.
-- [ ] Zwei-Faktor-Anmeldung für Supabase, Apple, Google und das Microsoft-Konto des Postfachs;
-      Datenbankpasswort und Demo-Zugänge nur im Passwortmanager; Access Tokens nach der Einrichtung
-      widerrufen.
+- [ ] Zwei-Faktor-Anmeldung für Supabase, GitHub (von dort kommt die Browser-Version der App),
+      Apple, Google und das Microsoft-Konto des Postfachs; Datenbankpasswort und Demo-Zugänge nur im
+      Passwortmanager; Access Tokens nach der Einrichtung widerrufen.
 - [ ] Jeder Person, die sich vor dem eigenen SMTP registriert, vorher dreierlei sagen: die
       E-Mail-Adresse genau eintippen; bei einem vergessenen Passwort dem Betreiber schreiben, weil
       kein Code per E-Mail kommt; keinen Link öffnen, falls doch eine E-Mail mit einem kommt
@@ -1730,8 +1746,10 @@ Betreiber noch selbst tut:
     (V13): Rolle (eigener Verantwortlicher oder Auftragsbearbeiter), Vertrag, welche Felder und wie
     lange GitHub protokolliert, Zertifizierung nach dem Swiss-US bzw. EU-US Data Privacy
     Framework, und dass die gebauten Seiten keine Cookies setzen und nichts nachladen.
-14. iOS: ob Schlüsselbund-Einträge die Deinstallation überleben; dass die gebaute Info.plist
-    keinen Face-ID-Hinweis mehr enthält.
+14. iOS, am ersten Build: ob Schlüsselbund-Einträge die Deinstallation überleben; dass die gebaute
+    Info.plist keinen Face-ID-Hinweis mehr enthält; ob das iPhone die Antwort mit dem eigenen Profil
+    trotz `Cache-Control: no-store` aufhebt (`Cache.db` im Ordner der App, V1). Wenn ja, das Profil
+    über eine Datenbankfunktion lesen.
 15. Wie nach dem Zurückspielen einer Sicherung erkannt wird, welche Konten erneut zu löschen sind.
 16. Der Weg im Dashboard, um die E-Mail-Adresse zu berichtigen; und ob es dem Recht auf
     Berichtigung genügt, dass sich Benutzernamen nicht ändern lassen (5.4).

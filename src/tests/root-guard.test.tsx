@@ -256,13 +256,17 @@ describe('the root guard', () => {
      * is and reports no segments, as it does for the start. Taken for the start,
      * every such "back" ended in the roost. (Found in the browser.)
      */
-    it('leaves a courier who went back to a page from before the app was loaded again', async () => {
-      mockInFront.current = '(app)';
+    it.each([
+      ['a screen of the app', ['(app)', 'courier', '[id]']],
+      ['the house rules', ['rules']],
+      ['a link that leads nowhere', ['+not-found']],
+    ])('leaves a courier who went back, after the app was loaded again, to %s', async (_, page) => {
+      mockInFront.current = page[0];
       await openTheAppOn();
       expect(mockNavigation).toEqual([]);
 
       // expo-router has heard from the stack.
-      mockSegments.current = ['(app)', 'courier', '[id]'];
+      mockSegments.current = page;
       await authChanges({ session: { ...SESSION } });
 
       expect(mockNavigation).toEqual([]);

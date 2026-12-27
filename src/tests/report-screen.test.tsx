@@ -28,8 +28,8 @@ const mockRouter = {
   replace: jest.fn(),
 };
 
-/** The route's search params, as the screen reads them. */
-const mockParams: { courier?: string; letter?: string; blocked?: string } = {};
+/** The route's search params, as the screen reads them - and `username`, which it must not. */
+const mockParams: { courier?: string; letter?: string; blocked?: string; username?: string } = {};
 
 /** What the confirmation sets on its header through <Stack.Screen>. */
 type HeaderOptions = {
@@ -290,6 +290,7 @@ beforeEach(() => {
   mockHeaderOptions.mockClear();
   mockedAnnounce.mockClear();
   delete mockParams.letter;
+  delete mockParams.username;
   delete mockParams.courier;
   delete mockParams.blocked;
   mockedReportLetter.mockReset().mockResolvedValue('reported');
@@ -1469,6 +1470,15 @@ describe('ReportScreen', () => {
         note: '',
         alsoBlock: true,
       });
+    });
+
+    /** A link can say anything: "Report @ben" would stand over a report about someone else. */
+    it('takes no username from the route', async () => {
+      Object.assign(mockParams, { courier: 'user-anna', username: 'ben' });
+      await renderScreen(<ReportScreen />);
+
+      expect(screen.getByText('This courier')).toBeOnTheScreen();
+      expect(screen.queryByText(/ben/)).toBeNull();
     });
 
     it('does not name them after someone else whose username was handed over', async () => {

@@ -1,12 +1,15 @@
 import { Alert, Platform } from 'react-native';
 
+import { showPageDialog } from '@/lib/page-dialog';
+
 /**
  * Asks before doing something that cannot be undone, and tells the user when
  * something failed - on every platform the app builds for.
  *
  * React Native Web implements `Alert.alert` as an empty function, so on the web
  * build a confirmation built on it silently never appears and its action can
- * never be taken. The browser's own dialogs stand in there.
+ * never be taken. A dialog in the page stands in there, and the browser's own
+ * only where a browser is too old for one.
  */
 
 export type Confirmation = {
@@ -28,7 +31,11 @@ export function confirmAction({
   onConfirm,
 }: Confirmation): void {
   if (Platform.OS === 'web') {
-    if (globalThis.confirm?.(`${title}\n\n${message}`)) onConfirm();
+    const asked = showPageDialog(title, message, [
+      { label: confirmLabel, kind: destructive ? 'danger' : 'primary', onPress: onConfirm },
+      { label: cancelLabel, kind: 'secondary' },
+    ]);
+    if (!asked && globalThis.confirm?.(`${title}\n\n${message}`)) onConfirm();
     return;
   }
 
@@ -40,7 +47,8 @@ export function confirmAction({
 
 export function notify(title: string, message: string): void {
   if (Platform.OS === 'web') {
-    globalThis.alert?.(`${title}\n\n${message}`);
+    const told = showPageDialog(title, message, [{ label: 'OK', kind: 'primary' }]);
+    if (!told) globalThis.alert?.(`${title}\n\n${message}`);
     return;
   }
 

@@ -33,39 +33,55 @@ export function TextField({
     if (error) announce(`${label}: ${error}`);
   }, [error, label]);
 
+  const input = (
+    <TextInput
+      ref={ref}
+      accessibilityLabel={label}
+      // The error, while there is one, is what a screen reader should hear
+      // on returning to the field. aria-invalid reaches assistive technology
+      // only on the web; native platforms ignore it.
+      accessibilityHint={error ?? accessibilityHint ?? hint}
+      aria-invalid={Boolean(error)}
+      placeholderTextColor={Colors.textMuted}
+      {...selectionColors()}
+      multiline={multiline}
+      style={[
+        styles.input,
+        multiline && styles.inputMultiline,
+        focused && styles.inputFocused,
+        Boolean(error) && styles.inputInvalid,
+      ]}
+      onFocus={(e) => {
+        setFocused(true);
+        onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        onBlur?.(e);
+      }}
+      {...rest}
+    />
+  );
+
   return (
     <View style={styles.container}>
       <Text variant="caption" tone={error ? 'danger' : 'secondary'}>
         {label}
       </Text>
 
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        // The error, while there is one, is what a screen reader should hear
-        // on returning to the field. aria-invalid reaches assistive technology
-        // only on the web; native platforms ignore it.
-        accessibilityHint={error ?? accessibilityHint ?? hint}
-        aria-invalid={Boolean(error)}
-        placeholderTextColor={Colors.textMuted}
-        {...selectionColors()}
-        multiline={multiline}
-        style={[
-          styles.input,
-          multiline && styles.inputMultiline,
-          focused && styles.inputFocused,
-          Boolean(error) && styles.inputInvalid,
-        ]}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        {...rest}
-      />
+      {Platform.OS === 'web' && multiline ? (
+        // A letter, or the note to a report. Chromium keeps what is typed into a
+        // page in the file it restores its tabs from, and a letter was still
+        // there after signing out; it leaves out a field whose form says this.
+        // (Found in review.) The form and not the field: Safari asks no other,
+        // and Chrome on Android takes the keyboard's suggestions away from a
+        // field that says so itself.
+        <form autoComplete="off" style={{ display: 'contents' }}>
+          {input}
+        </form>
+      ) : (
+        input
+      )}
 
       {error ? (
         <Text variant="caption" tone="danger">

@@ -21,6 +21,11 @@ export function announce(message: string): void {
 
 const REGION_ID = 'night-courier-announcer';
 
+/** How long the words stay in the region: long enough for any reader to have taken them up. */
+const LEFT_STANDING_MS = 5000;
+
+let clearing: ReturnType<typeof setTimeout> | undefined;
+
 function announceOnWeb(message: string): void {
   const page = globalThis.document;
   if (!page?.body) return;
@@ -52,5 +57,12 @@ function announceOnWeb(message: string): void {
   target.textContent = '';
   setTimeout(() => {
     target.textContent = message;
+    // And taken out again, which a reader does not speak of. They can name a
+    // friend, and stood at the end of the page after signing out, for whoever
+    // read through it next. (Found in review.)
+    clearTimeout(clearing);
+    clearing = setTimeout(() => {
+      target.textContent = '';
+    }, LEFT_STANDING_MS);
   }, 50);
 }

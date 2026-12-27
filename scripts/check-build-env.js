@@ -9,8 +9,8 @@
  *
  * metro.config.js runs this for every production bundle and refuses to go on
  * while the Supabase values are missing or are ones the app would refuse. Run
- * by hand it says the same, and with --for-others it also insists on the two
- * links a build for anyone else needs:
+ * by hand it says the same, and with --for-others it also insists on what a
+ * build for anyone else needs: the two links, and a project they can reach:
  *
  *   node scripts/check-build-env.js --for-others
  *
@@ -36,6 +36,21 @@ const PLACEHOLDER_URL = /^https:\/\/your-project-ref\.supabase\.co\/?$/i;
 const PLACEHOLDER_KEY = 'your-anon-key';
 
 /**
+ * Whether this is a project on the internet, by its address and nothing behind
+ * it. A stack on this machine or network is nowhere on another person's phone,
+ * and the client puts its own paths after whatever stands here: with the
+ * "/rest/v1/" the dashboard shows beside the address, nobody can sign in.
+ */
+function isHostedProject(url) {
+  try {
+    const { protocol, href, origin } = new URL(url);
+    return protocol === 'https:' && href === `${origin}/`;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Everything Babel writes into the bundle, sorted by name, so that the same
  * values always read the same.
  */
@@ -57,7 +72,8 @@ function cacheVersion(env) {
 /**
  * What is wrong with these values for a production build. `errors` are what
  * the app refuses to start with; `warnings` are links whose button the app
- * will not show. With `forOthers`, a missing link is an error too.
+ * will not show. With `forOthers`, a missing link is an error too, and so is a
+ * project that only this machine can reach.
  */
 function checkBuildEnv(env, { forOthers = false } = {}) {
   const errors = [];
@@ -73,6 +89,11 @@ function checkBuildEnv(env, { forOthers = false } = {}) {
   } else if (!/^https:\/\/[^\s]+$/.test(url) && !LOCAL_HTTP.test(url)) {
     errors.push(
       `${SUPABASE_URL} must be an https URL (plain http only for a local Supabase), got "${url}"`,
+    );
+  } else if (forOthers && !isHostedProject(url)) {
+    errors.push(
+      `${SUPABASE_URL} is "${url}". Other people's devices need the hosted project, by its address ` +
+        'alone: https://<project ref>.supabase.co',
     );
   }
 

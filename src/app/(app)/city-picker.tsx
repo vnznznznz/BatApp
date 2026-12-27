@@ -1,6 +1,14 @@
 import { useNavigation, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Keyboard,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
@@ -42,6 +50,7 @@ export default function CityPickerScreen() {
   // Identifies the most recent request, so a slow earlier response cannot
   // overwrite the results of a later keystroke.
   const latest = useRef(0);
+  const list = useRef<FlatList<City>>(null);
 
   const term = query.trim();
   const tooShort = term.length < MIN_QUERY_LENGTH;
@@ -144,12 +153,6 @@ export default function CityPickerScreen() {
   return (
     <Screen style={styles.screen} edges={['bottom']}>
       <Text variant="title">Where is your roost?</Text>
-      <Text variant="caption" tone="secondary" style={styles.subtitle}>
-        Your city decides how long your bats take to reach your friends. Nothing finer than the city
-        is stored, and your location is never tracked. Once a letter has gone to or from you, your
-        bats take a day to settle in after a move, and letters sent before then still leave from
-        your old city.
-      </Text>
 
       <View style={styles.search}>
         <TextField
@@ -158,6 +161,9 @@ export default function CityPickerScreen() {
           onChangeText={(value) => {
             setQuery(value);
             retryAfterFailure();
+            // New words, new cities, from the first of them: a list left dragged
+            // further down would show what stands below them.
+            list.current?.scrollToOffset({ offset: 0, animated: false });
           }}
           onSubmitEditing={retryAfterFailure}
           placeholder="Köln, Wien, Zürich…"
@@ -180,6 +186,7 @@ export default function CityPickerScreen() {
       ) : null}
 
       <FlatList
+        ref={list}
         data={shown}
         keyExtractor={(city) => String(city.id)}
         keyboardShouldPersistTaps="handled"
@@ -190,7 +197,12 @@ export default function CityPickerScreen() {
         // resized for the keyboard: there the shared Screen component makes
         // room for it, and the list ends above it (not yet tried on a device).
         automaticallyAdjustKeyboardInsets
-        keyboardDismissMode="on-drag"
+        // In a browser React Native Web takes every scrolling of the list for a
+        // drag, and the list also scrolls by itself: back to its beginning, when
+        // the next letter typed leaves it shorter. The keyboard then closed in
+        // the middle of a word. (Found in review.) So a browser goes by the finger.
+        keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
+        onTouchMove={Platform.OS === 'web' ? () => Keyboard.dismiss() : undefined}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={
           tooShort ? (
@@ -205,11 +217,21 @@ export default function CityPickerScreen() {
             </Text>
           )
         }
-        // GeoNames' licence asks for the credit wherever its data is shown.
+        // Below the cities and not above the field: with the keyboard up, a small
+        // phone had no room left for the cities found. (Found in review.)
         ListFooterComponent={
-          <Text variant="caption" tone="muted" style={styles.credit}>
-            {CITY_DATA_CREDIT}
-          </Text>
+          <>
+            <Text variant="caption" tone="secondary" style={styles.about}>
+              Your city decides how long your bats take to reach your friends. Nothing finer than
+              the city is stored, and your location is never tracked. Once a letter has gone to or
+              from you, your bats take a day to settle in after a move, and letters sent before then
+              still leave from your old city.
+            </Text>
+            {/* GeoNames' licence asks for the credit wherever its data is shown. */}
+            <Text variant="caption" tone="muted" style={styles.credit}>
+              {CITY_DATA_CREDIT}
+            </Text>
+          </>
         }
         renderItem={({ item }) => (
           <Pressable
@@ -380,7 +402,7 @@ function describeDaysMove(
 const styles = StyleSheet.create({
   screen: { paddingTop: Spacing.sm },
   credit: { marginTop: Spacing.lg, marginBottom: Spacing.xl, lineHeight: 19 },
-  subtitle: { marginTop: Spacing.xs, lineHeight: 19 },
+  about: { marginTop: Spacing.lg, lineHeight: 19 },
   search: { marginTop: Spacing.lg, marginBottom: Spacing.md },
   row: {
     flexDirection: 'row',

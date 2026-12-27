@@ -13,6 +13,7 @@ import { ConfirmEmail } from '@/features/auth/confirm-email';
 import { settled, wordsOf } from '@/features/auth/settled';
 import { validateEmail, validatePassword } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { goBack } from '@/lib/go-back';
 import { handOver } from '@/lib/handover';
 import { useLingering } from '@/lib/use-lingering';
 
@@ -164,7 +165,7 @@ export default function SignInScreen() {
             router.push('/reset-password');
           }}
         />
-        <Button label="Back" variant="ghost" onPress={() => router.back()} />
+        <Button label="Back" variant="ghost" onPress={() => goBack(router)} />
       </View>
     </Screen>
   );

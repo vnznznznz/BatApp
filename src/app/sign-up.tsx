@@ -27,6 +27,7 @@ import {
   validateUsername,
 } from '@/features/auth/validation';
 import { announce } from '@/lib/announce';
+import { goBack } from '@/lib/go-back';
 import { useLingering } from '@/lib/use-lingering';
 import { openLink, PRIVACY_POLICY_URL } from '@/lib/links';
 
@@ -261,7 +262,7 @@ export default function SignUpScreen() {
             {FINISHING_SIGN_OUT}
           </Text>
         ) : null}
-        <Button label="Back" variant="ghost" onPress={() => router.back()} />
+        <Button label="Back" variant="ghost" onPress={() => goBack(router)} />
       </View>
     </Screen>
   );

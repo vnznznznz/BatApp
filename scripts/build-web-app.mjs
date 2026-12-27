@@ -28,8 +28,9 @@
  * Every page also gets a content security policy, as an element, because GitHub
  * Pages sends no headers of our choosing: scripts only from here, and requests
  * only to the Supabase project. The session lies in the browser's storage,
- * where any script on the page could read it, so there is to be no script but
- * the app's, and no place to send it to.
+ * where any script on the page could read it, so what counts is that none runs
+ * there but the app's. The rule for requests is a second barrier and not a wall:
+ * no policy keeps a script from leading the page itself to another address.
  *
  * Refuses to build into this repository; when one of the four values is missing
  * or is a secret key; when what Expo made is not what is expected here - no
@@ -85,6 +86,14 @@ if (isInThisRepository(OUT))
   fail(
     `--out ${outArg} is inside this repository, which is public, and does not name the ` +
       'Supabase project. Pass the checkout of the site repository, outside this one',
+  );
+// Known by its help page, which has been there from the start. One folder too
+// deep, or a name with a slip in it, and all would be built and nothing said:
+// the app would lie where no address leads to it.
+if (!existsSync(join(OUT, 'night-courier', 'index.html')))
+  fail(
+    `${OUT} is not the checkout of the site: there is no night-courier/index.html, its help ` +
+      'page, in it. Pass the folder the site repository is in, and not one inside it',
   );
 
 const env = buildEnv(ROOT);
@@ -163,6 +172,8 @@ for (const name of pages) {
   const html = readFileSync(join(EXPORTED, name), 'utf8');
   const script = APP_SCRIPT.exec(html);
   if (!script) fail(`${name} does not load the app`);
+  if (!/<title[^>]*>[^<]+<\/title>/.test(html))
+    fail(`${name} has no title (src/components/page-title.web.tsx)`);
   for (const [, address] of html.matchAll(ADDRESSES)) {
     if (!address.startsWith(`${FOLDER}/`)) fail(`${name} loads ${address}, which is not the app's`);
     if (!files.includes(address.slice(FOLDER.length + 1)))

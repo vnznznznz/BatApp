@@ -740,8 +740,9 @@ example, the flight fields of a bat that is at home.
 React Native Web implements `Alert.alert` as an empty function, so on the web build a confirmation
 built on it never appears and its action can never be taken - removing a friend and deleting an
 account were impossible there. `src/lib/confirm.ts` uses the browser's own dialog on the web and
-`Alert` elsewhere. The friend list also stopped hiding its actions in an alert: tapping a friend
-opens a letter to them, and Remove is a button of its own.
+`Alert` elsewhere. (A dialog in the page since December 2026, see "Questions the page asks itself".)
+The friend list also stopped hiding its actions in an alert: tapping a friend opens a letter to
+them, and Remove is a button of its own.
 
 ### Accessibility, checked rather than assumed
 
@@ -1033,9 +1034,11 @@ content.
   report"). Retiring usernames for a while after deletion would close the rest, at the cost of more
   data kept.
 - Usernames are first come, and sign-up is open to anyone who has a build, which carries the
-  project's address and publishable key. Someone can take the username a relative is expected to
-  choose before the relative joins, and the requests meant for them then reach that someone. Who
-  is given a build is the only gate.
+  project's address and publishable key - and, since December 2026, to anyone who finds the browser
+  version, unless sign-up is closed on the project (GO-LIVE, "Closing sign-up, and opening it
+  again"). Someone can take the username a relative is expected to choose before the relative joins,
+  and the requests meant for them then reach that someone. With the phone builds, who is given one is
+  the only gate; with the page it is whether sign-up is open.
 
 ### A row's text may open it, beside its actions
 
@@ -2116,11 +2119,12 @@ and the email address they sign in with are no business of that server's, and fo
 app put them there: Write and Write back passed the friend's name, Report the username, and "I
 forgot my password" the address typed on the form before.
 
-They are handed over in memory now (`src/lib/handover.ts`), under the id of the courier they are
-about, and forgotten the moment anyone signs out. `src/tests/addresses.test.ts` reads the source of
-every screen for the parameters it gives a route, and lets through `id`, `to`, `courier`, `letter`
-and `blocked`: three kinds of id and a mark. A link can no longer put words of its own on compose or
-on the report either, so the check that held a name in a route to the display-name rule is gone.
+They are handed over in memory now (`src/lib/handover.ts`), a name and a username under the id of the
+courier they are about, and forgotten the moment anyone signs out. `src/tests/addresses.test.ts` reads
+the source of every screen for the ways it opens another one, and lets through a plain path, or a path
+with `id`, `to`, `courier`, `letter` and `blocked`: the ids of couriers and letters, and a mark. A link
+can no longer put words of its own on compose or on the report either, so the check that held a name
+in a route to the display-name rule is gone.
 
 **Trade-off:** a page that is loaded again no longer has the words. Compose takes a friend's name
 from the list of friends, as it always did; for someone who is no longer a friend it says only that
@@ -2144,6 +2148,10 @@ else. This one adds what is missing where a page stands in for an app:
   `no-referrer`, so that a page the app links to is not told which screen the link was on.
 - Room for the keyboard: the page ends where the keyboard begins (`interactive-widget`), in the
   browsers that know that; an iPhone moves the page up to the field instead.
+- Words for when the app does not come: the connection went while the script was on its way, or a
+  page the browser had kept from before an update asks for a file that is gone. The night stayed as
+  it was then, for good, and on the home screen there is not even a button to load it again. A few
+  lines of script in the page itself say so now, with a button that does. (Found in review.)
 
 The title is not in there. Expo puts an empty one in front of it, a browser goes by the first, and
 the tab showed the page's address; `PageTitle` sets it from within the app (`expo-router/head`).
@@ -2166,13 +2174,45 @@ it for the start and sent the signed-in courier to the roost, so Back led there 
 of it, and leaves someone who is on their way to one alone; it runs again when the segments are
 there.
 
+**Back, with nothing behind it.** A form that was opened from a link, or loaded again, has no screen
+to go back to, and its Back did nothing at all; from an iPhone's home screen there is no other way
+off. (Found in review.) It leads to the start then, as it always did on the house rules
+(`src/lib/go-back.ts`).
+
+### Choosing a city with the keyboard up
+
+What the city means stood above the field. In a browser that ends the page where the keyboard begins,
+a phone 360 points wide had no room left below the field, and the cities found were out of sight. The
+words stand below the cities now, on every device, and are what is seen before anything is typed.
+
+The keyboard also closed in the middle of a word once the list had been dragged. React Native Web
+takes every scrolling of the list for a drag, and the list scrolls by itself, too: back to its
+beginning, when the next letter leaves it shorter. A browser goes by the finger now. And every change
+of the words starts the list from its beginning, since one left further down showed what stands below
+the cities. (All three found in review.)
+
+### Questions the page asks itself
+
+Deleting the account, blocking, removing a friend and moving to another city ask first. On the web
+that was the browser's own `confirm()`, and on an iPhone that is not to be relied on: by [public
+reports](https://github.com/turbolinks/turbolinks/issues/336) Safari shows no such question once
+someone has used its own Back, and answers "no" by itself. Every one of these buttons would then do
+nothing, without a word. (Found in review, not seen on a phone.) So the page draws the question
+itself (`src/lib/page-dialog.ts`), as a `<dialog>`: the browser keeps everything behind it out of
+reach, for a screen reader too, and gives the focus back afterwards. The buttons say what they do,
+as on a phone; the browser's were always OK and Cancel, under the page's address. Going back closes
+it, as a no.
+
 ### What a page may load, and whom it may talk to
 
 In a browser the session is in the browser's storage, where any script on the page can read it.
 There is no keychain to put it in. So every page carries a content security policy: scripts from
 this site and nowhere else, those that stand in the page itself named one by one by their hash, and
-requests to the Supabase project alone. No script but the app's runs, and there is no place to send
-a session to. Styles may stand in the page, because React Native Web writes them while it runs.
+requests to the Supabase project alone. What protects the session is the first: no script but the
+app's runs. The rule for requests is a second barrier and not a wall, since no policy keeps a script
+from leading the page itself to another address, or from writing to the project under an account of
+its own. (Tried in review.) Styles may stand in the page, because React Native Web writes them while
+it runs.
 
 It is an element and not a header, because GitHub Pages sends no headers of ours. One thing cannot
 be said in an element: which sites may show the page in a frame (`frame-ancestors`). Any can. Today's
@@ -2183,43 +2223,69 @@ browsers give a page in another site's frame a storage of its own
 
 The storage belongs to the whole of `vnznznznz.github.io`, not to the app's folder. The help page and
 the policy run no script, and `build-store-pages.mjs` refuses to build one that would; anything else
-ever put on that site could read the session.
+ever put at that address could read the session, the Pages of another repository of the account
+included (GO-LIVE, "Building and publishing it").
 
-### What the browser is told not to keep
+### What the device is told not to keep
 
-A browser writes the answer to a plain read to its disk, for the next time. The app makes one such
-read, its own profile, and the answer - the names, the city, the account's id - was still in the
-browser's files after signing out, and after the account had been deleted, while the policy says
-that nothing but the sign-in is kept. (Found on the disk of the browsers the trial was made with.)
-The database's answers say nothing against it, so the app does: in a browser every request goes out
-with `cache: 'no-store'` (`platformFetch` in `src/lib/guarded-fetch.ts`). Not on a phone, where the
-older fetch of React Native, which Expo's replaces, understood the same word as an addition to the
-address, and the database would take that for a condition. Looked at again on the disk with that in
-place: nothing of the server's.
+**The server's answers.** A browser writes the answer to a plain read to its disk, for the next
+time. The app makes few of them: its own profile, the auth server's settings, which say nothing
+about anyone, and, after a deletion that got no answer, its own account with the email address. The
+profile's answer - the names, the city, the account's id - was still in the browser's files after
+signing out, and after the account had been deleted, while the policy says that nothing but the
+sign-in is kept. (Found on the disk of the browsers the trial was made with.) The database's answers
+say nothing against it, so the app does: in a browser every request goes out with `cache:
+'no-store'` (`platformFetch` in `src/lib/guarded-fetch.ts`). Looked at again on the disk with that
+in place: nothing of the server's.
 
-What the app deletes from the browser's storage is another matter. Chromium only marks it as deleted
-and clears it out of its files later; no page has a say in that. The session is over on the server by
-then, and the policy says it (section 5).
+A phone does the same, below the app: React Native's client for Android has a folder of ten megabytes
+for such answers, and an iPhone a database, `Cache.db`, that
+[nothing encrypts](https://trustedsec.com/blog/looting-ios-apps-cache-db). There the request says it
+in a header, `Cache-Control: no-store`; the word `cache` means nothing to Expo's fetch, and the older
+fetch of React Native, which it replaces, made an addition to the address of it, which the database
+would take for a condition. Android's client keeps to the header (read in the source of OkHttp 4.9.2,
+`CacheStrategy.isCacheable`). **What an iPhone makes of it is to be seen on the first iOS build:**
+open the profile and look whether `Cache.db`, in the app's folder, has the answer in it. If so, read
+the profile through a function of the database: that is asked with a POST, whose answer nobody keeps.
+
+**What is typed.** Chromium writes what is typed into a page into the file it restores its tabs
+from, and a letter, sent or not, was still there after signing out and closing the browser. (Found
+in review.) It leaves out a field whose form has `autocomplete="off"`, and in a browser a field of
+several lines - the letter, the note to a report - stands in such a form
+(`src/components/text-field.tsx`). The field does not say it itself: Safari looks only at the form,
+and Chrome on Android would take the keyboard's suggestions away from it (both read in their
+source). Firefox looks only at the field, so it may still keep the words, and the policy says that
+not every browser heeds it.
+
+**What the app deletes** from the browser's storage is another matter. Chromium only marks it as
+deleted and clears it out of its files later; no page has a say in that, and the policy says so
+(section 5). The session is over on the server by then, unless the server never heard of the
+sign-out: made without a connection, and the page loaded again before the next sign-in ("Sessions" in
+"The whole-project review").
 
 ### One setting for one build
 
 Expo Router has to know the folder it is served from, and `experiments.baseUrl` is the only way to
 say it. In `app.json` it would hold for the phones too, where it would be taken out of every link
 that opens the app. So `app.config.js` adds it, only when `NIGHT_COURIER_WEB_FOLDER` is set, which
-only `scripts/build-web-app.mjs` does; every other build gets `app.json` as it is. Expo's tools can
-still write into `app.json` with that file beside it - `eas init` does, for the project's id - because
-it hands on the settings it is given (tried with the function `eas init` uses).
+only `scripts/build-web-app.mjs` does; every other build gets `app.json` as it is. With that file
+beside it, `eas init` can still write the project's id into `app.json`, because the file hands on the
+settings it is given. `npx expo install` no longer writes there: it installs a package, and where the
+package brings a config plugin it ends with an error and prints the lines to add by hand. (Both tried
+with the functions the two commands use.)
 
 ### What the build looks at first
 
 `npm run build:web-app` exports the app and goes through what came out before it touches the site: the
-four values are complete and none is a secret key; no file has a secret key, a personal access token
-or a `service_role` key in it; the script names the project it was built for; every page loads the app
-and nothing from another site; and what it is about to replace is an earlier build of its own. It
-refuses to write into this repository, which is public and does not name the project
-(`scripts/site-folder.mjs`, shared with the build of the web pages). Every page is made before the
-earlier version is cleared, so a build that is refused leaves the site as it was. CI builds with it on
-every push, with stand-ins for the values.
+four values are complete, the project's is an address other people's phones can reach, and none is a
+secret key; no file has a secret key, a personal access token or a `service_role` key in it; the
+script names the project it was built for; every page loads the app and nothing from another site; and
+what it is about to replace is an earlier build of its own. It refuses to write into this repository,
+which is public and does not name the project (`scripts/site-folder.mjs`, shared with the build of the
+web pages), and into anything but the site, which it knows by its help page: one folder too deep, the
+app would lie where no address leads to it, and a screen loaded again would not find it. Every page is
+made before the earlier version is cleared, so a build that is refused leaves the site as it was. CI
+builds with it on every push, with stand-ins for the values.
 
 **Known gaps.**
 

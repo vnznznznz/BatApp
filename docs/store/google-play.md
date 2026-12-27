@@ -658,6 +658,7 @@ What is kept, and for how long
 • Emails between you and me, as long as I need them for what you asked.
 • If I removed an account for breaking the house rules, its sign-in, email address included, stays banned for two years from the removal so that it cannot simply sign up again, and is then deleted automatically.
 • If you test the Android version: your Google account's email address on my tester list in Google Play Console, until you tell me you have stopped testing. Asking me to delete your account counts. What Google itself keeps follows Google's own terms.
+• What GitHub logged when you opened the browser version of the app or this page: your IP address, for as long as GitHub's own privacy statement says.
 
 Deleting only some of your data
 Write to {{CONTACT_EMAIL}} and say what you would like deleted. I will tell you what I can delete while your account stays, and why, if something cannot go. Single letters cannot be deleted on their own: a letter goes only when your account or the other person's is deleted.
@@ -691,6 +692,7 @@ Was bleibt, und wie lange
 • E-Mails zwischen dir und mir, solange ich sie für dein Anliegen brauche.
 • Habe ich ein Konto wegen Verstößen gegen die Hausregeln entfernt, bleibt seine Anmeldung samt E-Mail-Adresse zwei Jahre ab dem Entfernen gesperrt, damit es sich nicht einfach neu anmeldet, und wird dann automatisch gelöscht.
 • Wenn du die Android-Version testest: die E-Mail-Adresse deines Google-Kontos auf meiner Testerliste in der Google Play Console, bis du mir schreibst, dass du nicht mehr testest. Die Bitte, dein Konto zu löschen, zählt dazu. Was Google selbst speichert, regeln Googles eigene Bestimmungen.
+• Was GitHub protokolliert hat, als du die Version der App für den Browser oder diese Seite geöffnet hast: deine IP-Adresse, so lange, wie GitHubs eigene Datenschutzbestimmungen es vorsehen.
 
 Nur einen Teil deiner Daten löschen
 Schreib an {{CONTACT_EMAIL}}, was gelöscht werden soll. Ich sage dir, was ich löschen kann, während dein Konto bleibt, und warum, wenn etwas nicht gehen sollte. Einen einzelnen Brief kann ich nicht für sich löschen: Ein Brief verschwindet erst, wenn dein Konto oder das der anderen Person gelöscht wird.

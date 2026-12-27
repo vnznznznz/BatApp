@@ -12,6 +12,7 @@ import {
   REPORT_RETENTION_DAYS,
 } from '@/constants/config';
 import { Colors, Spacing } from '@/constants/theme';
+import { goBack } from '@/lib/go-back';
 import { CONTACT_URL, openLink, PRIVACY_POLICY_URL } from '@/lib/links';
 
 /**
@@ -25,8 +26,7 @@ import { CONTACT_URL, openLink, PRIVACY_POLICY_URL } from '@/lib/links';
 export default function RulesScreen() {
   const router = useRouter();
 
-  // Opened straight from a link, there is nothing behind it to go back to.
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const back = () => goBack(router);
 
   return (
     <Screen scroll edges={['bottom']} style={styles.screen}>

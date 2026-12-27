@@ -115,6 +115,7 @@ describe('the browser version on a home screen', () => {
     short_name: string;
     start_url: string;
     scope: string;
+    display: string;
     background_color: string;
     theme_color: string;
     icons: { src: string; sizes: string; purpose?: string }[];
@@ -139,6 +140,15 @@ describe('the browser version on a home screen', () => {
   /** The folder is not known here, and the site has other pages beside it. */
   it('opens in the folder it is published in, and is only that', () => {
     expect([manifest.start_url, manifest.scope]).toEqual(['./', './']);
+  });
+
+  /** As "browser" it would open in a tab, with the address bar over the app. */
+  it('opens as an app of its own, with its icons beside it', () => {
+    expect(manifest.display).toBe('standalone');
+    const folder = 'https://site.test/a/folder/';
+    expect(
+      manifest.icons.map(({ src }) => new URL(src, `${folder}manifest.webmanifest`).href),
+    ).toEqual(manifest.icons.map(({ src }) => `${folder}${src}`));
   });
 
   it('has the icons it names, in the sizes it gives', () => {

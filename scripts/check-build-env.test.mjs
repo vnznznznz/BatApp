@@ -178,6 +178,28 @@ describe('what a build needs', () => {
     assert.deepEqual(forOthers.warnings, []);
     assert.deepEqual(checkBuildEnv({ ...HOSTED, ...LINKS }, { forOthers: true }).errors, []);
   });
+
+  it('takes a stack on this machine for a build of one’s own, and not for anyone else’s', () => {
+    const url = 'http://192.168.1.20:54321';
+    const values = { ...HOSTED, ...LINKS, EXPO_PUBLIC_SUPABASE_URL: url };
+    assert.deepEqual(checkBuildEnv(values).errors, []);
+    const { errors } = checkBuildEnv(values, { forOthers: true });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /need the hosted project, by its address alone/);
+  });
+
+  // The client puts its own paths after the address, so that with "/rest/v1/"
+  // behind it nobody can sign in. The dashboard shows both side by side.
+  it('takes the address of a project alone, however it is written, for a build for others', () => {
+    const { EXPO_PUBLIC_SUPABASE_URL: url } = HOSTED;
+    const errors = (value) =>
+      checkBuildEnv({ ...HOSTED, ...LINKS, EXPO_PUBLIC_SUPABASE_URL: value }, { forOthers: true })
+        .errors;
+    for (const good of [url, `${url}/`, ` ${url} `, `${url}:443`])
+      assert.deepEqual(errors(good), [], good);
+    for (const bad of [`${url}/rest/v1/`, `${url}/auth/v1`, `${url}/?a=b`, `${url}/#a`])
+      assert.equal(errors(bad).length, 1, bad);
+  });
 });
 
 describe('node scripts/check-build-env.js', () => {

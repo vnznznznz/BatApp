@@ -403,16 +403,19 @@ or browser (the so-called user agent).
 
 - **Sessions.** Each sign-in creates a session with your IP address, user agent and times. When you
   sign out ("Sign out"), the app asks the server to delete your sessions, for all your devices, and
-  signs you out on this device within a few seconds, whether or not the server has answered by
-  then. Another device that is still signed in keeps working until its sign-in would next be
-  renewed – for up to an hour – and then has to sign in again. Sessions are also deleted with your
+  signs you out on this device – with the browser version, in this browser – within a few seconds,
+  whether or not the server has answered by then. Another device or another browser that is still
+  signed in keeps working until its sign-in would next be renewed – for up to an hour – and then has
+  to sign in again. Sessions are also deleted with your
   account. A session that has not been used for **90 days** – on a device where you have not opened
   the app for that long – is deleted by a daily job; there you sign in again. If the server does
   not hear of your sign-out – without a network, for example – your sessions there stay until that
   job deletes them; this device's only until you next sign in on it, if you have not closed the app
-  in between, since the app then tells the server. To end them all sooner, sign in and out once
-  more. If you lose a phone, sign in and out on another device – the sign-in on the lost phone then
-  stops working within the hour – or write to me.
+  in between, since the app then tells the server. If you delete the page's data in your browser, or
+  the browser does so by itself (section 5), the server does not hear of that either, and the session
+  stays there until the job deletes it. To end them all sooner, sign in and out once more. If you
+  lose a phone, sign in and out on another device – the sign-in on the lost phone then stops working
+  within the hour – or write to me.
 - **Sign-in tokens.** While the app is open, your sign-in is renewed about once an hour. Each
   renewal creates a new token, and the old one stops working. Tokens are kept at most as long as the
   session they belong to.
@@ -656,7 +659,9 @@ legitimate interest in finding and fixing crashes.
   sections 3.6 and 3.7), whether you are online, or whether you are writing.
 
 Your random user ID also reaches the app of everyone who is your friend, has sent you a request or
-received one from you, has exchanged letters with you, or has blocked you; the app does not show it.
+received one from you, has exchanged letters with you, or has blocked you. The iPhone and Android
+apps do not show it; in a browser it is in the address of some pages, and so in the browser's history
+too (section 5).
 
 ## 5. What is stored on your device
 
@@ -664,16 +669,18 @@ received one from you, has exchanged letters with you, or has blocked you; the a
   user ID and your email address, a token for renewing the sign-in, and some details of your
   account. Until the copy of your names from sign-up has been deleted (section 3.1) and your sign-in
   has been renewed once after that, those names are in it too.
-- **On an iPhone** it is in the iOS keychain, readable only while the iPhone is unlocked, and only on
-  this device: it does not move to a new iPhone, not even with a backup; you sign in again there. It
-  may stay in the keychain after the app is deleted – sign out first if you want to be sure.
-- **On Android** it is encrypted with the Android Keystore. It is excluded from backups and from
-  transfer to a new device.
-- **In the browser** it is in the storage the browser gives the page (localStorage), with no
-  encryption of its own: there is no keychain there. So whoever can use your browser is signed in as
-  you. Use the browser version only on a device you trust, and sign out if other people use it too.
-  Every browser has a sign-in of its own, and the page on an iPhone's home screen has one more.
-  Safari deletes it by itself once you have used Safari on seven days without opening Night Courier.
+- **In the iPhone app** it is in the iOS keychain, readable only while the iPhone is unlocked, and
+  only on this device: it does not move to a new iPhone, not even with a backup; you sign in again
+  there. It may stay in the keychain after the app is deleted – sign out first if you want to be
+  sure.
+- **In the Android app** it is encrypted with the Android Keystore. It is excluded from backups and
+  from transfer to a new device.
+- **In a browser**, a phone's browser too, it is in the storage the browser gives the page
+  (localStorage), with no encryption of its own: there is no keychain there. So whoever can use your
+  browser is signed in as you. Use the browser version only on a device you trust, and sign out if
+  other people use it too. Every browser has a sign-in of its own, and the page on an iPhone's home
+  screen has one more. The sign-in in Safari is deleted by Safari itself once you have used Safari on
+  seven days without using Night Courier in it; the one on the home screen is not affected.
 - While you are using a code (section 3.10), the app also keeps a note beside the session of what
   the code is for: your email address and, when you are signing up, the username and display name
   you typed – never your password. If the app is closed after the code has signed you in but before
@@ -691,10 +698,13 @@ received one from you, has exchanged letters with you, or has blocked you; the a
   that by itself when the page has been in the background for long.
 - What your device does by itself is outside the app: the app switcher can show a picture of an open
   letter, for example, the keyboard learns words you type, and a password manager may offer to save
-  your password. A browser keeps the app's files, and in its history the addresses of its pages;
-  these can hold the random identifier of a letter or a person, but no name, no email address and
-  nothing from a letter. And what the app deletes from the browser's storage, the browser sometimes
-  removes from your device for good only after a while.
+  your password. A browser keeps the app's files, and in its history the addresses of the pages;
+  such an address can hold the random identifier of a letter or a person, but no name, no email
+  address and nothing from a letter. It may also remember what you type into a field, such as your
+  email address, so that it can bring the page back after a crash; with a letter and with the note
+  to a report, the app asks it not to, though not every browser heeds that. And what the app deletes
+  from the browser's storage, the browser sometimes removes from your device for good only after a
+  while.
 
 <!-- TO CHECK: whether keychain entries survive deleting the app (iOS). For the iPhone sentence, see
 note 5 at the top. The note of what a code is for is the entry night-courier.unfinished
@@ -706,7 +716,12 @@ sign-out: letGo in src/features/auth/auth-context.tsx, set when the server had n
 sign-out within five seconds and after every account deletion, so that a renewal of that session
 arriving later is ended rather than taken; and owedToServer, a session the server never heard the
 end of, told with scope "local" at the next sign-in (tellServerOwed). Neither is written
-anywhere. -->
+anywhere. "Apart from that, the app stores nothing": the device is not to put an answer of the
+server's into a cache either, and every request tells it so (platformFetch in
+src/lib/guarded-fetch.ts). Looked at in the browser and read in the source for Android; TO CHECK for
+the iPhone, on the first build: whether Cache.db in the app's folder has the answer in it after the
+profile was opened. The letter and the note to a report tell the browser not to remember them
+(src/components/text-field.tsx). -->
 
 ## 6. Legal bases at a glance
 
@@ -757,11 +772,11 @@ I do not sell data and do not pass it on for advertising. The only recipients ar
   address, your user agent and the address of the page, as any web server does, and keeps your IP
   address in logs, for the security and operation of the service (legal basis: Art. 6(1)(f) GDPR – a
   web page cannot be delivered without them). With the browser version, this happens when you open
-  it or load it again, not at every step inside it. The address can then hold the random identifier
-  of a letter or a person, but no name and no email address. Your sign-in, your profile and your
-  letters do not go to GitHub: your browser gets those straight from Night Courier's server. None of
-  these pages sets cookies or loads anything else from other sites. How long GitHub keeps its logs
-  is set by its own privacy statement:
+  it or load it again, and when it fetches a picture after that, not at every step inside it. The
+  address can then hold the random identifier of a letter or a person, but no name and no email
+  address. Your sign-in, your profile and your letters do not go to GitHub: your browser gets those
+  straight from Night Courier's server. None of these pages sets cookies or loads anything else from
+  other sites. How long GitHub keeps its logs is set by its own privacy statement:
   https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 - **The police and other authorities** – only if I pass on a report, with the reported account's
   sign-in data (section 3.7), or the law requires me to hand data over.
@@ -985,9 +1000,9 @@ warnings and removing accounts are decided by me, a human.
   can reach only their own data and what section 4 describes.
 - The app contains only a public key, which opens no personal data without signing in; it never
   contains the administrative key.
-- On a phone, your sign-in is kept in the keychain or keystore. A browser has no such place (section
-  5); there, only the app's own components run on its pages, and they can connect to nothing but
-  Night Courier's server.
+- In the iPhone and Android apps, your sign-in is kept in the keychain or keystore. A browser, a
+  phone's browser too, has no such place (section 5); there, only the app's own components run on its
+  pages, and they connect to nothing but Night Courier's server.
 - Only I have administrative access to the database (and Supabase, as the technical provider).
 - Letters are not end-to-end encrypted (section 3.4).
 
