@@ -182,8 +182,7 @@ Recorded where the work is, not only here:
    December 2026, but for the emails' texts, which wait for custom SMTP, and tried there with test
    accounts the same day. **Still open in "Setting up the hosted project", and due before the first
    friend has an account:** the operator's decision about pausing (step 1), the switch for the
-   sign-in log (step 2), the last look at the scheduled jobs (step 4), and the app's settings in the
-   build that friends get (step 5).
+   sign-in log (step 2), and the app's settings in the build that friends get (step 5).
 2. Start Apple enrolment. _(long lead time, gates TestFlight)_
 3. ~~Phases 3–9 — the product itself, ending with messages that actually arrive.~~ Done, with Phase
    11, and tried on the hosted project ("Setting up the hosted project", step 6).
@@ -916,10 +915,11 @@ since every build of the app will carry it, but until there is one nobody needs 
    For the tidy-up that says only that it ran: a step it left out is in what it returns, which the
    job shows to nobody, and in the Postgres log, as a warning that begins `the tidy-up left out:`.
    So run `select private.tidy_up()` by hand once more, with the command above: it must return the
-   empty list again. (**Still to do,** from 27 December 2026 on, for the tidy-up, whose first run of
-   its own is due at 04:43 UTC that day. On 26 December 2026 the delivery job had run every minute
-   (64 runs looked at) and the hourly job at its hour, all `succeeded`; and the tidy-up, run by hand
-   over rows made old for it, deleted what was due.)
+   empty list again. (Done on 27 December 2026. The tidy-up had run by itself at 04:43 UTC that day,
+   the delivery job every minute since the jobs were made (770 runs, none missing) and the hourly
+   job at its hour, all `succeeded`; the log had no such warning, and the run by hand returned the
+   empty list. On 26 December 2026 the tidy-up, run by hand over rows made old for it, had deleted
+   what was due.)
 
 5. **Configure the app:** the project URL, `https://<ref>.supabase.co`, and its publishable (anon)
    key - the one from the check in step 2 - go into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and
@@ -1500,9 +1500,9 @@ transits it, so a content-free push keeps message text out of a US processor.
       and offers a copy of, have been found in Supabase's contract itself (`gdpr-records.md`, 5.1);
     - the operator has decided on the promise to read letters only when they are reported
       (`gdpr-records.md`, L6);
-    - the tidy-up has been seen to run by itself ("Setting up the hosted project", step 4), and the
-      operator has decided what to do about pausing ("Traps to diarise"): the deletion periods rest
-      on both.
+    - the tidy-up has been seen to run by itself (it was, on 27 December 2026: "Setting up the hosted
+      project", step 4), and the operator has decided what to do about pausing ("Traps to diarise"):
+      the deletion periods rest on both.
 
     Other PRÜFEN and TO CHECK notes may still be open then. Which of them have to be settled first,
     the legal ones above all, is for the operator to decide; the decision is written down here.
