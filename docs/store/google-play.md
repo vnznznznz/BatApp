@@ -598,7 +598,8 @@ of "Also block", are held in memory only, until the app is closed or the person 
   the operator writes from a consumer mailbox counts as sharing with Microsoft is **to check**. The
   privacy policy names Microsoft (section 7) either way. Mail a user writes through Contact is sent
   by their own mail app, not by Night Courier.
-- **GitHub** hosts the web pages (the privacy policy and the support page). It receives the IP
+- **GitHub** hosts the web pages (the privacy policy, the support page and the browser version of
+  the app). It receives the IP
   address of anyone who opens them in a browser, as any web host does; that is not data the app
   collects or passes on (**to check** that Google sees it the same way). The privacy policy names
   GitHub as the host of the web pages.
@@ -615,8 +616,10 @@ of "Also block", are held in memory only, until the app is closed or the person 
 - **Security practices:** data is encrypted in transit; you can request that data be deleted.
 
 Answer again before shipping any build that changes what is collected: crash reporting, analytics,
-push notifications, avatars, a web version, an age flag (section 5, only if the Families Policy
-ever applied after all), or a mail provider that keeps more.
+push notifications, avatars, an age flag (section 5, only if the Families Policy ever applied after
+all), or a mail provider that keeps more. The browser version of the app (GO-LIVE, "The browser
+version") changes none of the answers here: they are about the app on Google Play, and the server
+keeps the same of both.
 
 ### The account deletion page
 

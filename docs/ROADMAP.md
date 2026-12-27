@@ -380,7 +380,7 @@ review" in [`ARCHITECTURE.md`](ARCHITECTURE.md). Done:
   send without an answer is asked after rather than taken for failed, and changed words wait until
   it is known what became of the first. Write back, Write on the friends list and "Write a letter"
   on a courier's page name a former friend, and a name in the route is shown only if it could be
-  someone's. A letter with a NUL or half an emoji in it, which the server refuses before it reads
+  someone's (since December 2026 no name is in a route at all). A letter with a NUL or half an emoji in it, which the server refuses before it reads
   the letter, is kept back with words that say what to do; every try of it used to end in "Your
   letter did not go." with no reason.
 - **Cities.** Saints' towns and names with brackets and slashes are found as people type them; 28
@@ -458,12 +458,12 @@ Still open:
   reader hears it. Keeping it on screen, with a button to go on, would change what the reset does
   today; saying the sentence on the roost is the other way. The operator's call; on a phone it has
   not been seen either way.
-- **Two seams on the web**, which is for development and given to no one. One tab's sign-out still
-  under way - a logout that never answers, or a stale token offline, for up to about half a minute -
-  can undo another tab's sign-in. And a sign-out the server never heard of is forgotten at every
-  reload of the page, as on a phone only when the app is closed, and then lasts on the server until
-  the courier signs in and out again, or the tidy-up's 90 days. The first would take the app's own
-  logout in place of auth-js's; the second, the owed session kept in storage.
+- **Two seams on the web**, which reach the operator in the browser version (below). One tab's
+  sign-out still under way - a logout that never answers, or a stale token offline, for up to about
+  half a minute - can undo another tab's sign-in. And a sign-out the server never heard of is
+  forgotten at every reload of the page, as on a phone only when the app is closed, and then lasts
+  on the server until the courier signs in and out again, or the tidy-up's 90 days. The first would
+  take the app's own logout in place of auth-js's; the second, the owed session kept in storage.
 - **A letter could still go twice** if the first send is still on its way to the database both
   times the app asks after it, and changed words go in between. The window is normally
   milliseconds.
@@ -509,3 +509,31 @@ Still open:
   other words answered with the first letter; the development time multiplier left unguarded; the
   phone's clock deciding the countdowns; and the Android navigation bar checked on a phone before
   anything is changed.
+
+## The browser version (done; seen on no phone yet)
+
+In December 2026 the operator put off a domain, and with it everything that costs money, and wanted
+to try the app all the same. So the web build is published too, for the operator alone:
+`https://vnznznznz.github.io/night-courier/app/`, on the GitHub Pages site beside the help page and
+the policy. How to build it, check it, close sign-up and take it down is in GO-LIVE, "The browser
+version"; the decisions are in [`ARCHITECTURE.md`](ARCHITECTURE.md), "The browser version, December
+2026". Done:
+
+- **One command builds it** (`npm run build:web-app`), for a folder of the site, and goes through
+  what came out before it touches the site: no secret key, nothing from another site, the right
+  project. CI builds with it on every push.
+- **No name, username or email address stands in a page's address** any more: they are handed from
+  screen to screen in memory.
+- **A page made for a phone:** the night from the first moment, icons and a manifest for the home
+  screen, no translator taking the page apart, fonts that a browser knows.
+- **A screen loaded again opens again,** although the site has no file for it, and Back after that
+  no longer leads to the roost from everywhere.
+- **A content security policy on every page:** no script but the app's, and no requests but to the
+  Supabase project.
+
+Still open:
+
+- To be seen on a phone, in Safari and from the home screen.
+- To close sign-up once the operator's accounts are there (GO-LIVE, "Closing sign-up").
+- Whether friends get the app this way first. What has to be true by then is in GO-LIVE, "Before
+  anyone else uses it".

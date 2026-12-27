@@ -84,13 +84,22 @@ function build({ values = VALUES, out = site } = {}) {
   return { status: result.status, out: result.stdout, err: result.stderr };
 }
 
+/** Everything on the site: each file with what is in it. */
+const onTheSite = () =>
+  readdirSync(site, { recursive: true, withFileTypes: true })
+    .map((entry) => {
+      const path = join(entry.parentPath, entry.name);
+      return [path, entry.isFile() ? readFileSync(path, 'utf8') : ''];
+    })
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+
 /** Builds, and expects to be refused with words like these, with nothing written. */
 function refused(options, words) {
-  const before = readdirSync(site, { recursive: true }).sort();
+  const before = onTheSite();
   const { status, err } = build(options);
   assert.equal(status, 1, `not refused:\n${err}`);
   assert.match(err, words);
-  assert.deepEqual(readdirSync(site, { recursive: true }).sort(), before);
+  assert.deepEqual(onTheSite(), before);
 }
 
 const published = (name) => readFileSync(join(site, 'night-courier', 'app', name), 'utf8');
@@ -283,6 +292,15 @@ describe('what is refused', () => {
       '<!DOCTYPE html><html><head><meta charSet="utf-8"/></head><body></body></html>',
     );
     refused({}, /home\.html does not load the app/);
+  });
+
+  // The policy covers only what comes after it, and it goes after the character
+  // set. Found out one page at a time, this left the site with half an app: the
+  // folder had been cleared by then.
+  it('a page with nowhere to put the policy, and leaves the version that is there', () => {
+    assert.equal(build().status, 0);
+    put('home.html', page().replace('<meta charSet="utf-8"/>', ''));
+    refused({}, /no character set/);
   });
 
   it('a build without a start page', () => {

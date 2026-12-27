@@ -18,6 +18,8 @@
  * tries again later, and `toRpcError` words it as "No connection".
  */
 
+import { Platform } from 'react-native';
+
 import { forgetSuspension, noteAccountSuspended, noteSessionEnded } from '@/lib/farewell';
 
 export type GuardedFetchOptions = {
@@ -76,6 +78,21 @@ const networkError = (what: string) => new TypeError(`Network request ${what}`);
 /** The name postgrest-js knows a called-off request by, and does not retry. */
 const abortError = () =>
   Object.assign(new Error('The request was called off'), { name: 'AbortError' });
+
+/**
+ * The platform's fetch, told to keep no copy where it would.
+ *
+ * A browser writes the answer to a plain read to its disk, and nothing the app
+ * does takes it away again: the profile, with its names and its city, was still
+ * there after signing out, and after the account was deleted. The app keeps
+ * nothing on a device but the sign-in, so its answers are not for keeping.
+ *
+ * Only in a browser. React Native's own fetch, which Expo's stands in for,
+ * understands the same word as a change to the address, which the database
+ * would take for a condition on a column it does not have.
+ */
+const platformFetch: typeof fetch = (input, init) =>
+  fetch(input, Platform.OS === 'web' ? { ...init, cache: 'no-store' } : init);
 
 type Answer = { response: Response; body: string };
 
@@ -227,7 +244,7 @@ export function createGuardedFetch({
   isSessionStored,
   isStoredRefreshToken,
   renewSession,
-  fetch: send = (input, init) => fetch(input, init),
+  fetch: send = platformFetch,
 }: GuardedFetchOptions): typeof fetch {
   let renewal: Promise<string | null> | null = null;
   // The latest answer to a renewal that left the session as it was: when it

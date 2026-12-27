@@ -45,7 +45,7 @@ runs in Expo Go.
 | Apple Developer Program                 | 99 USD/year (CHF 99 in Switzerland, **to check**) | not started                     | Phases 15–17: any install beyond Expo Go                                              |
 | Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                                          |
 | Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                                        |
-| GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs - see "Where the web pages live"                  |
+| GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs ("Where the web pages live"), the browser version |
 
 **Apple enrolment is the longest pole.** Individual identity verification takes days to weeks, and
 it gates every build that is not Expo Go — TestFlight included. It is also the only unavoidable
@@ -131,16 +131,19 @@ Recorded where the work is, not only here:
   code typed twice after a try that never left the phone, which the app cannot tell apart; a reset
   taken at once then removes the courier's own account, still unconfirmed, and they sign up again
   (ARCHITECTURE, "A code holds the way in").
-- **The web build has seams of its own,** which reach nobody: it is for development, and the apps
-  people are given are the iOS and Android builds ("Recommended distribution" below). One tab's
-  sign-out still under way can undo another tab's sign-in, a sign-out the server never heard of is
-  forgotten at a reload of the page, and the reset's "Your new password is saved" is never drawn -
-  only a screen reader hears it (ARCHITECTURE, "Sessions" and "A code holds the way in").
-- **Sign-up is open to anyone who has a build,** which carries the project's address and
-  publishable key, and usernames are first come: someone can take the username a relative is
-  expected to choose, and the requests meant for the relative reach them instead. And no name is
-  kept back: "Night Courier Team", or the username `admin`, is anyone's to take, to pass for the
-  operator. Reports are the remedy until there is a list of reserved names.
+- **The web build has seams of its own.** They reach whoever uses the browser version, which is the
+  operator alone for now ("The browser version" below); the apps other people are given are the iOS
+  and Android builds ("Recommended distribution"). One tab's sign-out still under way can undo
+  another tab's sign-in, a sign-out the server never heard of is forgotten at a reload of the page,
+  and the reset's "Your new password is saved" is never drawn - only a screen reader hears it
+  (ARCHITECTURE, "Sessions" and "A code holds the way in"). What else a browser does differently is
+  in ARCHITECTURE, "The browser version, December 2026".
+- **Sign-up is open to anyone who has a build, or who finds the browser version,** unless it is
+  closed for the time being ("The browser version", "Closing sign-up"). Both carry the project's
+  address and publishable key, and usernames are first come: someone can take the username a
+  relative is expected to choose, and the requests meant for the relative reach them instead. And
+  no name is kept back: "Night Courier Team", or the username `admin`, is anyone's to take, to pass
+  for the operator. Reports are the remedy until there is a list of reserved names.
 - **Two friends with the same display name look alike** on compose and in the letters, which show
   the username only where there is no name; a friend can take another's name to pass for them
   (ARCHITECTURE, "Compose").
@@ -942,7 +945,8 @@ since every build of the app will carry it, but until there is one nobody needs 
    Courier cannot be bundled with these values" (`metro.config.js`) instead of producing an app
    that fails on its first screen. **Not yet tried on EAS**, where it should show in the build log;
    tried with `npx expo export` for iOS, Android and the web, and on 26 December 2026 for the web
-   with this project's address and key, for step 6.
+   with this project's address and key, for step 6. The browser version is built from the same four
+   values ("The browser version" below).
 
 6. **Try it:** sign up two accounts, choose cities (the same one for both: a letter then flies 20
    minutes, the shortest there is; leave `private.flight_settings` alone, which is for a development
@@ -951,8 +955,9 @@ since every build of the app will carry it, but until there is one nobody needs 
    `auth.users` work for the auth server, whose role is not the one the migrations ran as.
 
    **Done on 26 December 2026,** in a browser build of the app and through the API, with test
-   accounts that are deleted again: everything in this step worked as it says. The letters flew
-   their 20 minutes and landed without anyone's help; the report stood in the table with the
+   accounts that are deleted again, and on 27 December 2026 once more in the browser version at a
+   phone's size, all but the suspension: everything in this step worked as it says. The letters
+   flew their 20 minutes and landed without anyone's help; the report stood in the table with the
    letter's text and the note; the suspended account was refused at its next load, was signed out
    when it next renewed its sign-in, and worked again once the suspension was lifted; deleting the
    accounts in the app left nothing behind but the report. **Not yet tried on a phone.**
@@ -1088,9 +1093,134 @@ Two of them take years to spring, the third a quiet week.
 
 ---
 
+## The browser version
+
+Night Courier as a page: `https://vnznznznz.github.io/night-courier/app/`. It is the same app, built
+from the same code for a browser, so that the operator can try it on a phone, on the real project,
+with no developer account and nothing to install. It lies beside the help page and the policy on the
+GitHub Pages site, which costs nothing. The apps meant for other people are still the iOS and
+Android builds ("Recommended distribution").
+
+The address is public: whoever has it can open the app and, while sign-up is open, make an account.
+So it is for the operator alone until the points under "Before anyone else uses it" are settled, and
+sign-up is closed as soon as the operator has accounts to try it with.
+
+**On an iPhone,** open the address in Safari, then Share → Add to Home Screen, and leave "Open as Web
+App" on. From there it opens with an icon of its own and without the browser around it. Since iOS
+26 Share is behind the three dots beside the address
+([MacRumors](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/)).
+(The app was tried at a phone's size in the engine Safari uses; **not yet seen on a phone.**)
+
+What to expect of it:
+
+- A letter needs two accounts that are friends, and flies for 20 minutes at least, even between two
+  couriers in one city.
+- Every browser has a sign-in of its own, and so has the version on the home screen. That is how one
+  person can be two couriers: one on the phone, the other on a computer.
+- Safari deletes what a site has stored after seven days of use without a visit to it, the sign-in
+  with it: sign in again. No email brings a code for a forgotten password yet, so keep the passwords
+  somewhere ("A forgotten password, while there is no email").
+- A letter half written is gone when the page is loaded again, which a phone does by itself with a
+  page that was in the background for long.
+- Without a connection it does not open at all.
+
+### Building and publishing it
+
+It needs the four values of "Setting up the hosted project", step 5, in `.env` or in front of the
+command, and a checkout of the site's repository beside this one:
+
+```bash
+git -C ../vnznznznz.github.io pull --ff-only
+npm run build:web-app -- --out ../vnznznznz.github.io
+git -C ../vnznznznz.github.io status --short
+```
+
+Build it from a commit whose tests passed and whose migrations are on the project. The second
+command puts the app into `night-courier/app/` in place of the version that was there, and writes
+the site's `404.html`; it stops with the reason when something is not as it should be, and then
+nothing on the site has changed. The third must list nothing outside `night-courier/app/` but
+`404.html` (and `.nojekyll`, the first time, if it was not there). Then commit and push in the site's
+repository; GitHub publishes within a minute or two.
+
+What is published has the project's address and its publishable key in it, as every build of the app
+has. Both are public by design: they open nothing that the database's rules do not.
+
+**Check that it arrived,** a few minutes after the push:
+
+```bash
+site=https://vnznznznz.github.io
+curl -fsS "$site/night-courier/app/" | grep -o 'web/entry-[0-9a-f]*\.js' | head -1
+ls ../vnznznznz.github.io/night-courier/app/_expo/static/js/web/
+curl -s -o /dev/null -w '%{http_code}\n' "$site/night-courier/app/letters/1"
+```
+
+The first two name the same file. The last prints 404, and that is right: the address of a letter is
+no file, GitHub answers it with the site's 404 page, and below `night-courier/app/` that page is the
+app. Then open the app in a browser and load it again on some screen other than the first. A browser
+keeps a page for ten minutes, so one that had the app open just before may still show the old
+version.
+
+### Closing sign-up, and opening it again
+
+`supabase/config.toml` says that anyone may sign up, and the project is set so. To close it, push a
+copy that says otherwise:
+
+```bash
+mkdir -p /tmp/night-courier-closed/supabase &&
+  cp -r supabase/.temp /tmp/night-courier-closed/supabase/ &&
+  awk '/^\[/ { skip = /^\[auth\.email\.template\./ } !skip' supabase/config.toml |
+    sed 's/^enable_signup = true$/enable_signup = false/' \
+      > /tmp/night-courier-closed/supabase/config.toml
+npx supabase@3.2.0 config diff --workdir /tmp/night-courier-closed
+npx supabase@3.2.0 config push --yes --workdir /tmp/night-courier-closed
+```
+
+The checkout has to be linked to the project ("Setting up the hosted project", step 2, which also
+says why the emails' texts are left out). `config diff` must list `enable_signup` as the one
+`update`. A few seconds after the push the settings, asked for with the `curl` of that step's check,
+say `"disable_signup":true`.
+
+The app then answers whoever tries to sign up "New accounts cannot be created at the moment."
+Accounts that exist sign in and work as before. (Tried on 27 December 2026: closed for less than a
+minute, a new account refused, one that existed signed in.)
+
+To open it again, push the copy that step makes, `/tmp/night-courier-push`, whose file says `true`;
+give it a quarter of a minute. **Every push of the settings opens it again,** unless it is made from a
+copy that says `false`. So while sign-up is to stay closed, make the copy above for any other change
+of the settings too.
+
+### Before anyone else uses it
+
+As a page it could also be a way for friends to have the app at no cost, before there is an iOS or
+Android build. That is for the operator to decide; by the day the first of them has an account:
+
+- the web pages are rebuilt as `live`, with everything that "Where the web pages live" asks for by
+  then. Until then they say that there are no accounts;
+- what is open under "The shortest path to friends using it", steps 1 and 4, is settled: the
+  decision about pausing, the switch for the sign-in log, and the three things to tell each of them
+  about passwords and emails;
+- sign-up is open again;
+- they know what to expect of a browser, as above.
+
+### Taking it down
+
+```bash
+git -C ../vnznznznz.github.io rm -r -q night-courier/app 404.html
+git -C ../vnznznznz.github.io commit -m "Take the browser version down"
+git -C ../vnznznznz.github.io push
+```
+
+The help page and the policy stay as they are. The accounts stay too, with their letters, on the
+project: delete them in the app first (Your profile → Delete account), or see
+`docs/store/gdpr-records.md`, section 5.4.
+
+---
+
 ## Running it on your own iPhone before paying for anything
 
-You do not need a developer account to start. Three options, in the order they are worth trying.
+You do not need a developer account to start. To try the app, the browser version (above) is enough,
+and needs no computer. To run the app itself there are three options, in the order they are worth
+trying.
 
 ### 1. Expo Go — free, instant, no Mac (do this one)
 
@@ -1427,6 +1557,10 @@ transits it, so a content-free push keeps message text out of a US processor.
   | `index.html`             | `docs/store/support-page.md`      | `https://vnznznznz.github.io/night-courier/` (`{{SUPPORT_URL}}`) |
   | `privacy-policy.de.html` | `docs/store/privacy-policy.de.md` | `{{PRIVACY_POLICY_URL}}`, the binding version                    |
   | `privacy-policy.en.html` | `docs/store/privacy-policy.en.md` | alongside, linked from the German page and back                  |
+
+  The folder `app/` beside them is not a page of these but the app itself, built from the code with
+  a command of its own, as is the site's `404.html` ("The browser version"). Neither command
+  touches what the other writes.
 
   **To change them**, edit the Markdown here - never the HTML there - and rebuild into a checkout
   of the site repository next to this one:

@@ -16,8 +16,11 @@ Notes for the operator - remove before publishing, like every comment in this fi
    this page that should not stay published.
 3. Build it as a plain page: no cookies, and nothing loaded from other sites (no web fonts, scripts,
    analytics or embeds), so that the sentence under "Privacy" stays true. No script of its own
-   either: since 26 December 2026 the links in Supabase's own emails lead here, with a sign-in after
-   the "#" (site_url in supabase/config.toml; GO-LIVE, "Known gaps already logged"). GitHub, Inc.
+   either, for two reasons: since 26 December 2026 the links in Supabase's own emails lead here, with
+   a sign-in after the "#" (site_url in supabase/config.toml; GO-LIVE, "Known gaps already logged");
+   and the browser version of the app, at the same address since 27 December 2026 (night-courier/app,
+   GO-LIVE, "The browser version"), keeps its sign-in where any script of this address could read
+   it. This page does not link to that version while only the operator uses it. GitHub, Inc.
    (USA) logs visitors' IP addresses for security and operation; how long it keeps them, and whether
    GitHub is certified under the Data Privacy Framework, is TO CHECK, and the privacy policy covers
    both.
@@ -181,9 +184,9 @@ Once I am sure the request comes from you, I delete the account.
 ## Privacy
 
 The privacy policy says what Night Courier stores, why, and for how long: {{PRIVACY_POLICY_URL}}.
-There are no ads, no tracking and nothing to buy. This page is published with GitHub Pages: GitHub,
-Inc. (USA) receives your IP address when you open it and logs it for security and operation. The
-page itself sets no cookies and loads nothing from other sites.
+There are no ads, no tracking and nothing to buy. This page and the browser version of the app are
+published with GitHub Pages: GitHub, Inc. (USA) receives your IP address when you open them and logs
+it for security and operation. This page sets no cookies and loads nothing from other sites.
 
 ---
 
@@ -318,6 +321,7 @@ das Konto.
 ## Datenschutz
 
 Was Night Courier speichert, wozu und wie lange, steht in der Datenschutzerklärung:
-{{PRIVACY_POLICY_URL}}. Es gibt keine Werbung, kein Tracking und nichts zu kaufen. Diese Seite liegt
-bei GitHub Pages: GitHub, Inc. (USA) erhält beim Aufruf deine IP-Adresse und protokolliert sie für
-Sicherheit und Betrieb. Die Seite selbst setzt keine Cookies und lädt nichts von anderen Websites.
+{{PRIVACY_POLICY_URL}}. Es gibt keine Werbung, kein Tracking und nichts zu kaufen. Diese Seite und
+die Version der App für den Browser liegen bei GitHub Pages: GitHub, Inc. (USA) erhält beim Aufruf
+deine IP-Adresse und protokolliert sie für Sicherheit und Betrieb. Diese Seite setzt keine Cookies
+und lädt nichts von anderen Websites.

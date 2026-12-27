@@ -244,12 +244,17 @@ const start = readFileSync(join(EXPORTED, 'index.html'), 'utf8');
 if (!start.includes('</head>') || !start.includes('<body>'))
   fail('the start page is not put together as expected: the 404 page cannot be made from it');
 
+// Every page is made before anything on the site is touched: a build that is
+// refused leaves the version that is there as it was.
+const made = [
+  ...pages.map((name) => [join(APP, name), withPolicy(readFileSync(join(EXPORTED, name), 'utf8'))]),
+  [join(OUT, '404.html'), withPolicy(notFound(start))],
+];
+
 rmSync(APP, { recursive: true, force: true });
 mkdirSync(APP, { recursive: true });
 cpSync(EXPORTED, APP, { recursive: true });
-for (const name of pages)
-  writeFileSync(join(APP, name), withPolicy(readFileSync(join(EXPORTED, name), 'utf8')));
-writeFileSync(join(OUT, '404.html'), withPolicy(notFound(start)));
+for (const [path, html] of made) writeFileSync(path, html);
 // Without it GitHub's own page builder leaves out every folder whose name
 // begins with an underscore: _expo/, where the app is.
 writeFileSync(join(OUT, '.nojekyll'), '');

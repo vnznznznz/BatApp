@@ -67,6 +67,15 @@ Hinweise für den Betreiber - vor dem Veröffentlichen entfernen, wie alle Komme
    oder dass noch kein Brief ging (updateCity in src/features/profile/use-profile.ts); eine
    unbestätigte Registrierung wird 7 Tage nach dem letzten Code gelöscht, der an sie ging
    (20261121180000_tidy_up_ages.sql). Ändert sich daran etwas, diese Abschnitte anpassen.
+10. Seit dem 27. Dezember 2026 gibt es die App auch als Seite im Browser, zunächst nur für den
+   Betreiber (docs/GO-LIVE.md, "The browser version"). Davon handeln "Kurz gesagt" und die
+   Abschnitte 3.9 (Kennung des Browsers), 3.12, 3.13, 5, 6, 7, 8, 11 und 13. Sie folgen dem Code: die
+   Sitzung im localStorage des Browsers (src/lib/session-store.ts), keine Kopie einer Antwort des
+   Servers im Zwischenspeicher des Browsers (platformFetch in src/lib/guarded-fetch.ts), in den
+   Adressen der Seiten nur Kennungen (src/lib/handover.ts, src/tests/addresses.test.ts), Skripte nur
+   von der eigenen Adresse und Anfragen nur an das Supabase-Projekt (scripts/build-web-app.mjs).
+   Wird die Browser-Version abgeschaltet, diese Sätze in beiden Sprachen wieder herausnehmen, auch
+   auf der Hilfeseite.
 -->
 
 # Datenschutzerklärung für Night Courier
@@ -88,8 +97,8 @@ Diese Datenschutzerklärung gibt es auch auf Englisch. Verbindlich ist diese deu
   Freundschaften, deine Briefe, wen du blockierst und was du meldest. Dazu kommen technische Daten
   wie deine IP-Adresse, die bei der Anmeldung und in Protokollen anfallen.
 - Die Datenbank liegt bei Supabase, einem Dienst mit Firmen in Singapur und den USA, auf Servern in
-  Zürich in der Schweiz (Abschnitte 7 und 8). Diese Erklärung und die Kontaktseite liegen bei
-  GitHub, einem Dienst aus den USA.
+  Zürich in der Schweiz (Abschnitte 7 und 8). Diese Erklärung, die Kontaktseite und die Version der
+  App für den Browser liegen bei GitHub, einem Dienst aus den USA.
 - Briefe sind nicht Ende-zu-Ende-verschlüsselt. Technisch könnten ich und Supabase sie lesen. Ich
   lese Briefe nur, wenn sie mir gemeldet werden oder ich anders einen technischen Fehler nicht
   beheben kann.
@@ -426,8 +435,8 @@ jemandem zu schützen, der wegen Regelverstößen entfernt wurde.
 ### 3.9 Anmeldung, Sitzungen und Protokolle
 
 Damit du angemeldet bleibst und die App sicher läuft, entstehen bei Supabase technische Daten. Jede
-Anfrage der App an den Server enthält deine IP-Adresse und eine technische Kennung deines Geräts
-oder Betriebssystems (den sogenannten User-Agent).
+Anfrage der App an den Server enthält deine IP-Adresse und eine technische Kennung deines Geräts,
+Betriebssystems oder Browsers (den sogenannten User-Agent).
 
 - **Sitzungen.** Für jede Anmeldung entsteht eine Sitzung mit IP-Adresse, User-Agent und
   Zeitpunkten. Wenn du dich abmeldest („Sign out“), bittet die App den Server, deine Sitzungen zu
@@ -631,12 +640,16 @@ DSGVO, wenn du deine Datenschutzrechte ausübst, weil ich dann gesetzlich verpfl
 antworten; sonst Art. 6 Abs. 1 lit. f DSGVO – mein berechtigtes Interesse, Fragen zu beantworten und
 Meldungen zu bearbeiten.
 
-### 3.12 Testversionen über TestFlight und Google Play
+### 3.12 Testversionen: im Browser, über TestFlight und Google Play
 
-Night Courier gibt es nur als Testversion: auf dem iPhone über Apples App TestFlight und auf Android
-über den internen Test von Google Play. Apple und Google verarbeiten dabei Daten nach ihren eigenen
-Datenschutzbestimmungen, zum Beispiel zu deinem Apple Account oder deinem Google-Konto.
+Night Courier gibt es nur als Testversion: als Seite im Browser, auf dem iPhone über Apples App
+TestFlight und auf Android über den internen Test von Google Play. Apple und Google verarbeiten
+dabei Daten nach ihren eigenen Datenschutzbestimmungen, zum Beispiel zu deinem Apple Account oder
+deinem Google-Konto.
 
+- **Im Browser:** Dafür brauchst du kein Konto außer dem bei Night Courier. Die Seite liegt bei
+  GitHub; was GitHub beim Aufruf erhält, steht in Abschnitt 7, und was dein Browser speichert, in
+  Abschnitt 5.
 - **TestFlight:** Apple zeigt mir Angaben dazu, wann die App installiert und geöffnet wurde,
   Absturzberichte mit Gerätemodell und iOS-Version und Feedback, das du über TestFlight schickst –
   Text und Screenshots. Achte bitte darauf, dass auf einem Screenshot kein Brief zu sehen ist, den
@@ -649,7 +662,9 @@ Datenschutzbestimmungen, zum Beispiel zu deinem Apple Account oder deinem Google
 Deine Adresse in der Testerliste lösche ich, sobald du mir schreibst, dass du nicht mehr testen
 möchtest. Wie lange Apple und Google ihre Daten aufbewahren, regeln ihre eigenen Bestimmungen.
 
-<!-- PRÜFEN: welche Felder App Store Connect bei Testern über einen öffentlichen Link zeigt; welche
+<!-- PRÜFEN: Beim Bau mit LAUNCH_STATE=live nur die Wege nennen, die es an dem Tag für andere gibt.
+Am 27. Dezember 2026 gab es nur die Browser-Version, und nur für den Betreiber.
+Außerdem: welche Felder App Store Connect bei Testern über einen öffentlichen Link zeigt; welche
 Felder TestFlight-Feedback und -Absturzberichte genau enthalten; ob Googles Pre-Launch-Berichte im
 internen Test laufen und Konten im gehosteten Projekt anlegen (falls ja: abschalten oder hier
 erwähnen); die Aufbewahrungsdauern bei Apple und Google. -->
@@ -668,10 +683,11 @@ Abs. 1 lit. f DSGVO – mein berechtigtes Interesse, Abstürze zu finden und zu 
   steht in Abschnitt 3.2, deine Freunde, Anfragen und Blockierungen in der App in den Abschnitten
   3.3 und 3.6. In den Datenschutzangaben, die Apple und Google in ihren Stores zeigen, erscheinen
   sie unter „Standort“ und „Kontakte“.)
-- **Geräte- oder Werbe-IDs, Push-Token, Cookies.** Gibt es in der App nicht.
+- **Geräte- oder Werbe-IDs, Push-Token, Cookies.** Gibt es in der App nicht, auch nicht im Browser.
 - **Analyse, Werbung, Tracking, Absturzmeldungen aus der App.** Die App enthält keine solchen
-  Programmteile. Sie verbindet sich nur mit dem Night-Courier-Server bei Supabase. Wenn du auf
-  „Contact“ oder „Privacy policy“ tippst, öffnet sich deine E-Mail-App oder dein Browser.
+  Programmteile. Sie verbindet sich nur mit dem Night-Courier-Server bei Supabase; im Browser kommt
+  außerdem die App selbst von GitHub (Abschnitt 7). Wenn du auf „Contact“ oder „Privacy policy“
+  tippst, öffnet sich deine E-Mail-App oder dein Browser.
 
 <!-- PRÜFEN: die deutschen Namen der Kategorien in den Datenschutzangaben auf den Store-Seiten
 nachsehen („Standort“, „Kontakte“). Die Angaben selbst: app-store.md (Location → Coarse Location,
@@ -724,6 +740,12 @@ haben; in der App angezeigt wird sie nicht.
   App im Schlüsselbund bleibt – melde dich vorher ab, wenn du sichergehen willst.
 - **Auf Android** liegt sie verschlüsselt mit dem Android-Keystore. Sie ist von Backups und von der
   Übertragung auf ein neues Gerät ausgenommen.
+- **Im Browser** liegt sie in dem Speicher, den der Browser der Seite gibt (localStorage), ohne
+  eigene Verschlüsselung: Einen Schlüsselbund gibt es dort nicht. Wer deinen Browser benutzen kann,
+  ist damit als du angemeldet. Benutz die Browser-Version deshalb nur auf einem Gerät, dem du
+  vertraust, und melde dich ab, wenn auch andere es benutzen. Jeder Browser hat seine eigene
+  Anmeldung, und die Seite auf dem Home-Bildschirm eines iPhones noch einmal eine. Safari löscht
+  sie von selbst, wenn du es an sieben Tagen benutzt hast, ohne Night Courier zu öffnen.
 - Während du einen Code benutzt (Abschnitt 3.10), hält die App neben der Sitzung in einer Notiz
   fest, wofür der Code ist: deine E-Mail-Adresse und, wenn du dich registrierst, den Benutzernamen
   und den Anzeigenamen, die du eingegeben hast – nie dein Passwort. Wird die App geschlossen,
@@ -738,10 +760,14 @@ haben; in der App angezeigt wird sie nicht.
   erreichbar, sagt sie es ihm bei deiner nächsten Anmeldung.
 - Sonst speichert die App nichts auf deinem Gerät. Briefe, Entwürfe, Freundeslisten und Meldungen
   sind nur so lange auf dem Gerät, wie die App geöffnet ist. Ein angefangener Brief ist weg, wenn du
-  die App schließt oder dich abmeldest.
+  die App schließt oder dich abmeldest. Im Browser ist die App auch dann geschlossen, wenn die Seite
+  neu geladen wird; ein Handy tut das von selbst, wenn sie lange im Hintergrund war.
 - Was dein Gerät selbst tut, liegt außerhalb der App: Die App-Übersicht kann zum Beispiel ein Bild
   eines geöffneten Briefs zeigen, die Tastatur lernt Wörter, die du tippst, und ein Passwort-Manager
-  kann anbieten, dein Passwort zu speichern.
+  kann anbieten, dein Passwort zu speichern. Ein Browser behält die Dateien der App und in seinem
+  Verlauf die Adressen ihrer Seiten; darin kann die zufällige Kennung eines Briefs oder einer Person
+  stehen, aber kein Name, keine E-Mail-Adresse und nichts aus einem Brief. Und was die App aus dem
+  Speicher des Browsers löscht, entfernt er manchmal erst nach einer Weile ganz von deinem Gerät.
 
 <!-- PRÜFEN: ob Schlüsselbund-Einträge das Löschen der App überleben (iOS). Zum iPhone-Satz siehe
 Hinweis 5 oben. Die Notiz, wofür ein Code ist, ist der Eintrag night-courier.unfinished
@@ -767,9 +793,9 @@ Bearbeitung (Abschnitt 1).
   der Umgang mit Missbrauch (Meldungen, Verwarnungen, Entfernen von Konten, die stündliche Grenze
   für Freundschaftsanfragen), das Aufbewahren von Meldungen für 180 Tage, das Sperren entfernter
   Konten für zwei Jahre ab dem Entfernen, die freiwillige Weitergabe einer Meldung an die Polizei,
-  Absturzberichte und der Aufruf der Webseiten bei GitHub Pages (Abschnitt 7). Die Interessen
-  dahinter: eine sichere App, Schutz der Menschen, die sie nutzen – besonders der Kinder und
-  Jugendlichen –, und Beweise für Opfer.
+  Absturzberichte und der Aufruf der Webseiten und der Browser-Version bei GitHub Pages (Abschnitt
+  7). Die Interessen dahinter: eine sichere App, Schutz der Menschen, die sie nutzen – besonders der
+  Kinder und Jugendlichen –, und Beweise für Opfer.
 - **Art. 6 Abs. 1 lit. c DSGVO (rechtliche Pflicht):** wenn ein Gesetz mich verpflichtet, Daten
   herauszugeben, etwa an Polizei, Staatsanwaltschaft oder Gericht, und wenn ich deine Anfragen zu
   deinen Datenschutzrechten beantworte.
@@ -802,11 +828,16 @@ Ich verkaufe keine Daten und gebe sie nicht für Werbung weiter. Empfänger sind
 - **Apple und Google.** Sie verteilen die Testversionen (Abschnitt 3.12) nach ihren eigenen
   Datenschutzbestimmungen: https://www.apple.com/de/legal/privacy/ und
   https://policies.google.com/privacy
-- **GitHub, Inc. (USA).** Die Webseiten {{PRIVACY_POLICY_URL}} und {{SUPPORT_URL}} liegen bei
-  GitHub Pages. Wenn du sie aufrufst, erhält GitHub wie jeder Webserver deine IP-Adresse und deinen
-  User-Agent und speichert deine IP-Adresse in Protokollen, für die Sicherheit und den Betrieb des
-  Dienstes (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO – ohne diese Daten lässt sich eine Webseite
-  nicht ausliefern). Die Seiten selbst setzen keine Cookies und laden nichts von anderen Websites.
+- **GitHub, Inc. (USA).** Die Webseiten {{PRIVACY_POLICY_URL}} und {{SUPPORT_URL}} und die Version
+  der App für den Browser liegen bei GitHub Pages. Wenn du sie aufrufst, erhält GitHub wie jeder
+  Webserver deine IP-Adresse, deinen User-Agent und die Adresse der Seite und speichert deine
+  IP-Adresse in Protokollen, für die Sicherheit und den Betrieb des Dienstes (Rechtsgrundlage:
+  Art. 6 Abs. 1 lit. f DSGVO – ohne diese Daten lässt sich eine Webseite nicht ausliefern). Bei der
+  Browser-Version geschieht das, wenn du sie öffnest oder neu lädst, nicht bei jedem Schritt darin.
+  In der Adresse kann dann die zufällige Kennung eines Briefs oder einer Person stehen, aber kein
+  Name und keine E-Mail-Adresse. Deine Anmeldung, dein Profil und deine Briefe gehen nicht an
+  GitHub: Die holt dein Browser direkt beim Server von Night Courier. Keine dieser Seiten setzt
+  Cookies oder lädt sonst etwas von anderen Websites.
   Wie lange GitHub seine Protokolle aufbewahrt, regeln seine eigenen Datenschutzbestimmungen:
   https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 - **Polizei und Behörden** – nur wenn ich eine Meldung mit den Anmeldedaten des gemeldeten Kontos
@@ -869,11 +900,11 @@ gefragt.
   einem Zusatz für die Schweiz (Art. 16 Abs. 2 DSG; für Menschen in der EU und im EWR Art. 46 Abs. 2
   lit. c DSGVO). Eine Kopie der Klauseln kannst du bei mir anfordern.
 - **USA (Microsoft und GitHub).** Auch an Microsoft (mein Postfach, Abschnitt 3.11) und GitHub (die
-  Webseiten, Abschnitt 7) gehen Daten; beides sind US-Unternehmen. Für Unternehmen, die nach dem
-  Swiss-US Data Privacy Framework zertifiziert sind, hat der Bundesrat ein angemessenes
-  Datenschutzniveau anerkannt; das gilt seit dem 15. September 2024 (Art. 16 Abs. 1 DSG). Für
-  Menschen in der EU und im EWR gilt, soweit die beiden nach dem EU-US Data Privacy Framework
-  zertifiziert sind, der Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023
+  Webseiten und die Browser-Version, Abschnitt 7) gehen Daten; beides sind US-Unternehmen. Für
+  Unternehmen, die nach dem Swiss-US Data Privacy Framework zertifiziert sind, hat der Bundesrat ein
+  angemessenes Datenschutzniveau anerkannt; das gilt seit dem 15. September 2024 (Art. 16 Abs. 1
+  DSG). Für Menschen in der EU und im EWR gilt, soweit die beiden nach dem EU-US Data Privacy
+  Framework zertifiziert sind, der Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023
   (Durchführungsbeschluss (EU) 2023/1795, Art. 45 DSGVO).
 - **Apple, Google, Microsoft und GitHub** können Daten auch in den USA und anderen Ländern
   verarbeiten. Wie sie das absichern, steht in ihren eigenen Datenschutzbestimmungen.
@@ -989,7 +1020,8 @@ Du hast nach der DSGVO diese Rechte:
   Fledermäuse, Freundschaften, Blockierungen und alle Briefe, die du geschickt oder bekommen hast –
   auch bei den anderen, und deine Einträge im Anmeldeprotokoll. Was danach noch bleibt: Meldungen
   (bis 180 Tage, Abschnitt 3.7), Server-Protokolle (einen Tag, Abschnitt 3.9), E-Mails zwischen dir
-  und mir, und was Apple oder Google zu deiner Testversion gespeichert haben (Abschnitt 3.12). Ein
+  und mir, was Apple oder Google zu deiner Testversion gespeichert haben (Abschnitt 3.12), und was
+  GitHub beim Aufruf der Browser-Version protokolliert hat (Abschnitt 7). Ein
   vorläufig gesperrtes Konto lässt sich nicht in der App löschen; schreib mir dann (Abschnitt 3.8).
 - **Einschränkung (Art. 18):** Du kannst verlangen, dass ich Daten vorerst nur noch speichere und
   sonst nicht nutze, zum Beispiel solange geklärt wird, ob sie richtig sind.
@@ -1045,7 +1077,9 @@ selbst, als Mensch.
   kommt nur an ihre eigenen Daten und an das, was Abschnitt 4 beschreibt.
 - Die App enthält nur einen öffentlichen Zugangsschlüssel, der ohne Anmeldung keine persönlichen
   Daten öffnet; den Verwaltungsschlüssel enthält sie nie.
-- Deine Anmeldung liegt im Schlüsselbund bzw. Keystore deines Geräts (Abschnitt 5).
+- Auf dem Handy liegt deine Anmeldung im Schlüsselbund bzw. Keystore. Im Browser gibt es so einen
+  Ort nicht (Abschnitt 5); dort laufen auf den Seiten der App nur ihre eigenen Programmteile, und sie
+  können sich nur mit dem Server von Night Courier verbinden.
 - Verwaltungszugang zur Datenbank habe nur ich (und Supabase als technischer Dienstleister).
 - Eine Ende-zu-Ende-Verschlüsselung der Briefe gibt es nicht (Abschnitt 3.4).
 

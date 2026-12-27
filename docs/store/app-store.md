@@ -315,7 +315,9 @@ the server really does keep them. Leaving them out would make the label look sma
 be wrong.
 
 Answer again before shipping any build that changes what is collected: crash reporting, analytics,
-push notifications, avatars, a web version, or a new mail provider that keeps more.
+push notifications, avatars, or a new mail provider that keeps more. The browser version of the app
+(GO-LIVE, "The browser version") changes none of the answers here: they are about the app in the
+store, and the server keeps the same of both.
 
 ---
 

@@ -1288,8 +1288,10 @@ minute." So do the two buttons that check a code from an email, the code screen'
 reset's "Set the new password", which showed their spinner alone. "Almost there" and the reset's
 "Your new password" check no code, and say nothing of a sign-out.
 
-**Known gaps, on the web only.** The web build is for development; the apps people are given are
-the iOS and Android builds (GO-LIVE, "Recommended distribution"). Two seams stay open there:
+**Known gaps, on the web only.** The apps people are given are the iOS and Android builds (GO-LIVE,
+"Recommended distribution"); the web build was for development when this was written, and since
+December 2026 the operator tries the app in one ("The browser version, December 2026"). Two seams
+stay open there:
 
 - One tab's sign-out still under way can undo another tab's sign-in. auth-js's own `signOut()`,
   still running in one tab - a logout that never answers, up to 20 seconds, or a stale token
@@ -1460,11 +1462,11 @@ of them on; the hosted project had them all off when it was set up (26 December 
   server (`otp_expired`), so one sentence fits them all: "That code did not work. Check it against
   the newest email, or ask for a new one."
 - "I forgot my password" on the sign-in form opens the reset with the address typed there, and on
-  the code screen with the address the code went to (the route's parameter `email`): it was typed
-  twice. The field only starts with it - it can be changed, and is checked like any address typed
-  there - and a link that names it twice is ignored, while a reset taken up again keeps its own
-  address. On the web the address therefore stands in the page's address and in the browser's
-  history (`/reset-password?email=…`), which matters only if a web build is ever published.
+  the code screen with the address the code went to: it was typed twice. The field only starts with
+  it - it can be changed, and is checked like any address typed there - while a reset taken up again
+  keeps its own address. _Changed in December 2026:_ the address was the route's parameter `email`,
+  and so on the web it stood in the page's address and in the browser's history; it is handed over
+  in memory now ("The browser version, December 2026").
 - A new code can be asked for a minute after the last, which the screens count themselves
   (`RESEND_WAIT_SECONDS`): the hosted project's own 60 seconds between two emails to an address.
   `config.toml` names no `max_frequency`, so that a push leaves those 60 seconds as they are; the
@@ -1927,7 +1929,9 @@ name is the route's, though, and a link from anywhere can put any text there - a
 characters that turn the sentence round, a paragraph. Compose shows it only if the display-name
 rule takes it (`validateDisplayName`, which takes every name the app itself puts there, a username
 with its @ too), without the blank space around it; otherwise, and for a name given twice, it says
-only that letters go to friends, as for a route without a name. (Found in review.)
+only that letters go to friends, as for a route without a name. (Found in review.) _Changed in
+December 2026:_ the name is no longer in the route but handed over in memory, so no link can put
+words there, and the check went with it ("The browser version, December 2026").
 
 **Known gap:** compose's list of friends and the letters lists name a friend by display name alone,
 with the username only where there is no name, or on compose no city. Two friends of the same name
@@ -2089,6 +2093,147 @@ would then fail, and CI would not see it. And PGlite itself, not the product, st
 "stack depth limit exceeded" (`54001`) after about 3,000 statements with many errors raised in one
 database, where Postgres 16 runs the same steps cleanly: a long new test file wants a database of
 its own.
+
+## The browser version, December 2026
+
+The operator wanted to try the app on a phone without paying for a developer account first. So the
+web build, until then a way to look at the app while working on it, is also built to be published:
+static files in a folder of the site that already carries the help page and the privacy policy,
+`https://vnznznznz.github.io/night-courier/app/`. It costs nothing and needs nothing installed.
+GO-LIVE, "The browser version", has the commands, what has to be true before anyone but the
+operator uses it, and how to take it down. The apps for other people are still the iOS and Android
+builds ("Recommended distribution" there).
+
+It was tried at a phone's size against the hosted project, in Chromium and in WebKit, the engine of
+every browser on an iPhone. None of it has been seen on a phone yet.
+
+### Addresses carry ids, and nothing else
+
+In a browser a route's parameters are the page's address. It stands in the address bar and in the
+history, and it goes to the server the page comes from, GitHub's, each time the page is loaded -
+which a phone does by itself with a page that was left in the background. Whom somebody writes to
+and the email address they sign in with are no business of that server's, and four ways through the
+app put them there: Write and Write back passed the friend's name, Report the username, and "I
+forgot my password" the address typed on the form before.
+
+They are handed over in memory now (`src/lib/handover.ts`), under the id of the courier they are
+about, and forgotten the moment anyone signs out. `src/tests/addresses.test.ts` reads the source of
+every screen for the parameters it gives a route, and lets through `id`, `to`, `courier`, `letter`
+and `blocked`: three kinds of id and a mark. A link can no longer put words of its own on compose or
+on the report either, so the check that held a name in a route to the display-name rule is gone.
+
+**Trade-off:** a page that is loaded again no longer has the words. Compose takes a friend's name
+from the list of friends, as it always did; for someone who is no longer a friend it says only that
+letters go to friends. The report speaks of "this courier" - the ids are in its address, so it can
+still be sent. The reset's field for the address is empty.
+
+### The page around the app
+
+`src/app/+html.tsx` is the page every address is served as; on a phone there is no such thing, and
+nothing of it is in the iOS and Android builds. Expo's own has a character set, a width and little
+else. This one adds what is missing where a page stands in for an app:
+
+- The night behind everything from the first moment, with the bat of the launch screen on it: the
+  app is one script of 2.7 MB, and until a phone has fetched it there is nothing else to see.
+- **No translating.** A browser's translator puts elements of its own around the words. React does
+  not know them, and the next change to those words then stops the whole app.
+- What a home screen asks for: a manifest and icons in `public/`, drawn by `generate-assets.mjs`
+  like all the artwork, and checked against it by CI. Opened from there, the app has no browser
+  around it.
+- `noindex`, since a version for trying the app is not one for search engines to send people to, and
+  `no-referrer`, so that a page the app links to is not told which screen the link was on.
+- Room for the keyboard: the page ends where the keyboard begins (`interactive-widget`), in the
+  browsers that know that; an iPhone moves the page up to the field instead.
+
+The title is not in there. Expo puts an empty one in front of it, a browser goes by the first, and
+the tab showed the page's address; `PageTitle` sets it from within the app (`expo-router/head`).
+(Found in the browser.) And the type scale's fonts have names for a browser too: the names an
+iPhone or Android knows mean nothing there, and the browser fell back to whatever it had.
+
+### A page loaded again
+
+GitHub Pages serves files, and a screen with an id in its address has none. For such an address
+GitHub answers with the site's `404.html`, and only with the one at its root. So that page is two
+things: below the app's folder it is the app, which reads the address and opens the screen, and
+everywhere else on the site it says that there is nothing there and links to the help page. The
+answer has the status 404 all the same, which a browser shows like any other.
+
+**Back, after that.** Someone who goes back to a page from before the app was loaded again comes to
+it without a stack: Expo Router builds one for the address and puts the whole root layout up anew.
+In that moment it knows no segments yet, which is also how it says "the start". The root guard took
+it for the start and sent the signed-in courier to the roost, so Back led there from everywhere.
+(Found in the browser.) It asks the stack now, which knows the screen before the router has heard
+of it, and leaves someone who is on their way to one alone; it runs again when the segments are
+there.
+
+### What a page may load, and whom it may talk to
+
+In a browser the session is in the browser's storage, where any script on the page can read it.
+There is no keychain to put it in. So every page carries a content security policy: scripts from
+this site and nowhere else, those that stand in the page itself named one by one by their hash, and
+requests to the Supabase project alone. No script but the app's runs, and there is no place to send
+a session to. Styles may stand in the page, because React Native Web writes them while it runs.
+
+It is an element and not a header, because GitHub Pages sends no headers of ours. One thing cannot
+be said in an element: which sites may show the page in a frame (`frame-ancestors`). Any can. Today's
+browsers give a page in another site's frame a storage of its own
+([Chrome](https://developer.chrome.com/docs/privacy-security/storage-partitioning),
+[Firefox](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_partitioning)), and every
+`github.io` address counts as a site by itself, so nobody is signed in there.
+
+The storage belongs to the whole of `vnznznznz.github.io`, not to the app's folder. The help page and
+the policy run no script, and `build-store-pages.mjs` refuses to build one that would; anything else
+ever put on that site could read the session.
+
+### What the browser is told not to keep
+
+A browser writes the answer to a plain read to its disk, for the next time. The app makes one such
+read, its own profile, and the answer - the names, the city, the account's id - was still in the
+browser's files after signing out, and after the account had been deleted, while the policy says
+that nothing but the sign-in is kept. (Found on the disk of the browsers the trial was made with.)
+The database's answers say nothing against it, so the app does: in a browser every request goes out
+with `cache: 'no-store'` (`platformFetch` in `src/lib/guarded-fetch.ts`). Not on a phone, where the
+older fetch of React Native, which Expo's replaces, understood the same word as an addition to the
+address, and the database would take that for a condition. Looked at again on the disk with that in
+place: nothing of the server's.
+
+What the app deletes from the browser's storage is another matter. Chromium only marks it as deleted
+and clears it out of its files later; no page has a say in that. The session is over on the server by
+then, and the policy says it (section 5).
+
+### One setting for one build
+
+Expo Router has to know the folder it is served from, and `experiments.baseUrl` is the only way to
+say it. In `app.json` it would hold for the phones too, where it would be taken out of every link
+that opens the app. So `app.config.js` adds it, only when `NIGHT_COURIER_WEB_FOLDER` is set, which
+only `scripts/build-web-app.mjs` does; every other build gets `app.json` as it is. Expo's tools can
+still write into `app.json` with that file beside it - `eas init` does, for the project's id - because
+it hands on the settings it is given (tried with the function `eas init` uses).
+
+### What the build looks at first
+
+`npm run build:web-app` exports the app and goes through what came out before it touches the site: the
+four values are complete and none is a secret key; no file has a secret key, a personal access token
+or a `service_role` key in it; the script names the project it was built for; every page loads the app
+and nothing from another site; and what it is about to replace is an earlier build of its own. It
+refuses to write into this repository, which is public and does not name the project
+(`scripts/site-folder.mjs`, shared with the build of the web pages). Every page is made before the
+earlier version is cleared, so a build that is refused leaves the site as it was. CI builds with it on
+every push, with stand-ins for the values.
+
+**Known gaps.**
+
+- The two seams with several tabs ("Sessions" in "The whole-project review") reach a person now: the
+  operator.
+- A half-written letter is gone when the page is loaded again, as it is when the app is closed on a
+  phone. A phone's browser does that more readily, with any page left in the background for long.
+  Keeping it in the browser's storage would go against the privacy policy, which says that the app
+  keeps nothing on the device but the sign-in and the note of what a code is for (section 5).
+- Safari deletes what a site has stored after seven days of use without a visit to it
+  ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)): the courier has
+  to sign in again. The version on an iPhone's home screen counts its own days, and has a storage,
+  and so a sign-in, of its own.
+- Nothing keeps the app for a time without a connection: a page that cannot be loaded is not there.
 
 ## Deferred to later phases
 

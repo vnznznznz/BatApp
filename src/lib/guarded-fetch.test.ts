@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { farewellDue, forgetFarewell, noteAccountDeleted } from '@/lib/farewell';
 import { createGuardedFetch, RENEWAL_PAUSE_MS, REQUEST_TIMEOUT_MS } from '@/lib/guarded-fetch';
 
@@ -252,6 +254,59 @@ describe('an answer', () => {
     expect(await answer.json()).toEqual([1]);
     expect(platform).toHaveBeenCalledWith(ROOST, expect.objectContaining({ method: 'POST' }));
     platform.mockRestore();
+  });
+});
+
+/**
+ * A browser writes the answer to a plain read to its disk, and the profile's -
+ * names, city - was still there after signing out and after the account was
+ * deleted. Only the app's own fetch can tell it not to: the client is given no
+ * word in the matter, and the database's answers say nothing.
+ */
+describe('what the platform keeps of an answer', () => {
+  const platformOs = Platform.OS;
+  const PROFILE = `${PROJECT}/rest/v1/profiles?select=display_name&id=eq.1`;
+  let platformFetch: jest.SpyInstance;
+
+  beforeEach(() => {
+    platformFetch = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => json(200, [{ display_name: 'Ada' }]));
+  });
+
+  afterEach(() => {
+    Platform.OS = platformOs;
+    platformFetch.mockRestore();
+  });
+
+  /** The app's fetch as supabase.ts makes it: with none underneath but the platform's. */
+  const guarded = () =>
+    createGuardedFetch({
+      anonKey: ANON_KEY,
+      isSessionStored: () => true,
+      isStoredRefreshToken: () => true,
+      renewSession: async () => null,
+    });
+
+  it.each([
+    ['a request to the database', PROFILE],
+    ['a request to the auth server', `${PROJECT}/auth/v1/user`],
+    ['a renewal', RENEWAL],
+  ])('is nothing in a browser, for %s', async (_, address) => {
+    Platform.OS = 'web';
+
+    await guarded()(address, { headers: { Authorization: 'Bearer token' } });
+
+    const [sentTo, init] = platformFetch.mock.calls[0];
+    expect(sentTo).toBe(address);
+    expect(init).toMatchObject({ cache: 'no-store', headers: { Authorization: 'Bearer token' } });
+  });
+
+  it('is not asked about on a phone, whose fetch would change the address for it', async () => {
+    await guarded()(PROFILE, { headers: { Authorization: 'Bearer token' } });
+
+    expect(platformFetch.mock.calls[0][0]).toBe(PROFILE);
+    expect(platformFetch.mock.calls[0][1]).not.toHaveProperty('cache');
   });
 });
 

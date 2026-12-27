@@ -53,6 +53,10 @@ jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 
+# On the hosted project, sign-up may be closed while this says true: the
+# browser version is on a public page, and whoever finds it could make an
+# account (docs/GO-LIVE.md, "The browser version"). Pushing this file opens
+# sign-up again.
 enable_signup = true
 # Nothing in this app is anonymous: every message has a named sender who is an
 # accepted friend of the recipient.

@@ -62,6 +62,14 @@ Notes for the operator - remove before publishing, like every comment in this fi
    bats leave from, with a time, or that no letter has gone yet (updateCity in
    src/features/profile/use-profile.ts); an unconfirmed sign-up is deleted 7 days after the last
    code sent to it (20261121180000_tidy_up_ages.sql). If any of that changes, update those sections.
+10. Since 27 December 2026 the app is also a page in the browser, for the operator only to begin
+   with (docs/GO-LIVE.md, "The browser version"). "In short" and sections 3.9 (the browser's label),
+   3.12, 3.13, 5, 6, 7, 8, 11 and 13 speak of it. They follow the code: the session in the browser's
+   localStorage (src/lib/session-store.ts), no copy of an answer of the server's in the browser's
+   cache (platformFetch in src/lib/guarded-fetch.ts), nothing but ids in the addresses of the pages
+   (src/lib/handover.ts, src/tests/addresses.test.ts), scripts only from its own address and
+   requests only to the Supabase project (scripts/build-web-app.mjs). If the browser version is
+   taken down, take these sentences out again in both languages, on the help page too.
 -->
 
 # Privacy policy for Night Courier
@@ -84,8 +92,8 @@ German version prevails.
   block and what you report. On top of that comes technical data, such as your IP address, from
   signing in and in logs.
 - The database is kept by Supabase, a service with companies in Singapore and the USA, on servers in
-  Zurich, Switzerland (sections 7 and 8). This policy and the support page are hosted by GitHub, a
-  US service.
+  Zurich, Switzerland (sections 7 and 8). This policy, the support page and the browser version of
+  the app are hosted by GitHub, a US service.
 - Letters are not end-to-end encrypted. Technically, Supabase and I could read them. I read letters
   only when they are reported to me, or when I cannot fix a technical fault any other way.
 - You can delete your account in the app at any time, unless I have suspended it (section 3.8).
@@ -390,8 +398,8 @@ someone who was removed for breaking the rules.
 ### 3.9 Sign-in, sessions and logs
 
 Keeping you signed in and the app safe creates technical data at Supabase. Every request the app
-makes to the server carries your IP address and a technical label for your device or operating
-system (the so-called user agent).
+makes to the server carries your IP address and a technical label for your device, operating system
+or browser (the so-called user agent).
 
 - **Sessions.** Each sign-in creates a session with your IP address, user agent and times. When you
   sign out ("Sign out"), the app asks the server to delete your sessions, for all your devices, and
@@ -575,12 +583,16 @@ of an EU member state (Art. 6(3) GDPR); see the comment in section 6. -->
 exercise your data protection rights, because I am then legally required to answer; otherwise Art.
 6(1)(f) GDPR – my legitimate interest in answering questions and dealing with reports.
 
-### 3.12 Test versions through TestFlight and Google Play
+### 3.12 Test versions: in the browser, through TestFlight and Google Play
 
-Night Courier is only available as a test version: on the iPhone through Apple's TestFlight app, and
-on Android through Google Play's internal testing. Apple and Google process data for this under
-their own privacy policies – about your Apple Account or Google account, for example.
+Night Courier is only available as a test version: as a page in the browser, on the iPhone through
+Apple's TestFlight app, and on Android through Google Play's internal testing. Apple and Google
+process data for this under their own privacy policies – about your Apple Account or Google account,
+for example.
 
+- **In the browser:** you need no account for this but the one with Night Courier. The page is
+  hosted by GitHub; what GitHub receives when you open it is in section 7, and what your browser
+  stores in section 5.
 - **TestFlight:** Apple shows me when the app was installed and opened, crash reports with the
   device model and iOS version, and feedback you send through TestFlight – text and screenshots.
   Please make sure a screenshot shows no letter you do not want to share. What else I see about you
@@ -592,7 +604,9 @@ their own privacy policies – about your Apple Account or Google account, for e
 I delete your address from the list of testers as soon as you write to tell me you no longer want
 to test. How long Apple and Google keep their data is set by their own policies.
 
-<!-- TO CHECK: what App Store Connect shows about public-link testers; which fields TestFlight feedback
+<!-- TO CHECK: when building with LAUNCH_STATE=live, name only the ways that exist for others on that
+day. On 27 December 2026 there was only the browser version, and only for the operator.
+Besides: what App Store Connect shows about public-link testers; which fields TestFlight feedback
 and crash reports contain; whether Google's pre-launch reports run on internal testing and create
 accounts on the hosted project (if so: switch them off, or mention them here); Apple's and Google's
 retention periods. -->
@@ -609,10 +623,11 @@ legitimate interest in finding and fixing crashes.
   your IP address, though (section 3.9). (The city you choose from a list is described in section
   3.2, and your friends, requests and blocks in the app in sections 3.3 and 3.6. In the privacy
   labels Apple and Google show in their stores, these appear under "Location" and "Contacts".)
-- **Device or advertising IDs, push tokens, cookies.** The app has none.
+- **Device or advertising IDs, push tokens, cookies.** The app has none, in the browser either.
 - **Analytics, advertising, tracking, crash reporting from inside the app.** The app contains no
-  such components. It connects only to the Night Courier server at Supabase. When you tap "Contact"
-  or "Privacy policy", your mail app or your browser opens.
+  such components. It connects only to the Night Courier server at Supabase; in the browser, the app
+  itself also comes from GitHub (section 7). When you tap "Contact" or "Privacy policy", your mail
+  app or your browser opens.
 
 ## 4. What others can see
 
@@ -654,6 +669,11 @@ received one from you, has exchanged letters with you, or has blocked you; the a
   may stay in the keychain after the app is deleted – sign out first if you want to be sure.
 - **On Android** it is encrypted with the Android Keystore. It is excluded from backups and from
   transfer to a new device.
+- **In the browser** it is in the storage the browser gives the page (localStorage), with no
+  encryption of its own: there is no keychain there. So whoever can use your browser is signed in as
+  you. Use the browser version only on a device you trust, and sign out if other people use it too.
+  Every browser has a sign-in of its own, and the page on an iPhone's home screen has one more.
+  Safari deletes it by itself once you have used Safari on seven days without opening Night Courier.
 - While you are using a code (section 3.10), the app also keeps a note beside the session of what
   the code is for: your email address and, when you are signing up, the username and display name
   you typed – never your password. If the app is closed after the code has signed you in but before
@@ -667,10 +687,14 @@ received one from you, has exchanged letters with you, or has blocked you; the a
   reached, the app tells it at your next sign-in.
 - Apart from that, the app stores nothing on your device. Letters, drafts, friend lists and reports
   are on the device only while the app is open. A letter you have started is gone when you close the
-  app or sign out.
+  app or sign out. In the browser, the app is closed too when the page is loaded again; a phone does
+  that by itself when the page has been in the background for long.
 - What your device does by itself is outside the app: the app switcher can show a picture of an open
   letter, for example, the keyboard learns words you type, and a password manager may offer to save
-  your password.
+  your password. A browser keeps the app's files, and in its history the addresses of its pages;
+  these can hold the random identifier of a letter or a person, but no name, no email address and
+  nothing from a letter. And what the app deletes from the browser's storage, the browser sometimes
+  removes from your device for good only after a while.
 
 <!-- TO CHECK: whether keychain entries survive deleting the app (iOS). For the iPhone sentence, see
 note 5 at the top. The note of what a code is for is the entry night-courier.unfinished
@@ -694,9 +718,9 @@ processing (section 1).
 - **Art. 6(1)(f) GDPR (legitimate interests):** security (sessions and logs), dealing with abuse
   (reports, warnings, removing accounts, the hourly limit on friend requests), keeping reports for
   180 days, keeping removed accounts banned for two years from the removal, passing a report to the
-  police voluntarily, crash reports, and visits to the web pages on GitHub Pages (section 7). The
-  interests behind them: a safe app, protecting the people who use it – children and young people
-  above all – and evidence for victims.
+  police voluntarily, crash reports, and visits to the web pages and the browser version on GitHub
+  Pages (section 7). The interests behind them: a safe app, protecting the people who use it –
+  children and young people above all – and evidence for victims.
 - **Art. 6(1)(c) GDPR (legal obligation):** where the law requires me to hand data over, for example
   to the police, a public prosecutor or a court, and when I answer your requests about your data
   protection rights.
@@ -728,12 +752,16 @@ I do not sell data and do not pass it on for advertising. The only recipients ar
   https://privacy.microsoft.com/en-us/privacystatement
 - **Apple and Google.** They distribute the test versions (section 3.12), under their own privacy
   policies: https://www.apple.com/legal/privacy/ and https://policies.google.com/privacy
-- **GitHub, Inc. (USA).** The web pages {{PRIVACY_POLICY_URL}} and {{SUPPORT_URL}} are hosted on
-  GitHub Pages. When you open them, GitHub receives your IP address and user agent, as any web
-  server does, and keeps your IP address in logs, for the security and operation of the service
-  (legal basis: Art. 6(1)(f) GDPR – a web page cannot be delivered without them). The pages
-  themselves set no cookies and load nothing from other sites. How long GitHub keeps its logs is set
-  by its own privacy statement:
+- **GitHub, Inc. (USA).** The web pages {{PRIVACY_POLICY_URL}} and {{SUPPORT_URL}} and the browser
+  version of the app are hosted on GitHub Pages. When you open them, GitHub receives your IP
+  address, your user agent and the address of the page, as any web server does, and keeps your IP
+  address in logs, for the security and operation of the service (legal basis: Art. 6(1)(f) GDPR – a
+  web page cannot be delivered without them). With the browser version, this happens when you open
+  it or load it again, not at every step inside it. The address can then hold the random identifier
+  of a letter or a person, but no name and no email address. Your sign-in, your profile and your
+  letters do not go to GitHub: your browser gets those straight from Night Courier's server. None of
+  these pages sets cookies or loads anything else from other sites. How long GitHub keeps its logs
+  is set by its own privacy statement:
   https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 - **The police and other authorities** – only if I pass on a report, with the reported account's
   sign-in data (section 3.7), or the law requires me to hand data over.
@@ -792,11 +820,12 @@ cities comes from – the list is in Night Courier's database, and GeoNames is n
   Switzerland (Art. 16(2) FADP; for people in the EU and the EEA, Art. 46(2)(c) GDPR). You can ask
   me for a copy of the clauses.
 - **USA (Microsoft and GitHub).** Data also goes to Microsoft (my mailbox, section 3.11) and GitHub
-  (the web pages, section 7); both are US companies. For companies certified under the Swiss-US Data
-  Privacy Framework, the Federal Council has recognised an adequate level of data protection, in
-  effect since 15 September 2024 (Art. 16(1) FADP). For people in the EU and the EEA, as far as the
-  two are certified under the EU-US Data Privacy Framework, the European Commission's adequacy
-  decision of 10 July 2023 applies (Implementing Decision (EU) 2023/1795, Art. 45 GDPR).
+  (the web pages and the browser version, section 7); both are US companies. For companies certified
+  under the Swiss-US Data Privacy Framework, the Federal Council has recognised an adequate level of
+  data protection, in effect since 15 September 2024 (Art. 16(1) FADP). For people in the EU and the
+  EEA, as far as the two are certified under the EU-US Data Privacy Framework, the European
+  Commission's adequacy decision of 10 July 2023 applies (Implementing Decision (EU) 2023/1795, Art.
+  45 GDPR).
 - **Apple, Google, Microsoft and GitHub** may also process data in the USA and other countries. How
   they safeguard it is set out in their own privacy policies.
 
@@ -903,9 +932,9 @@ Under the GDPR you have these rights:
   account". It happens at once and cannot be undone. It deletes your account, your profile, your
   bats, friendships and blocks, every letter you sent or received – on the other people's side too –
   and your entries in the sign-in log. What remains afterwards: reports (up to 180 days, section
-  3.7), server logs (one day, section 3.9), emails between you and me, and what Apple or Google hold
-  about your test version (section 3.12). A suspended account cannot be deleted in the app; then
-  write to me (section 3.8).
+  3.7), server logs (one day, section 3.9), emails between you and me, what Apple or Google hold
+  about your test version (section 3.12), and what GitHub logged when you opened the browser version
+  (section 7). A suspended account cannot be deleted in the app; then write to me (section 3.8).
 - **Restriction (Art. 18):** you can ask me to only store some data for now and not use it otherwise
   – while it is being settled whether it is correct, for example.
 - **Data portability (Art. 20):** you can get the data you gave me in a common, machine-readable
@@ -956,7 +985,9 @@ warnings and removing accounts are decided by me, a human.
   can reach only their own data and what section 4 describes.
 - The app contains only a public key, which opens no personal data without signing in; it never
   contains the administrative key.
-- Your sign-in is kept in your device's keychain or keystore (section 5).
+- On a phone, your sign-in is kept in the keychain or keystore. A browser has no such place (section
+  5); there, only the app's own components run on its pages, and they can connect to nothing but
+  Night Courier's server.
 - Only I have administrative access to the database (and Supabase, as the technical provider).
 - Letters are not end-to-end encrypted (section 3.4).
 

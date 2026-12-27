@@ -46,8 +46,10 @@ account agrees to; operators, see "Handling a report" in [`docs/GO-LIVE.md`](doc
 are no push notifications, by decision. The flight animation (12) is built: wing beat, drift and a
 drawn flight. Under Reduce Motion the wings and the drift stop; where each bat is on its way still
 updates. The hosted Supabase project is set up since 26 December 2026, and the app was tried on it
-that day in a browser (see "Setting up the hosted project" in GO-LIVE). Not done yet: the custom
-SMTP its emails need, which waits for a domain, and testing on real devices.
+that day in a browser (see "Setting up the hosted project" in GO-LIVE). Since 27 December 2026 there
+is a version of the app for the browser, for the operator to try it on a phone ("The browser
+version" in GO-LIVE). Not done yet: the custom SMTP the project's emails need, which waits for a
+domain, and testing on real devices.
 
 ## Requirements
 
@@ -81,6 +83,16 @@ built at all: `metro.config.js` stops it with a message, rather than letting an 
 fails on its first screen. `node scripts/check-build-env.js --for-others` says beforehand whether
 the values are complete, the two links included. An EAS build never sees `.env`, which is not in
 git: set all four values in the EAS environment.
+
+The browser version is built from the same four values, into a checkout of the site's repository
+beside this one, and published by pushing there:
+
+```bash
+npm run build:web-app -- --out ../vnznznznz.github.io
+```
+
+[`docs/GO-LIVE.md`](docs/GO-LIVE.md), "The browser version", says what has to be true before anyone
+but the operator uses it, and how to take it down.
 
 ### The Supabase project
 
@@ -197,14 +209,15 @@ is asked for a code. Switching it on, once there is custom SMTP, is a step of it
 | `npm run verify`          | typecheck + lint + format check + Jest + database and script tests  |
 | `npm run check:build-env` | Say whether `.env` has what a production build needs                |
 | `npm run build:pages`     | Build the help page and the privacy policy from `docs/store`        |
+| `npm run build:web-app`   | Build the browser version into a checkout of the site               |
 | `npm run generate:assets` | Redraw the app artwork from source                                  |
 | `npm run generate:types`  | Regenerate `src/lib/database.types.ts` from the local stack         |
 
 Run `npm run verify` before every commit. CI runs the same command, then the Jest suite again with
 the React Compiler on (`npm run test:compiled`) and a check that the committed artwork matches its
-source. A second job bundles the app for the web and for iOS (`npx expo export`): only the bundler
-notices an image that is not there or an import it cannot resolve, and nothing in `verify` builds
-the app.
+source. A second job bundles the app for the web, as it is built for the site (`npm run
+build:web-app`), and for iOS (`npx expo export`): only the bundler notices an image that is not there
+or an import it cannot resolve, and nothing in `verify` builds the app.
 
 `npm test` runs the code as written, and no phone does: a production build compiles the components
 and hooks with the React Compiler, which can change what one does, and leaves out without a word
@@ -247,6 +260,7 @@ src/
 supabase/       config.toml, the email templates and the migrations - the schema, its policies
                 and its functions
 assets/images/  Generated artwork — do not hand-edit, see scripts/generate-assets.mjs
+public/         What a home screen asks the browser version for: a manifest, and generated icons
 scripts/        Build tooling
 docs/           Architecture decisions, roadmap and go-live plan; store/ holds the privacy
                 policy, the help page, the store listings and the records of processing
@@ -255,6 +269,9 @@ docs/           Architecture decisions, roadmap and go-live plan; store/ holds t
 Screens compose the primitives and choose a semantic variant and tone —
 `<Text variant="heading" tone="secondary">` — rather than reaching for a font size or a hex
 value. Colours, spacing and type live in `src/constants/theme.ts` and nowhere else.
+
+The app's settings are in `app.json`. `app.config.js` adds one to them, the folder the browser
+version is published in, and only when `npm run build:web-app` asks for it.
 
 `@/` resolves to `src/`, and `@/assets/` to `assets/`. Both are configured in three places that
 must stay in sync: `tsconfig.json`, `jest.config.js`, and Metro (via Expo's defaults).

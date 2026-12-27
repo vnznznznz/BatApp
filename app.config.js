@@ -8,9 +8,9 @@
  * nothing, and there Expo would take it out of every link that opens the app.
  *
  * Expo has no other way to be told: neither a flag nor a variable of its own.
- * What this file costs is that Expo's tools no longer write into the settings
- * themselves. `eas init` prints the project's id instead, to be put into
- * app.json by hand (docs/GO-LIVE.md).
+ * Expo's tools still write into app.json, `eas init` the project's id for one:
+ * they look whether what they wrote comes out of this file, and it does, because
+ * this file starts from `config`.
  */
 module.exports = ({ config }) => {
   const folder = process.env.NIGHT_COURIER_WEB_FOLDER;
