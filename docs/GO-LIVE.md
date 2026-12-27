@@ -12,7 +12,7 @@ finished.
 
 ## Readiness checklist
 
-Where this actually stands, as of 26 December 2026 (Phase 13a of 18). The four groups below are
+Where this actually stands, as of 27 December 2026 (Phase 13a of 18). The four groups below are
 independent and have different owners, so they can proceed in parallel — and two of them have lead
 times that make starting late expensive.
 
@@ -46,6 +46,7 @@ runs in Expo Go.
 | Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                                          |
 | Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                                        |
 | GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs ("Where the web pages live"), the browser version |
+| The browser version, on that site       | free                                              | **Up** since 27 December 2026   | nothing: it is for the operator to try the app ("The browser version")                |
 
 **Apple enrolment is the longest pole.** Individual identity verification takes days to weeks, and
 it gates every build that is not Expo Go — TestFlight included. It is also the only unavoidable
@@ -1103,8 +1104,8 @@ Two of them take years to spring, the third a quiet week.
 Night Courier as a page: `https://vnznznznz.github.io/night-courier/app/`. It is the same app, built
 from the same code for a browser, so that the operator can try it on a phone, on the real project,
 with no developer account and nothing to install. It lies beside the help page and the policy on the
-GitHub Pages site, which costs nothing. The apps meant for other people are still the iOS and
-Android builds ("Recommended distribution").
+GitHub Pages site, which costs nothing, since 27 December 2026. The apps meant for other people are
+still the iOS and Android builds ("Recommended distribution").
 
 The address is public: whoever has it can open the app and, while sign-up is open, make an account.
 So it is for the operator alone until the points under "Before anyone else uses it" are settled, and
@@ -1247,7 +1248,16 @@ Android build. That is for the operator to decide; by the day the first of them 
   for it comes from there; whether that is meant is **to check**. What GitHub could take down for it
   is the whole site, the help page and the privacy policy with it. It holds for the operator's own
   trial, too, which began knowing it. The files can lie on any server that serves files; one that
-  sends headers of ours could also keep other sites from showing the app in a frame;
+  sends headers of ours could also keep other sites from showing the app in a frame. Cloudflare
+  Pages would be one: requests for files are [free and without a
+  limit](https://developers.cloudflare.com/pages/functions/pricing/), and [a file sets the
+  headers](https://developers.cloudflare.com/pages/platform/limits/). But people report in its forum
+  that their page was [taken for phishing just after it got a
+  sign-in](https://community.cloudflare.com/t/false-phishing-flag-on-pages-domain-after-oauth2-deployment-report-b726b96e551cf7/932081),
+  and that such a mark can [stay for
+  months](https://community.cloudflare.com/t/phishing-interstitial-in-review-for-6-months/944608).
+  (All of it from the excerpts of a web search on 27 December 2026; its terms are **to check**.)
+  Moving also changes what the policy says about GitHub, and the sign-ins do not move along;
 - the web pages are rebuilt as `live`, with everything that "Where the web pages live" asks for by
   then. Until then they say that only the operator tries the app out;
 - what is open under "The shortest path to friends using it", steps 1 and 4, is settled: the
@@ -1667,8 +1677,9 @@ transits it, so a content-free push keeps message text out of a US processor.
   Built as `before-launch` this prints 2, 1 and 1 - the help page carries the notice once in each
   language - and then the date that was given as `EFFECTIVE_DATE`. Built as `live` it prints 0
   three times. A page that could not be fetched gives an error and no number: that is not a 0.
-  On 26 December 2026 the site printed 2, 1 and 1, and "Stand: 21. November 2026". (A session gets
-  there only if its network allows `vnznznznz.github.io`.)
+  On 27 December 2026, just after the browser version had gone up with them, the site printed 2, 1
+  and 1, and "Stand: 27. Dezember 2026". (A session gets there only if its network allows
+  `vnznznznz.github.io`.)
 
   `EFFECTIVE_DATE` is the policy's "Stand", the day this version of it is from: move it
   on to the day of the rebuild whenever the policy's content changes, and tell users of an

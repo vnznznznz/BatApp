@@ -511,7 +511,7 @@ Still open:
   phone's clock deciding the countdowns; and the Android navigation bar checked on a phone before
   anything is changed.
 
-## The browser version (done; seen on no phone yet)
+## The browser version (up since 27 December 2026; seen on no phone yet)
 
 In December 2026 the operator put off a domain, and with it everything that costs money, and wanted
 to try the app all the same. So the web build is published too, for the operator alone:
@@ -545,6 +545,17 @@ version"; the decisions are in [`ARCHITECTURE.md`](ARCHITECTURE.md), "The browse
   device is told not to keep".)
 - **Words, and a button, for when the app does not come,** because the connection went or an update
   took the file away that a kept page asks for.
+
+Verified: 2,307 app tests, as written and again compiled, 560 database tests, 75 of them races on a
+real Postgres, and 156 tests of the scripts and the runbooks (e338de5, which is what is up). Three
+reviews, whose findings were each tried again independently before they were worked in: at a phone's
+size, by touch, in Chromium and in WebKit, against the hosted project and against a made-up server
+that answers late or not at all. And at the published address, on the day it went up: every file is
+there as it was built; one account went through the whole app in Chromium, and another through
+sign-up, city, profile and deletion in WebKit; and of three more, two asked the third, whose three
+quick taps on "Accept" accepted one of them. Then a letter went each way, flew its 20 minutes and
+was read, a third was written in WebKit, and every one of these accounts was deleted in the app
+again.
 
 Still open:
 
