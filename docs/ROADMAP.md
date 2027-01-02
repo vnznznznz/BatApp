@@ -555,13 +555,13 @@ there as it was built; one account went through the whole app in Chromium, and a
 sign-up, city, profile and deletion in WebKit; and of three more, two asked the third, whose three
 quick taps on "Accept" accepted one of them. Then a letter went each way, flew its 20 minutes and
 was read, a third was written in WebKit, and every one of these accounts was deleted in the app
-again.
+again. Sign-up has been closed since 2 January 2027, when there were accounts to try the app with
+(GO-LIVE, "Closing sign-up, and opening it again").
 
 Still open:
 
 - To be seen on a phone, in Safari and from the home screen.
 - To look, on the first iOS build, whether an iPhone keeps a copy of the server's answers all the
   same (ARCHITECTURE, "What the device is told not to keep").
-- To close sign-up once the operator's accounts are there (GO-LIVE, "Closing sign-up").
 - Whether friends get the app this way first. What has to be true by then is in GO-LIVE, "Before
   anyone else uses it".

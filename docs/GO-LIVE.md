@@ -46,7 +46,7 @@ runs in Expo Go.
 | Expo account for EAS builds             | free tier                                         | not started                     | Phases 15–16                                                                          |
 | Google Play Console                     | 25 USD once                                       | not started                     | Android only; skip if iOS-only                                                        |
 | GitHub Pages site `vnznznznz.github.io` | free                                              | **Live** since 10 November 2026 | the privacy policy and Support URLs ("Where the web pages live"), the browser version |
-| The browser version, on that site       | free                                              | **Up** since 27 December 2026   | nothing: it is for the operator to try the app ("The browser version")                |
+| The browser version, on that site       | free                                              | **Up** since 27 December 2026   | nothing: it is for the operator to try, and sign-up is closed ("The browser version") |
 
 **Apple enrolment is the longest pole.** Individual identity verification takes days to weeks, and
 it gates every build that is not Expo Go — TestFlight included. It is also the only unavoidable
@@ -1109,7 +1109,7 @@ still the iOS and Android builds ("Recommended distribution").
 
 The address is public: whoever has it can open the app and, while sign-up is open, make an account.
 So it is for the operator alone until the points under "Before anyone else uses it" are settled, and
-sign-up is closed as soon as the operator has accounts to try it with.
+**sign-up has been closed since 2 January 2027**, when there were accounts to try it with.
 
 **On an iPhone,** open the address in Safari, then Share → Add to Home Screen, and leave "Open as Web
 App" on. From there it opens with an icon of its own and without the browser around it. Since iOS
@@ -1213,7 +1213,9 @@ after the push the settings, asked for with the `curl` of that step's check, say
 
 The app then answers whoever tries to sign up "New accounts cannot be created at the moment."
 Accounts that exist sign in and work as before. (Tried on 27 December 2026: closed for less than a
-minute, a new account refused, one that existed signed in.)
+minute, a new account refused, one that existed signed in. Closed on 2 January 2027, to stay so
+until friends join: the settings said it five seconds after the push, and then the app at the
+published address.)
 
 **Then see that nobody else came in** while it was open:
 
